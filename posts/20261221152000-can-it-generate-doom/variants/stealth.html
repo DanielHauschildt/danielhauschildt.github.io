@@ -1,0 +1,272 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Variant: Stealth (the dark hides you, noise carries only so far)</title><script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script><style>
+@font-face{font-family:Geist;src:url(../fonts/Geist.woff2?v=19f9c92546) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Geist Mono';src:url(../fonts/GeistMono.woff2?v=684ad5b531) format('woff2');font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--bg:#f8f8f6;--ink:#1b1b1b;--soft:#6b6b6b;--line:#e2e2dd;--accent:#1468c8;--mark:#fff3c4;--code:#efefeb}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1a1a1a;--ink:#d8d8d4;--soft:#8d8d88;--line:#333;--accent:#5aa9ff;--mark:#3a3418;--code:#262626}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1a1a1a;--ink:#d8d8d4;--soft:#8d8d88;--line:#333;--accent:#5aa9ff;--mark:#3a3418;--code:#262626}
+:root[data-theme=light]{color-scheme:light}
+#theme{margin-left:auto;display:inline-flex;gap:2px;padding:2px;border-radius:999px;background:color-mix(in srgb,currentColor 10%,transparent);color:var(--soft)}
+#theme button{display:grid;place-items:center;width:28px;height:24px;border:0;border-radius:999px;background:none;color:inherit;cursor:pointer;padding:0;opacity:.75}
+#theme button:hover{opacity:1}#theme button[aria-pressed=true]{background:var(--bg);color:var(--ink);opacity:1;box-shadow:0 0 0 1px var(--line)}
+nav{align-items:center}nav .site{font-weight:700;color:var(--ink)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 19px/1.65 Geist,system-ui,sans-serif;
+  font-feature-settings:"liga","kern";-webkit-font-smoothing:antialiased}
+nav{max-width:46rem;margin:0 auto;padding:22px 24px 0;font-size:15px;display:flex;gap:22px;flex-wrap:wrap}
+nav a{color:var(--soft);text-decoration:none}nav a.on{color:var(--ink);font-weight:700}
+main{max-width:46rem;margin:0 auto;padding:6vh 24px 16vh}
+.wide,nav.wide{max-width:60rem}
+h1{font-size:2em;line-height:1.2;margin:0 0 .4em;letter-spacing:-.01em}
+.sub{font-size:1.15em;color:var(--soft);margin:0 0 .4em}
+.by{font-size:.85em;color:var(--soft);margin:0 0 3em}
+/* backdrop: a picture behind the headline, across the whole window ("backdrop:" in the front matter); the top bar lies on it */
+body{overflow-x:clip}
+#head.hero{margin:-6vh calc(50% - 50vw) 0;padding:0 max(24px,calc(50vw - 23rem + 24px)) 2.2em;color:#fff;min-height:min(74vh,680px);
+  display:flex;flex-direction:column;justify-content:flex-end;
+  background:linear-gradient(to bottom,rgba(8,8,8,.62) 0,rgba(8,8,8,.12) 16%,rgba(8,8,8,.08) 34%,rgba(8,8,8,.72) 62%,rgba(8,8,8,.93) 82%,#0b0b0b 100%),var(--backdrop) center top/cover #0b0b0b}
+#head.hero>*{flex:none}#head.hero .badge{align-self:flex-start}
+#head.hero h1{font-size:2.3em;letter-spacing:-.02em;text-shadow:0 2px 22px rgba(0,0,0,.75)}
+#head.hero .sub{color:#ececE8;text-shadow:0 1px 12px rgba(0,0,0,.7)}#head.hero .by{color:#bdbdb8;margin-bottom:0}
+body:has(#head.hero) nav{position:absolute;left:0;right:0;z-index:3}
+body:has(#head.hero) nav .site{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+body:has(#head.hero) #theme{color:#fff;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+body:has(#head.hero) #theme button{opacity:.9}
+body:has(#head.hero) #theme button[aria-pressed=true]{background:rgba(255,255,255,.92);color:#111;box-shadow:none}
+body:has(#head.hero) main{padding-top:6vh}
+@media(max-width:600px){#head.hero{min-height:78vh;background:linear-gradient(to bottom,rgba(8,8,8,.6) 0,rgba(8,8,8,.15) 12%,rgba(8,8,8,.2) 22%,rgba(8,8,8,.8) 40%,rgba(8,8,8,.93) 70%,#0b0b0b 100%),var(--backdrop) center top/auto 46% no-repeat #0b0b0b}#head.hero h1{font-size:2em}}
+/* the prompt builder: ```prompt in the Markdown */
+.promptbox{margin:1.6em 0;border-radius:12px;background:#141414;color:#e6e6e1;font-size:14px}
+.promptbox select,.promptbox input{font:inherit;color:#fff;background:#2b2b2b;border:1px solid #3a3a3a;border-radius:7px;padding:.28em .6em;max-width:100%}
+.promptbox .pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:11px 14px;background:#1d1d1d;color:#aaa;border-radius:12px 12px 0 0}
+.promptbox .pick input{display:none;flex:1;min-width:12em;border-color:#c96442}.promptbox .pick input.show{display:block}
+.promptbox .st{margin-left:auto;font-size:12.5px;display:flex;gap:.5em;align-items:center;white-space:nowrap}
+.promptbox .st i{width:8px;height:8px;border-radius:50%;background:#d6a400}.promptbox .st.built i{background:#3fbf62}.promptbox .st a{color:#9cc8ff}
+.promptbox pre{margin:0;padding:13px 14px;background:none;color:inherit;font:13px/1.55 'Geist Mono',ui-monospace,monospace;white-space:pre-wrap;border-radius:0}
+.promptbox pre em{font-style:normal;color:#ffb38a}
+.promptbox .act{display:flex;gap:8px;padding:10px 14px;border-top:1px solid #2a2a2a;align-items:center;flex-wrap:wrap;font-size:13px}
+.promptbox .act button,.promptbox .act a{font:inherit;cursor:pointer;background:none;border:1px solid #3a3a3a;color:#ddd;border-radius:7px;padding:.3em .8em;text-decoration:none}
+.promptbox .open{display:inline-flex;border-radius:7px;overflow:hidden;background:#c96442}
+.promptbox .open a{border:0;border-radius:0;background:none;color:#fff;font-weight:600}.promptbox .open a:hover{background:#d97452}
+.promptbox .open label{position:relative;display:grid;place-items:center;width:2em;color:#fff;border-left:1px solid rgba(255,255,255,.35);cursor:pointer}
+.promptbox .open label:hover{background:#d97452}
+.promptbox .open select{position:absolute;inset:0;opacity:0;cursor:pointer;padding:0;border:0}
+.promptbox .act .say{margin-left:auto;font-size:12px;color:#8a8a85}
+.spark{display:inline-block;width:.95em;height:.95em;vertical-align:-.1em;margin-right:.45em;fill:currentColor}
+.parts a.cta{margin-left:auto;background:#c96442;color:#fff;border-radius:999px;padding:.25em 1em;font-weight:600;text-decoration:none}
+.parts a.cta:hover{background:#d97452}
+footer.legal{max-width:46rem;margin:0 auto;padding:0 24px 6vh;font-size:.8em;color:var(--soft)}footer.legal a{color:var(--soft)}
+/* the parts of this article: the text, the recipe, the builds */
+.parts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:15px;margin:0 0 3em;padding:0 0 .9em;border-bottom:1px solid var(--line)}
+.parts .of{color:var(--soft);margin-right:.6em}.parts .of a{color:var(--ink);font-weight:700}
+.parts a.tab{color:var(--soft);padding:.25em .8em;border-radius:999px;text-decoration:none}
+.parts a.tab:hover{color:var(--ink);background:var(--code)}
+.parts a.tab.on{color:var(--bg);background:var(--ink)}
+.parts a.tab small{font-size:.85em;opacity:.7;margin-left:.35em}
+#head.hero+.parts{margin:0 calc(50% - 50vw) 3.4em;padding:0 max(24px,calc(50vw - 23rem + 24px)) 1.3em;background:#0b0b0b;border:0}
+#head.hero+.parts a.tab{color:#c9c9c4}#head.hero+.parts a.tab:hover{color:#fff;background:rgba(255,255,255,.12)}
+#head.hero+.parts a.tab.on{color:#111;background:#fff}
+.badge{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:#e2382b;color:#fff;
+  padding:2px 8px;border-radius:3px;margin-bottom:18px}
+h2{font-size:1.6em;margin:2.8em 0 .6em;line-height:1.25;letter-spacing:-.01em}h3{font-size:1.15em;margin:2.2em 0 .5em;line-height:1.3}
+h2,h3{scroll-margin-top:1.2em}html{scroll-behavior:smooth}
+h4,h5,h6{font-size:1em;margin:1.4em 0 .3em}
+p,ul,ol,table,pre,blockquote,figure{margin:0 0 1.1em}
+ul,ol{padding-left:1.3em}li{margin:.25em 0}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+strong{font-weight:700}
+code{font:.86em 'Geist Mono',ui-monospace,monospace;background:var(--code);padding:.08em .3em;border-radius:3px}
+pre{background:var(--code);padding:14px 16px;border-radius:5px;overflow-x:auto;font-size:.9em;line-height:1.45}pre code{background:none;padding:0}
+blockquote{margin:1.6em 0;padding-left:1.1em;border-left:3px solid #e2382b;font-style:italic;font-size:1.08em}
+blockquote.note{font-style:normal;font-size:.85em;background:var(--mark);border-left-color:#d6a400;padding:.8em 1em}
+blockquote.note p{margin:0 0 .3em}blockquote.note ol{margin:0}
+figure{margin:2em 0}figure img,figure video{display:block;width:100%;height:auto;border-radius:4px;background:#000}
+figure .gamebar{position:relative;height:1.9em;margin-top:6px;border-radius:4px;background:var(--code);overflow:hidden;font-size:.72em;line-height:1.9em;color:var(--ink)}
+figure .gamebar[hidden]{display:none}
+figure .gamebar i{position:absolute;inset:0 auto 0 0;width:0;background:#c96442;opacity:.55;transition:width .2s}
+figure .gamebar span{position:relative;padding:0 .8em}
+figure iframe{display:block;width:100%;aspect-ratio:4/3;border:0;border-radius:4px;background:#000}
+figcaption{font-size:.8em;color:var(--soft);margin-top:.6em;line-height:1.45}
+.big{margin-left:calc(50% - min(30rem,48vw));margin-right:calc(50% - min(30rem,48vw))}
+table{border-collapse:collapse;width:100%;font-size:.9em;line-height:1.45;display:block;overflow-x:auto}
+th{text-align:left;border-bottom:1.5px solid var(--ink);padding:.4em .6em .4em 0;vertical-align:bottom}
+td{border-bottom:1px solid var(--line);padding:.4em .6em .4em 0;vertical-align:top}
+/* contents: a list in the text on small screens, a minimap at the side on wide ones */
+details.toc{font-size:.88em;margin:0 0 2.2em;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.6em 0}
+details.toc summary{cursor:pointer;color:var(--soft)}details.toc ol{list-style:none;padding:0;margin:.6em 0 .2em}
+details.toc li{margin:.3em 0}details.toc li.s{padding-left:1.2em;font-size:.95em}details.toc a{color:var(--ink)}
+#minimap{display:none}
+@media(min-width:1180px){
+#minimap{display:block;position:fixed;top:50%;transform:translateY(-50%);right:max(10px,calc(50% - 30rem - 232px));z-index:5;
+  max-height:86vh;overflow:hidden;padding:8px 6px 8px 10px;border-radius:6px}
+#minimap a{display:flex;align-items:center;justify-content:flex-end;gap:9px;height:17px;color:var(--soft);font-size:12px;line-height:1;
+  white-space:nowrap;text-decoration:none}
+#minimap a span{opacity:0;max-width:180px;overflow:hidden;text-overflow:ellipsis;transition:opacity .15s}
+#minimap a i{flex:none;display:block;width:18px;height:2px;border-radius:1px;background:var(--line);transition:background .15s,width .15s}
+#minimap a.s{height:12px}#minimap a.s i{width:9px}#minimap a.s span{font-size:11px}
+#minimap a.on i{background:#e2382b;width:26px}#minimap a.s.on i{width:15px}#minimap a.on span{color:var(--ink)}
+#minimap a.read i{background:var(--soft)}#minimap a.on i{background:#e2382b}
+#minimap:hover{background:var(--bg);box-shadow:0 0 0 1px var(--line)}#minimap:hover a span{opacity:1}#minimap a:hover{color:var(--ink)}
+}
+@media(min-width:1180px){details.toc{display:none}}
+.todo{background:var(--mark);padding:.5em .8em;border-radius:4px;font-size:.85em}
+.meta{font-size:.85em;color:var(--soft)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px;margin:1em 0 2.5em}
+.card{display:block;color:inherit}.card:hover{text-decoration:none}.card:hover b{color:var(--accent)}
+.card img,.card video{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:4px;background:#000;display:block}
+.card .ph{width:100%;aspect-ratio:4/3;border-radius:4px;background:var(--code);display:grid;place-items:center;color:var(--soft);font-size:.8em}
+.card b{display:block;margin-top:.5em;font-size:.95em}.card span{display:block;font-size:.78em;color:var(--soft);line-height:1.4}
+.pager{display:flex;justify-content:space-between;gap:20px;margin-top:4em;font-size:.9em;border-top:1px solid var(--line);padding-top:1em}
+.buildmd{margin:3em 0 0;border-top:1px solid var(--line)}
+dl.facts{display:grid;grid-template-columns:max-content 1fr;gap:.3em 1.2em;font-size:.9em;margin:0 0 2em}dl.facts dt{color:var(--soft)}dl.facts dd{margin:0}
+</style></head><body><nav><a class="site" href="/">Dr. Ing. Daniel Hauschildt</a><div id="theme" role="group" aria-label="Theme"><button type="button" data-t="system" title="Follow the system" aria-label="Follow the system"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="8" rx="1.2"/><path d="M6 13.5h4M8 11v2.5"/></svg></button><button type="button" data-t="light" title="Light" aria-label="Light"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg></button><button type="button" data-t="dark" title="Dark" aria-label="Dark"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 9.6A5.6 5.6 0 0 1 6.4 2.8a5.6 5.6 0 1 0 6.8 6.8z"/></svg></button></div></nav><main><div class="parts"><span class="of"><a href="../index.html">Can it <s>run</s> generate DOOM?</a></span><a class="tab" href="../index.html">Article</a><a class="tab on" href="../recipe/index.html">Recipe<small>16</small></a><a class="tab" href="../builds/index.html">Builds<small>30</small></a><a class="cta" href="../index.html#build-it-yourself"><svg class="spark" viewBox="0 0 16 16"><path d="M8 0l1.2 5.1L13.7 2.3 10.9 6.8 16 8l-5.1 1.2 2.8 4.5-4.5-2.8L8 16l-1.2-5.1-4.5 2.8 2.8-4.5L0 8l5.1-1.2L2.3 2.3l4.5 2.8z"/></svg>Build your own</a></div><p class="meta"><a href="../recipe/index.html">The recipe</a> · variant · 129 lines, 1,397 words</p><h1>Variant: Stealth (the dark hides you, noise carries only so far)</h1>
+<p>This variant changes the game. Where it differs from chapters 01–16, <strong>this variant wins</strong>;
+everything it does not mention stays as specified there. It always applies (no option). A § without a chapter means a section of this variant.</p>
+<p>Monsters find you by looking, and how far they see you depends on the light around you, on whether you move or shoot, and on
+where they look. Shots are heard only nearby. Monsters that lose you go back to sleep, and a blow from behind on a sleeping
+monster does triple damage. A meter in the status bar shows how visible you are.</p>
+<p><strong>The game state is affected.</strong> Recordings keep their format; saved games hold one more value (§6).</p>
+<h2>1. Visibility</h2>
+<p>Every player has a <strong>visibility</strong> <em>v</em> from 0 to 18, worked out when a rule needs it, from the values at that moment:</p>
+<p><em>v</em> = ⌊<em>L</em> ÷ 16⌋ + 8 × <em>e</em> + <em>m</em> − <em>s</em>, limited to 0 to 18</p>
+<ul>
+<li><em>L</em>: the light of the sector in whose list the player's body is (chapter 05), limited to 0 to 255.</li>
+<li><em>e</em>: the player's extra light, 0 to 2 (chapter 07 §2.7). A muzzle flash lights the player up; the fist and the chainsaw have none.</li>
+<li><em>m</em>: 3 if the player's last command (chapter 12 §5.2) has forward or sideways other than 0, else 0.</li>
+<li><em>s</em>: 6 if the body is shadowed (partial invisibility), else 0.</li>
+</ul>
+<p>The <strong>sight range</strong> is 96 × (<em>v</em> − 2) units, and 0 if <em>v</em> is 2 or less.</p>
+<table>
+<thead>
+<tr>
+<th>Where the player stands</th>
+<th>Still</th>
+<th>Moving</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>light 0 to 47</td>
+<td>64 units (only touching)</td>
+<td>96 to 288</td>
+</tr>
+<tr>
+<td>light 96</td>
+<td>384</td>
+<td>672</td>
+</tr>
+<tr>
+<td>light 160</td>
+<td>768</td>
+<td>1056</td>
+</tr>
+<tr>
+<td>light 255</td>
+<td>1248</td>
+<td>1536</td>
+</tr>
+</tbody>
+</table>
+<p>The table only shows examples of the formula.</p>
+<h2>2. Noticing a player</h2>
+<p>A monster <strong>notices</strong> a player's body if all of this holds, checked in this order:</p>
+<ol>
+<li>The player's health is above 0.</li>
+<li>The monster can see the body (chapter 05 §13).</li>
+<li>The distance (chapter 02 §6) is 64 units or less: then it notices, whatever the light and the direction. Otherwise go on.</li>
+<li>The range is the sight range of that player (§1). If the monster looks only ahead, compare the angle to the body with the
+   monster's own angle: take the difference, unsigned, and if it is above 180° take 360° minus it. Below 45° the range stays,
+   from 45° to below 90° it is halved and rounded down, from 90° on it is 0.</li>
+<li>It notices if the distance is less than the range.</li>
+</ol>
+<p>Noticing makes no draws.</p>
+<p><strong>Where it applies.</strong> Wherever chapter 06 asks whether a monster can see a player's body, it asks instead whether it notices it.
+When looking for a player ahead (chapter 06 §2.1 step 4), noticing looks only ahead and replaces both steps 3 and 4 there; in
+every other place, also in an ambush monster's check of chapter 06 §2 step 1, it looks all around. Sight of any other object,
+and sight in blasts (chapter 05 §11), stay as they are.</p>
+<p>So an awake monster also shoots only at a player it notices (chapter 06 §3.2). In the dark it walks toward the player instead.</p>
+<h2>3. Hearing</h2>
+<p>The noise of a player's weapon (chapter 07 §2.4 step 4) no longer wakes everything around. It spreads from sector to sector by the
+rules of chapter 06 §1, so closed doors stop it and sound-blocking lines muffle it. But sectors no longer remember a sound target.
+Instead, right after the spreading, go through all objects in order of creation. An object <strong>hears</strong> the shot if</p>
+<ul>
+<li>its health is above 0, and its current state has the action <code>look for a target</code>,</li>
+<li>the sector in whose list it is was reached by this shot, and</li>
+<li>its distance from the shooter's body is less than the weapon's <strong>reach</strong>, or less than half the reach, rounded down, if the
+  sector's noise value from this shot is 2.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Weapon carried when the shot is heard</th>
+<th>Reach in units</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>fist</td>
+<td>0: nobody hears it</td>
+</tr>
+<tr>
+<td>chainsaw</td>
+<td>384</td>
+</tr>
+<tr>
+<td>pistol</td>
+<td>640</td>
+</tr>
+<tr>
+<td>plasma rifle</td>
+<td>768</td>
+</tr>
+<tr>
+<td>shotgun, super shotgun, chaingun, rocket launcher</td>
+<td>1024</td>
+</tr>
+<tr>
+<td>BFG</td>
+<td>1536</td>
+</tr>
+</tbody>
+</table>
+<p>An object that hears the shot gets the shooter's body as its target. Hearing makes no draws.</p>
+<p><strong>Waking</strong> (chapter 06 §2) step 1 becomes: if the monster has a target that has the flag shootable, an ordinary monster wakes. An
+ambush monster wakes only if it notices that target when it is a player's body, or sees it when it is any other object;
+otherwise it keeps the target and goes on to step 2. So a monster that was hurt in its sleep, or that heard a shot, wakes at its
+next look.</p>
+<h2>4. Losing the player</h2>
+<p>Every monster remembers the <strong>time last seen</strong>, a level clock value, 0 when it is created. Whenever any rule makes an object the
+monster's target, the time last seen becomes the level clock.</p>
+<p>Chasing (chapter 06 §5) has one more step, between steps 4 and 5. If the target is a player's body:</p>
+<ul>
+<li>If the monster notices it (all around), the time last seen becomes the level clock.</li>
+<li>Otherwise, if the level clock minus the time last seen is 175 or more (5 seconds), the monster gives up: its target becomes
+  none, and it enters the first state of its type. Done.</li>
+</ul>
+<p>A monster that gave up is asleep again: it can hear and notice as before, and it can be ambushed (§5).</p>
+<h2>5. Attacks from behind</h2>
+<p>A monster is <strong>unaware</strong> if its current state has the action <code>look for a target</code> and it has no target.</p>
+<p>In the damage rule (chapter 07 §6), right after step 1, a new step: if the attacker is a player's body, the victim isn't, the
+victim is unaware, there is a cause, and the cause is behind the victim, the amount is multiplied by 3. <em>Behind</em> means: the angle
+from the victim to the cause minus the victim's angle, unsigned, is strictly between 90° and 270°. All later steps use the new
+amount, also the push.</p>
+<p>Only the first hit counts like this: the first damage gives the victim a target (revenge, chapter 07 §6 step 9) or kills it, and
+then it is no longer unaware. Of the pellets of one shot, only the first that hits is tripled.</p>
+<h2>6. The visibility meter</h2>
+<p>The meter shows the local player's visibility (§1) in the status bar, over the lower part of the arms panel, and in deathmatch
+over the same place of the empty bar. It is a rectangle from column 106 to 141 and from row 191 to 196.</p>
+<p>In every picture in which the status bar is drawn, completely or not (chapter 10 §1.2), the meter is drawn last, whole:</p>
+<ol>
+<li>The rectangle is filled with color 0 (black).</li>
+<li>There are 18 segments. Segment <em>k</em>, from 1 to 18, is the column 106 + 2 × (<em>k</em> − 1), rows 192 to 195.</li>
+<li>A segment with <em>k</em> at most <em>v</em> is lit: color 112 (green) for <em>k</em> up to 4, 231 (yellow) for 5 to 10, 176 (red) from 11 on.
+   Other segments have color 100 (dark gray).</li>
+</ol>
+<p>If the local player is dead, <em>v</em> counts as 0. The colors are numbers of <code>PLAYPAL</code> and go through the palette of the picture like
+everything else. The meter has no effect on the game.</p>
+<h2>7. Saved games, recordings and multiplayer</h2>
+<p>Saved games keep their format. The time last seen of an object is stored at offset 120 of the object (chapter 12 §5.4), which
+was unused. After loading, objects have no targets, as before, so a chasing monster first looks for a player all around (chapter 06 §5
+step 4).</p>
+<p>Recordings keep their format. In network games each player has a visibility of their own, and monsters look for players as
+before, with noticing in place of sight. The meter belongs to the local player.</p><h2>Built from this variant</h2><div class="cards"><a class="card" href="../builds/stealth-fortran.html"><video src="../videos/stealth-fortran.mp4?v=0c79ea2944#t=8" muted preload="metadata"></video><b>Stealth</b><span>stealth · Fortran 2018 (gfortran 15)</span></a><a class="card" href="../builds/stealth.html"><video src="../videos/stealth.mp4?v=8b2c099572#t=8" muted preload="metadata"></video><b>Umbra</b><span>stealth · Rust</span></a></div></main><footer class="legal"><a href="/imprint/">Imprint</a> · <a href="/privacy/">Privacy</a></footer><script>(()=>{const bs=[...document.querySelectorAll('#theme button')];let t='system';try{t=localStorage.getItem('theme')||'system'}catch(e){}const show=()=>{bs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));if(t==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t};bs.forEach(b=>b.onclick=()=>{t=b.dataset.t;try{t==='system'?localStorage.removeItem('theme'):localStorage.setItem('theme',t)}catch(e){}show()});show()})()</script></body></html>

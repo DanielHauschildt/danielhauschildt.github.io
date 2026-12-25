@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://danielhauschildt.com/sitemap.xml

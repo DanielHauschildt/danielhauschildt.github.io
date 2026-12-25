@@ -1,0 +1,1635 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>10 — Status bar, messages, automap, menus, intermission, finale, screen melt</title><script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script><style>
+@font-face{font-family:Geist;src:url(../fonts/Geist.woff2?v=19f9c92546) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Geist Mono';src:url(../fonts/GeistMono.woff2?v=684ad5b531) format('woff2');font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--bg:#f8f8f6;--ink:#1b1b1b;--soft:#6b6b6b;--line:#e2e2dd;--accent:#1468c8;--mark:#fff3c4;--code:#efefeb}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1a1a1a;--ink:#d8d8d4;--soft:#8d8d88;--line:#333;--accent:#5aa9ff;--mark:#3a3418;--code:#262626}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1a1a1a;--ink:#d8d8d4;--soft:#8d8d88;--line:#333;--accent:#5aa9ff;--mark:#3a3418;--code:#262626}
+:root[data-theme=light]{color-scheme:light}
+#theme{margin-left:auto;display:inline-flex;gap:2px;padding:2px;border-radius:999px;background:color-mix(in srgb,currentColor 10%,transparent);color:var(--soft)}
+#theme button{display:grid;place-items:center;width:28px;height:24px;border:0;border-radius:999px;background:none;color:inherit;cursor:pointer;padding:0;opacity:.75}
+#theme button:hover{opacity:1}#theme button[aria-pressed=true]{background:var(--bg);color:var(--ink);opacity:1;box-shadow:0 0 0 1px var(--line)}
+nav{align-items:center}nav .site{font-weight:700;color:var(--ink)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 19px/1.65 Geist,system-ui,sans-serif;
+  font-feature-settings:"liga","kern";-webkit-font-smoothing:antialiased}
+nav{max-width:46rem;margin:0 auto;padding:22px 24px 0;font-size:15px;display:flex;gap:22px;flex-wrap:wrap}
+nav a{color:var(--soft);text-decoration:none}nav a.on{color:var(--ink);font-weight:700}
+main{max-width:46rem;margin:0 auto;padding:6vh 24px 16vh}
+.wide,nav.wide{max-width:60rem}
+h1{font-size:2em;line-height:1.2;margin:0 0 .4em;letter-spacing:-.01em}
+.sub{font-size:1.15em;color:var(--soft);margin:0 0 .4em}
+.by{font-size:.85em;color:var(--soft);margin:0 0 3em}
+/* backdrop: a picture behind the headline, across the whole window ("backdrop:" in the front matter); the top bar lies on it */
+body{overflow-x:clip}
+#head.hero{margin:-6vh calc(50% - 50vw) 0;padding:0 max(24px,calc(50vw - 23rem + 24px)) 2.2em;color:#fff;min-height:min(74vh,680px);
+  display:flex;flex-direction:column;justify-content:flex-end;
+  background:linear-gradient(to bottom,rgba(8,8,8,.62) 0,rgba(8,8,8,.12) 16%,rgba(8,8,8,.08) 34%,rgba(8,8,8,.72) 62%,rgba(8,8,8,.93) 82%,#0b0b0b 100%),var(--backdrop) center top/cover #0b0b0b}
+#head.hero>*{flex:none}#head.hero .badge{align-self:flex-start}
+#head.hero h1{font-size:2.3em;letter-spacing:-.02em;text-shadow:0 2px 22px rgba(0,0,0,.75)}
+#head.hero .sub{color:#ececE8;text-shadow:0 1px 12px rgba(0,0,0,.7)}#head.hero .by{color:#bdbdb8;margin-bottom:0}
+body:has(#head.hero) nav{position:absolute;left:0;right:0;z-index:3}
+body:has(#head.hero) nav .site{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+body:has(#head.hero) #theme{color:#fff;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+body:has(#head.hero) #theme button{opacity:.9}
+body:has(#head.hero) #theme button[aria-pressed=true]{background:rgba(255,255,255,.92);color:#111;box-shadow:none}
+body:has(#head.hero) main{padding-top:6vh}
+@media(max-width:600px){#head.hero{min-height:78vh;background:linear-gradient(to bottom,rgba(8,8,8,.6) 0,rgba(8,8,8,.15) 12%,rgba(8,8,8,.2) 22%,rgba(8,8,8,.8) 40%,rgba(8,8,8,.93) 70%,#0b0b0b 100%),var(--backdrop) center top/auto 46% no-repeat #0b0b0b}#head.hero h1{font-size:2em}}
+/* the prompt builder: ```prompt in the Markdown */
+.promptbox{margin:1.6em 0;border-radius:12px;background:#141414;color:#e6e6e1;font-size:14px}
+.promptbox select,.promptbox input{font:inherit;color:#fff;background:#2b2b2b;border:1px solid #3a3a3a;border-radius:7px;padding:.28em .6em;max-width:100%}
+.promptbox .pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:11px 14px;background:#1d1d1d;color:#aaa;border-radius:12px 12px 0 0}
+.promptbox .pick input{display:none;flex:1;min-width:12em;border-color:#c96442}.promptbox .pick input.show{display:block}
+.promptbox .st{margin-left:auto;font-size:12.5px;display:flex;gap:.5em;align-items:center;white-space:nowrap}
+.promptbox .st i{width:8px;height:8px;border-radius:50%;background:#d6a400}.promptbox .st.built i{background:#3fbf62}.promptbox .st a{color:#9cc8ff}
+.promptbox pre{margin:0;padding:13px 14px;background:none;color:inherit;font:13px/1.55 'Geist Mono',ui-monospace,monospace;white-space:pre-wrap;border-radius:0}
+.promptbox pre em{font-style:normal;color:#ffb38a}
+.promptbox .act{display:flex;gap:8px;padding:10px 14px;border-top:1px solid #2a2a2a;align-items:center;flex-wrap:wrap;font-size:13px}
+.promptbox .act button,.promptbox .act a{font:inherit;cursor:pointer;background:none;border:1px solid #3a3a3a;color:#ddd;border-radius:7px;padding:.3em .8em;text-decoration:none}
+.promptbox .open{display:inline-flex;border-radius:7px;overflow:hidden;background:#c96442}
+.promptbox .open a{border:0;border-radius:0;background:none;color:#fff;font-weight:600}.promptbox .open a:hover{background:#d97452}
+.promptbox .open label{position:relative;display:grid;place-items:center;width:2em;color:#fff;border-left:1px solid rgba(255,255,255,.35);cursor:pointer}
+.promptbox .open label:hover{background:#d97452}
+.promptbox .open select{position:absolute;inset:0;opacity:0;cursor:pointer;padding:0;border:0}
+.promptbox .act .say{margin-left:auto;font-size:12px;color:#8a8a85}
+.spark{display:inline-block;width:.95em;height:.95em;vertical-align:-.1em;margin-right:.45em;fill:currentColor}
+.parts a.cta{margin-left:auto;background:#c96442;color:#fff;border-radius:999px;padding:.25em 1em;font-weight:600;text-decoration:none}
+.parts a.cta:hover{background:#d97452}
+footer.legal{max-width:46rem;margin:0 auto;padding:0 24px 6vh;font-size:.8em;color:var(--soft)}footer.legal a{color:var(--soft)}
+/* the parts of this article: the text, the recipe, the builds */
+.parts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:15px;margin:0 0 3em;padding:0 0 .9em;border-bottom:1px solid var(--line)}
+.parts .of{color:var(--soft);margin-right:.6em}.parts .of a{color:var(--ink);font-weight:700}
+.parts a.tab{color:var(--soft);padding:.25em .8em;border-radius:999px;text-decoration:none}
+.parts a.tab:hover{color:var(--ink);background:var(--code)}
+.parts a.tab.on{color:var(--bg);background:var(--ink)}
+.parts a.tab small{font-size:.85em;opacity:.7;margin-left:.35em}
+#head.hero+.parts{margin:0 calc(50% - 50vw) 3.4em;padding:0 max(24px,calc(50vw - 23rem + 24px)) 1.3em;background:#0b0b0b;border:0}
+#head.hero+.parts a.tab{color:#c9c9c4}#head.hero+.parts a.tab:hover{color:#fff;background:rgba(255,255,255,.12)}
+#head.hero+.parts a.tab.on{color:#111;background:#fff}
+.badge{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:#e2382b;color:#fff;
+  padding:2px 8px;border-radius:3px;margin-bottom:18px}
+h2{font-size:1.6em;margin:2.8em 0 .6em;line-height:1.25;letter-spacing:-.01em}h3{font-size:1.15em;margin:2.2em 0 .5em;line-height:1.3}
+h2,h3{scroll-margin-top:1.2em}html{scroll-behavior:smooth}
+h4,h5,h6{font-size:1em;margin:1.4em 0 .3em}
+p,ul,ol,table,pre,blockquote,figure{margin:0 0 1.1em}
+ul,ol{padding-left:1.3em}li{margin:.25em 0}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+strong{font-weight:700}
+code{font:.86em 'Geist Mono',ui-monospace,monospace;background:var(--code);padding:.08em .3em;border-radius:3px}
+pre{background:var(--code);padding:14px 16px;border-radius:5px;overflow-x:auto;font-size:.9em;line-height:1.45}pre code{background:none;padding:0}
+blockquote{margin:1.6em 0;padding-left:1.1em;border-left:3px solid #e2382b;font-style:italic;font-size:1.08em}
+blockquote.note{font-style:normal;font-size:.85em;background:var(--mark);border-left-color:#d6a400;padding:.8em 1em}
+blockquote.note p{margin:0 0 .3em}blockquote.note ol{margin:0}
+figure{margin:2em 0}figure img,figure video{display:block;width:100%;height:auto;border-radius:4px;background:#000}
+figure .gamebar{position:relative;height:1.9em;margin-top:6px;border-radius:4px;background:var(--code);overflow:hidden;font-size:.72em;line-height:1.9em;color:var(--ink)}
+figure .gamebar[hidden]{display:none}
+figure .gamebar i{position:absolute;inset:0 auto 0 0;width:0;background:#c96442;opacity:.55;transition:width .2s}
+figure .gamebar span{position:relative;padding:0 .8em}
+figure iframe{display:block;width:100%;aspect-ratio:4/3;border:0;border-radius:4px;background:#000}
+figcaption{font-size:.8em;color:var(--soft);margin-top:.6em;line-height:1.45}
+.big{margin-left:calc(50% - min(30rem,48vw));margin-right:calc(50% - min(30rem,48vw))}
+table{border-collapse:collapse;width:100%;font-size:.9em;line-height:1.45;display:block;overflow-x:auto}
+th{text-align:left;border-bottom:1.5px solid var(--ink);padding:.4em .6em .4em 0;vertical-align:bottom}
+td{border-bottom:1px solid var(--line);padding:.4em .6em .4em 0;vertical-align:top}
+/* contents: a list in the text on small screens, a minimap at the side on wide ones */
+details.toc{font-size:.88em;margin:0 0 2.2em;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.6em 0}
+details.toc summary{cursor:pointer;color:var(--soft)}details.toc ol{list-style:none;padding:0;margin:.6em 0 .2em}
+details.toc li{margin:.3em 0}details.toc li.s{padding-left:1.2em;font-size:.95em}details.toc a{color:var(--ink)}
+#minimap{display:none}
+@media(min-width:1180px){
+#minimap{display:block;position:fixed;top:50%;transform:translateY(-50%);right:max(10px,calc(50% - 30rem - 232px));z-index:5;
+  max-height:86vh;overflow:hidden;padding:8px 6px 8px 10px;border-radius:6px}
+#minimap a{display:flex;align-items:center;justify-content:flex-end;gap:9px;height:17px;color:var(--soft);font-size:12px;line-height:1;
+  white-space:nowrap;text-decoration:none}
+#minimap a span{opacity:0;max-width:180px;overflow:hidden;text-overflow:ellipsis;transition:opacity .15s}
+#minimap a i{flex:none;display:block;width:18px;height:2px;border-radius:1px;background:var(--line);transition:background .15s,width .15s}
+#minimap a.s{height:12px}#minimap a.s i{width:9px}#minimap a.s span{font-size:11px}
+#minimap a.on i{background:#e2382b;width:26px}#minimap a.s.on i{width:15px}#minimap a.on span{color:var(--ink)}
+#minimap a.read i{background:var(--soft)}#minimap a.on i{background:#e2382b}
+#minimap:hover{background:var(--bg);box-shadow:0 0 0 1px var(--line)}#minimap:hover a span{opacity:1}#minimap a:hover{color:var(--ink)}
+}
+@media(min-width:1180px){details.toc{display:none}}
+.todo{background:var(--mark);padding:.5em .8em;border-radius:4px;font-size:.85em}
+.meta{font-size:.85em;color:var(--soft)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px;margin:1em 0 2.5em}
+.card{display:block;color:inherit}.card:hover{text-decoration:none}.card:hover b{color:var(--accent)}
+.card img,.card video{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:4px;background:#000;display:block}
+.card .ph{width:100%;aspect-ratio:4/3;border-radius:4px;background:var(--code);display:grid;place-items:center;color:var(--soft);font-size:.8em}
+.card b{display:block;margin-top:.5em;font-size:.95em}.card span{display:block;font-size:.78em;color:var(--soft);line-height:1.4}
+.pager{display:flex;justify-content:space-between;gap:20px;margin-top:4em;font-size:.9em;border-top:1px solid var(--line);padding-top:1em}
+.buildmd{margin:3em 0 0;border-top:1px solid var(--line)}
+dl.facts{display:grid;grid-template-columns:max-content 1fr;gap:.3em 1.2em;font-size:.9em;margin:0 0 2em}dl.facts dt{color:var(--soft)}dl.facts dd{margin:0}
+</style></head><body><nav><a class="site" href="/">Dr. Ing. Daniel Hauschildt</a><div id="theme" role="group" aria-label="Theme"><button type="button" data-t="system" title="Follow the system" aria-label="Follow the system"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="8" rx="1.2"/><path d="M6 13.5h4M8 11v2.5"/></svg></button><button type="button" data-t="light" title="Light" aria-label="Light"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg></button><button type="button" data-t="dark" title="Dark" aria-label="Dark"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 9.6A5.6 5.6 0 0 1 6.4 2.8a5.6 5.6 0 1 0 6.8 6.8z"/></svg></button></div></nav><main><div class="parts"><span class="of"><a href="../index.html">Can it <s>run</s> generate DOOM?</a></span><a class="tab" href="../index.html">Article</a><a class="tab on" href="../recipe/index.html">Recipe<small>16</small></a><a class="tab" href="../builds/index.html">Builds<small>30</small></a><a class="cta" href="../index.html#build-it-yourself"><svg class="spark" viewBox="0 0 16 16"><path d="M8 0l1.2 5.1L13.7 2.3 10.9 6.8 16 8l-5.1 1.2 2.8 4.5-4.5-2.8L8 16l-1.2-5.1-4.5 2.8 2.8-4.5L0 8l5.1-1.2L2.3 2.3l4.5 2.8z"/></svg>Build your own</a></div><p class="meta"><a href="index.html">The recipe</a> · spec chapter 10 · commit <code>c8753c2</code></p><h1>10 — Status bar, messages, automap, menus, intermission, finale, screen melt</h1>
+<p>Everything that is drawn besides the 3D view, when it is drawn, and how it reacts to keys. Terms and draws are in chapter 00.</p>
+<h2>0. Basics</h2>
+<h3>0.1 What influences the game</h3>
+<p>Nothing in this chapter makes a game draw. The status bar, the intermission and the screen melt make <strong>display draws</strong>, and so do sounds (chapter 11). All
+of them use the same sequence, so a missing one changes every face that follows.</p>
+<p>Only these rules of this chapter change the game state:</p>
+<ul>
+<li>Cheats (chapter 01) and menu items that start, load, save or end a game.</li>
+<li>An open menu halts a single-player game (chapter 01).</li>
+<li>A chat letter travels in the player's command (§2.4).</li>
+<li>The intermission marks the fire and use buttons as held or not held (§5.2). This carries over into the next level.</li>
+<li>Buttons end the text screens of Doom II (§6.1).</li>
+</ul>
+<h3>0.2 The picture</h3>
+<p>The picture has 320 × 200 pixels. x counts from the left and y from the top, both from 0. Each pixel is a color number from 0 to 255.
+It is <strong>not</strong> cleared between one picture and the next: whatever isn't drawn over stays. The rules below say exactly what is drawn, erased and
+left alone, because this can be seen.</p>
+<p><strong>Local player</strong>: the player who is controlled on this computer, or the one named in the recording (chapter 12). Status bar, messages, automap and colors of the picture always
+belong to the local player, also while another player's view is shown.</p>
+<p><strong>Graphics</strong> are pictures in the format of chapter 03. Their names are written in small letters here; a game file makes no difference between
+small and capital letters. A graphic drawn <strong>at</strong> (x, y) has its top left pixel at x minus its left offset, y minus its top offset. Transparent parts leave the picture as it is. If
+the graphic doesn't lie completely inside the 320 × 200 pixels, it is a fatal error. A graphic that is missing from the game file is also a fatal error, unless stated otherwise.</p>
+<p><strong>Sounds</strong> in this chapter come from nowhere (chapter 11).</p>
+<h3>0.3 Font and texts</h3>
+<p>The font has 63 characters, from <code>!</code> (33) to <code>_</code> (95), in the graphics <code>stcfn033</code> to <code>stcfn095</code>. Small letters are drawn as capitals. Every other character, also the space, draws nothing and moves on by
+4 pixels. A character of the font moves on by the width of its graphic. The <strong>font height</strong> is the height of <code>!</code>. In the usual game files it is 7.</p>
+<p>The <strong>width of a text</strong> is the sum of these steps.</p>
+<p>All texts are in <code>../data/texts.json</code>. This chapter names them by their keys, such as "text <code>game saved</code>". <code>%s</code>, <code>%d</code> and <code>%x</code> mark where a text, a decimal number or a hexadecimal number in small letters is
+put in. A patch can replace texts (chapter 15). All rules use the replaced text, also where its length counts.</p>
+<h3>0.4 Order of drawing</h3>
+<p>For each picture, in this order:</p>
+<ol>
+<li>A changed view size or detail takes effect (chapter 09).</li>
+<li>If the <strong>kind of screen</strong> (level, intermission, finale, title page) differs from that of the last picture, or a rule asks for it, this picture begins with a screen melt (§7). The picture as it is now
+   is kept as the old one. When the program starts, the kind counts as "title page", so the first title page doesn't melt.</li>
+<li>In a level, with the automap closed and a view narrower than 320: the strips of the view border behind message and chat are restored (§0.5).</li>
+<li>The screen itself:<ul>
+<li>level: the automap (§3) if it is open, then the status bar (§1), then the 3D view (chapter 09) if the automap is closed, then message, chat line and map title (§2).
+   While the game clock is 0, a level draws nothing of this.</li>
+<li>intermission (§5), finale (§6), or title page: its graphic at (0, 0). Which page is shown for how long is in chapter 01.</li>
+</ul>
+</li>
+<li>If the kind of screen has changed and the new one isn't a level, palette 0 is shown.</li>
+<li>In a level, with the automap closed and a view narrower than 320: the view border, when §0.5 asks for it.</li>
+<li>If the game is paused, on any screen: the graphic <code>m_pause</code> at x = left edge of the view + (width of the view − 68) ÷ 2, and y = 4 with the automap open, else top edge of the view + 4.</li>
+<li>The menu or a question (§4), on top of everything.</li>
+</ol>
+<h3>0.5 View border</h3>
+<p>If the view is narrower than 320, a border pattern surrounds it, above the status bar. Chapter 09 describes the pattern and the position of the view.</p>
+<p><strong>Behind texts.</strong> Before each picture, the rows of the message line and of the chat line, each from the row of the text down over font height + 1 rows, get the border pattern back wherever they lie outside the view.
+In low detail, in rows that the view also covers, the strip on the right is restored in the wrong place: it has the width of the left border, but starts at the left edge of the view plus half the view's width. The real right border isn't restored there. An original mistake that must be kept.</p>
+<p><strong>Whole border.</strong> The whole border is painted <strong>after</strong> the texts, so it covers every part of a message that lies on it. This happens in these pictures and in the 2 pictures after each of them:</p>
+<ul>
+<li>every picture in which the menu or a question is open, and the first one after it was closed</li>
+<li>the first picture after the automap was closed with its key, and the first picture of a level that follows another kind of screen</li>
+<li>the first picture after a change of view size or detail, also if a step at the end of the slider changed nothing (§4.3)</li>
+<li>every picture in which the mark "automap hides the view" is set</li>
+</ul>
+<p>That mark is set when the automap opens and when a level is completed. It is removed when the automap is closed with its key, when a game starts and when the next level is entered after an intermission. It is <strong>not</strong> removed when the automap closes because
+the local player dies, nor when the level starts again after that. From then on, every picture paints the border over the messages. An original mistake that must be kept.</p>
+<h2>1. Status bar</h2>
+<p>The bar covers rows 168 to 199. It is shown if the view isn't full-screen (size 11), or if the automap is open.</p>
+<h3>1.1 Parts</h3>
+<p>Numbers are right-aligned: x is the column right of their last digit.</p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>x</th>
+<th>y</th>
+<th>Shows</th>
+<th>Graphics</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ammo</td>
+<td>44</td>
+<td>171</td>
+<td>ammo for the carried weapon, 3 digits; nothing for fist and chainsaw</td>
+<td><code>sttnum0</code> to <code>sttnum9</code></td>
+</tr>
+<tr>
+<td>health</td>
+<td>90</td>
+<td>171</td>
+<td>the player's health, 3 digits, and a percent sign <code>sttprcnt</code> at (90, 171)</td>
+<td>large digits as above</td>
+</tr>
+<tr>
+<td>arms panel</td>
+<td>104</td>
+<td>168</td>
+<td><code>starms</code>, not in deathmatch</td>
+<td></td>
+</tr>
+<tr>
+<td>weapon numbers</td>
+<td>111, 123, 135</td>
+<td>172, 182</td>
+<td>2, 3, 4 in the upper row and 5, 6, 7 in the lower, not in deathmatch</td>
+<td>owned: <code>stysnum2</code> to <code>stysnum7</code>; not owned: <code>stgnum2</code> to <code>stgnum7</code></td>
+</tr>
+<tr>
+<td>frags</td>
+<td>138</td>
+<td>171</td>
+<td>only in deathmatch, 2 digits</td>
+<td>large digits</td>
+</tr>
+<tr>
+<td>face</td>
+<td>143</td>
+<td>168</td>
+<td>§1.4</td>
+<td>§1.4</td>
+</tr>
+<tr>
+<td>armor</td>
+<td>221</td>
+<td>171</td>
+<td>armor points, 3 digits, and <code>sttprcnt</code> at (221, 171)</td>
+<td>large digits</td>
+</tr>
+<tr>
+<td>keys</td>
+<td>239</td>
+<td>171, 181, 191</td>
+<td>blue, yellow, red</td>
+<td><code>stkeys0</code> to <code>stkeys2</code> for cards, <code>stkeys3</code> to <code>stkeys5</code> for skull keys</td>
+</tr>
+<tr>
+<td>ammo list</td>
+<td>288</td>
+<td>173, 179, 185, 191</td>
+<td>bullets, shells, <strong>rockets, cells</strong>, 3 digits each</td>
+<td><code>stysnum0</code> to <code>stysnum9</code></td>
+</tr>
+<tr>
+<td>maximum list</td>
+<td>314</td>
+<td>173, 179, 185, 191</td>
+<td>the maximums in the same order</td>
+<td><code>stysnum0</code> to <code>stysnum9</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Weapon numbers 2 to 7 stand for pistol, shotgun, chaingun, rocket launcher, plasma rifle and BFG. The chainsaw and the super shotgun have none.</li>
+<li>If the player owns card and skull key of a color, the skull key is shown.</li>
+<li><strong>Frags</strong> shown: the local player's frags on the three other players minus the frags on the player's own self (chapter 07), whether the others are in the game or not.</li>
+</ul>
+<p>Keys, frags and face get their new values once per tic (§1.4). Ammo, health, armor, maximums and weapon numbers are read when the picture is drawn.</p>
+<h3>1.2 Drawing</h3>
+<p>The <strong>empty bar</strong> is the graphic <code>stbar</code> at (0, 168). If it is missing, <code>stmbarl</code> at (0, 168) and <code>stmbarr</code> at (104, 168) are used instead. In a network game the face background <code>stfb</code><em>n</em> is drawn over it at (143, 168). <em>n</em> is the
+local player's number <strong>when the program started</strong>, so 0 for every recording. The arms panel and the percent signs do not belong to the empty bar.</p>
+<p><strong>Complete drawing.</strong> The empty bar is drawn, then every part of §1.1. It happens in the first picture after one of these:</p>
+<ul>
+<li>the local player's body is created: at a level start and at every rebirth</li>
+<li>the picture begins with a screen melt</li>
+<li>the last level picture had a full-screen view, and the view is now smaller</li>
+<li>the automap was opened</li>
+<li>the second picture after a help page (§4.6) has gone. The first picture without the help page is <strong>not</strong> drawn completely, so what isn't a number keeps the pixels of the help page for that one picture.</li>
+</ul>
+<p><strong>Every other picture</strong> changes only these, in this order:</p>
+<ol>
+<li>Ammo, then for bullets, shells, cells and rockets the ammo and its maximum, then health and armor. Each number first gets its whole field (number of digits × width of the digit 0, with the height of the digit 0) back from the empty bar and is
+   then drawn anew. Percent signs stay untouched.</li>
+<li>Each weapon number whose value has changed: the field of the old graphic is restored from the <strong>empty bar</strong>, then the new graphic is drawn. So the arms panel gets a hole there. An original
+   mistake that must be kept.</li>
+<li>The face, if it has changed: the field of the old graphic is restored from the empty bar, then the new face is drawn.</li>
+<li>The keys, in the same way. A key that has gone is not erased. This only matters if a key is lost without a complete drawing, which no rule of the game does.</li>
+<li>In deathmatch, the frags, in the way of step 1.</li>
+</ol>
+<p>The field of a graphic is its rectangle, moved by its offsets. A complete drawing uses the same order, with the percent signs before their numbers and the arms panel before the weapon numbers.</p>
+<p><strong>Holes in the arms panel.</strong> A complete drawing also restores the field of the old graphic from the empty bar before it draws a weapon number, if this number was drawn before since the local player's body was
+created. So only the first complete drawing with a visible bar after that shows the arms panel without holes. Every later one, for example when the automap is opened, has a hole under each of the six numbers. An original mistake that must be kept.</p>
+<h3>1.3 Numbers</h3>
+<ul>
+<li>0 is drawn as a single 0. Other numbers have no leading zeros.</li>
+<li>With more digits than the field has places, only the last ones are drawn: 123 in a field of 2 shows 23.</li>
+<li>A negative number is limited to −9 in a field of 2 and to −99 in a field of 3. Its digits are drawn, then <code>sttminus</code> at x 8 to the left of the leftmost digit. If the game file has no <code>sttminus</code>, it is left out.</li>
+<li>The value 1994 draws nothing. An original mistake that must be kept. For fist and chainsaw the ammo field is empty in the same way.</li>
+</ul>
+<h3>1.4 The face</h3>
+<p><strong>Pain level</strong> = (100 − health) × 5 ÷ 101, rounded down. Health above 100 counts as 100. So it is 0 from 80 on, 1 from 60, 2 from 40, 3 from 20, else 4.</p>
+<table>
+<thead>
+<tr>
+<th>Face, <em>p</em> = pain level</th>
+<th>Graphic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>straight 0, 1, 2</td>
+<td><code>stfst</code><em>p</em><code>0</code>, <code>stfst</code><em>p</em><code>1</code>, <code>stfst</code><em>p</em><code>2</code></td>
+</tr>
+<tr>
+<td>turned A</td>
+<td><code>stftr</code><em>p</em><code>0</code></td>
+</tr>
+<tr>
+<td>turned B</td>
+<td><code>stftl</code><em>p</em><code>0</code></td>
+</tr>
+<tr>
+<td>ouch</td>
+<td><code>stfouch</code><em>p</em></td>
+</tr>
+<tr>
+<td>grin</td>
+<td><code>stfevl</code><em>p</em></td>
+</tr>
+<tr>
+<td>rage</td>
+<td><code>stfkill</code><em>p</em></td>
+</tr>
+<tr>
+<td>god</td>
+<td><code>stfgod0</code></td>
+</tr>
+<tr>
+<td>dead</td>
+<td><code>stfdead0</code></td>
+</tr>
+</tbody>
+</table>
+<p>The bar remembers: the face shown, the <strong>time left</strong> for it, its <strong>rank</strong> from 0 to 9, a <strong>fire count</strong> that can be "none", the health of the last tic, and which weapons were owned when it last looked.</p>
+<ul>
+<li>At the program start, time left and rank are 0 and the fire count is none.</li>
+<li>When the local player's body is created, the face becomes "straight 0" of pain level 0, the remembered health −1 and the remembered weapons the ones owned now. Time left, rank and fire count <strong>stay as they were</strong>.</li>
+</ul>
+<p>Once per tic of a level, after the game rules and also while the game is paused or halted by the menu, this happens. First <strong>one display draw</strong> is made, always; step 7 uses it. Then, in this order, with the player's values. Each step
+only runs if the rank is below the number given, and it sees the changes of the steps before:</p>
+<ol>
+<li><strong>Dead</strong> (rank below 10), if the health is 0: the dead face, rank 9, time 1.</li>
+<li><strong>New weapon</strong> (below 9), if the pickup flash isn't 0: compare the weapons owned with the remembered ones, and remember the new state. If any differs: the grin, rank 8, time 70.</li>
+<li><strong>Attacked</strong> (below 8), if the red flash isn't 0 and there is an attacker other than the player's own body: rank 7, time 35. The face is:<ul>
+<li>ouch, if the health is <strong>more than 20 above</strong> the health of the last tic</li>
+<li>otherwise by direction. Compare the angle from the player's body to the attacker (chapter 02) with the body's angle, both unsigned, and take the larger minus the smaller. Below 45° it is rage. Otherwise, if the attacker's angle is
+   larger, it is turned A for a difference above 180° and turned B else. If the attacker's angle isn't larger, it is turned A for a difference of at most 180° and turned B else.</li>
+</ul>
+</li>
+<li><strong>Other damage</strong> (below 7), if the red flash isn't 0: ouch with rank 7, if the health is more than 20 above that of the last tic; otherwise rage with rank 6. Time 35 in both cases.</li>
+<li><strong>Firing</strong> (below 6). If fire is marked as held (chapter 07): a count of none becomes 70; any other count goes down by 1, and if it is now 0: rage, rank 5, time 1, and the count becomes 1. If fire isn't marked as held, the count becomes none.</li>
+<li><strong>God</strong> (below 5), if the player cannot be hurt by the cheat, or has invulnerability: the god face, rank 4, time 1.</li>
+<li><strong>Straight</strong> (any rank), if the time left is 0: the straight face with the remainder of the draw by 3 as number, time 17, rank 0.</li>
+<li>The time left goes down by 1, always.</li>
+</ol>
+<p>At the end the health is remembered for the next tic. Faces with a pain level use the health of that tic and don't change with it later.</p>
+<p><strong>Original mistakes that must be kept:</strong></p>
+<ul>
+<li>The ouch face needs health that <strong>rises</strong> by more than 20 while the red flash runs. Heavy damage doesn't show it.</li>
+<li>Angles on both sides of 0° differ by almost 360°. So an attacker straight ahead can still give a turned face.</li>
+<li>Weapons that come without a pickup flash, for example by a cheat, are only noticed with the next pickup, and then cause a grin.</li>
+</ul>
+<h3>1.5 Colors of the picture</h3>
+<p>In every picture of a level, one of the palettes of <code>playpal</code> (chapter 03) is chosen, also when the bar isn't shown:</p>
+<ol>
+<li><strong>Red.</strong> Take the red flash counter. If the player has berserk, also take 12 − (berserk counter ÷ 64, rounded down), and use the larger of the two. If the result isn't 0, the palette is (result + 7) ÷ 8 rounded down, at most 7, plus 1.</li>
+<li>Otherwise <strong>yellow</strong>, if the pickup flash counter isn't 0: (counter + 7) ÷ 8 rounded down, at most 3, plus 9.</li>
+<li>Otherwise <strong>green</strong>, palette 13, if the remaining time of the radiation suit is above 128 or has the bit 8 set.</li>
+<li>Otherwise palette 0.</li>
+</ol>
+<p>The palette is only set when its number differs from the one set last. The creation of the local player's body and the end of a level set palette 0 and forget the number. Choosing a gamma level (§4.4) shows palette 0 <strong>without</strong> changing the
+number: a tint then disappears until the chosen number changes. An original mistake that must be kept.</p>
+<p>Invulnerability and the light visor change the light in the 3D view (chapter 09), not the palette.</p>
+<h2>2. Messages and chat</h2>
+<h3>2.1 Lines</h3>
+<table>
+<thead>
+<tr>
+<th>Line</th>
+<th>x</th>
+<th>y</th>
+<th>Shown</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>message</td>
+<td>0</td>
+<td>0</td>
+<td>while a message is on</td>
+</tr>
+<tr>
+<td>chat</td>
+<td>0</td>
+<td>font height + 1</td>
+<td>while the local player types</td>
+</tr>
+<tr>
+<td>map title</td>
+<td>0</td>
+<td>167 − font height</td>
+<td>while the automap is open</td>
+</tr>
+</tbody>
+</table>
+<p>They are drawn in this order. A line has at most 80 characters, the rest is cut. It is drawn from left to right and stops before a character of the font that would go beyond column 320, and after a step of 4 that reaches 320. The chat line then shows <code>_</code>, if it fits.</p>
+<p>When the local player's body is created, the message goes off and its line is emptied, the chat closes, all chat lines are emptied, and the map title is set. A message that still waits is lost, also its priority, and nothing is protected any more. The countdown goes on.</p>
+<p><strong>Map title</strong>: text <code>title E</code><em>e</em><code>M</code><em>m</em> in Doom 1, <code>title MAP</code><em>nn</em> in Doom II. Plutonia and TNT use <code>title Plutonia MAP</code><em>nn</em> and <code>title TNT MAP</code><em>nn</em>. Episode 5 uses <code>title episode 5</code>. From MAP33 on it is empty; versions after 1.9 differ (chapter 16 §16.6).</p>
+<h3>2.2 Showing messages</h3>
+<p>The game gives the local player messages one at a time. A message that waits is replaced by a newer one. Once per tic of a level, after the status bar and the automap, also while the game is paused:</p>
+<ol>
+<li>If the countdown isn't 0, it goes down by 1. If it is now 0, the message goes off and is no longer protected.</li>
+<li>If messages are switched on, or the waiting message has priority: when a message waits, and the shown one isn't protected or the new one has priority, the new one is shown. It replaces the old one, the countdown becomes 140, and
+   it is protected exactly if it had priority. The priority is then used up.</li>
+<li>In a network game, chat letters are received (§2.5).</li>
+</ol>
+<p>Only the message of the menu item for switching messages (§4.3) and of its key F8 (§4.4) has priority. It is therefore shown even when messages have just been switched off.</p>
+<p>While messages are switched off, the last waiting message goes on waiting and appears when they are switched on again.</p>
+<h3>2.3 Enter</h3>
+<p>Without an open chat, Enter in a level shows the last message again for 140 tics, also when messages are switched off. The game doesn't get this key.</p>
+<h3>2.4 Sending chat</h3>
+<p>Only in a network game. Shift and Alt are only remembered as held or not, and passed on to the game.</p>
+<p><strong>Opening.</strong> <code>t</code> opens the chat to everybody. With more than two players in the game, <code>g</code>, <code>i</code>, <code>b</code> and <code>r</code> open it for the players 0, 1, 2 and 3, if that player is in the game and isn't the local one. Opening empties the line, queues the address and uses up the key. The address is always 5, for
+everybody, also for a single player. Pressing the own letter gives a message instead, and the key is passed on: text <code>chat to yourself 1</code> for the first 2 times since the program started, <code>2</code> up to the 5th, <code>3</code> up to the 8th, <code>4</code> up to the 31st, then <code>5</code>.</p>
+<p><strong>Typing.</strong></p>
+<ul>
+<li><strong>Alt with a digit</strong> sends a ready-made text: Enter, the text of the setting <code>chatmacro0</code> to <code>chatmacro9</code>, and Enter are queued. The chat closes, and the local player gets the text as a message. Alt with any other key is passed on.</li>
+<li>With Shift, characters change by the table below. Letters become capitals, with or without Shift.</li>
+<li>A character from space to <code>_</code> is added to the line, if it has less than 80. Backspace removes the last one. Both are queued and use up the key, also if the line is full or empty.</li>
+<li>Enter closes the chat and is queued. If the line isn't empty, the local player gets it as a message.</li>
+<li>All other keys are passed on. Escape never gets here: the menu takes it first (§4.4), and the chat stays open behind the menu.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>with Shift</th>
+<th>Key</th>
+<th>with Shift</th>
+<th>Key</th>
+<th>with Shift</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>'</code></td>
+<td><code>"</code></td>
+<td><code>1</code></td>
+<td><code>!</code></td>
+<td><code>8</code></td>
+<td><code>*</code></td>
+</tr>
+<tr>
+<td><code>,</code></td>
+<td><code>&lt;</code></td>
+<td><code>2</code></td>
+<td><code>@</code></td>
+<td><code>9</code></td>
+<td><code>(</code></td>
+</tr>
+<tr>
+<td><code>-</code></td>
+<td><code>_</code></td>
+<td><code>3</code></td>
+<td><code>#</code></td>
+<td><code>0</code></td>
+<td><code>)</code></td>
+</tr>
+<tr>
+<td><code>.</code></td>
+<td><code>&gt;</code></td>
+<td><code>4</code></td>
+<td><code>$</code></td>
+<td><code>;</code></td>
+<td><code>:</code></td>
+</tr>
+<tr>
+<td><code>/</code></td>
+<td><code>?</code></td>
+<td><code>5</code></td>
+<td><code>%</code></td>
+<td><code>=</code></td>
+<td><code>+</code></td>
+</tr>
+<tr>
+<td><code>\</code></td>
+<td><code>!</code></td>
+<td><code>6</code></td>
+<td><code>^</code></td>
+<td>backtick</td>
+<td><code>'</code></td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td><code>7</code></td>
+<td><code>&amp;</code></td>
+<td>others</td>
+<td>no change</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Queue.</strong> It holds 127 characters. A character that doesn't fit is lost, and the local player gets the message <code>chat unsent</code>. Each command that is made takes one character (chapter 01), or 0 if none waits.</p>
+<h3>2.5 Receiving chat</h3>
+<p>In §2.2 step 3, for each other player in the game, in number order, whose command has a chat letter that isn't 0. The letter is then set to 0.</p>
+<ul>
+<li>1 to 5: an address. It is stored for this sender.</li>
+<li>Enter: if the sender's line isn't empty, and the stored address is 5 or the local player's number plus 1, the line is shown at once as a message: the text <code>chat player</code> with the sender's number, then the line. It is protected, stays for 140 tics, and
+  appears also when messages are switched off. The sound is <code>radio</code> in Doom II and <code>tink</code> in Doom 1. In any case the sender's line is then emptied.</li>
+<li>Other letters change the sender's line as in §2.4.</li>
+</ul>
+<h2>3. Automap</h2>
+<p>Positions are fixed-point. "Fixed product" and "fixed division" are those of chapter 02. The map covers columns 0 to 319 and rows 0 to 167.</p>
+<h3>3.1 Scale and window</h3>
+<ul>
+<li>The <strong>scale</strong> says how many pixels a unit has. The <strong>inverse scale</strong> is 1 divided by the scale (fixed division), and always follows it.</li>
+<li>A distance in pixels is the fixed product of distance and scale, rounded down to a whole number. A number of pixels in units is the fixed product of that number and the inverse scale.</li>
+<li>The <strong>window</strong> is the part of the level that is shown: left and lower edge, width and height. Width and height are 320 and 168 pixels in units. Right and upper edge are left plus width and lower plus height.</li>
+<li>A point lies in column: pixels of (its x − left edge). It lies in row: 168 − pixels of (its y − lower edge).</li>
+</ul>
+<p><strong>Limits of the level.</strong> Go through the points of the map in order. The smallest x starts at the largest possible number, the largest x at its negative. A point below the smallest sets only the smallest, even if it would also be the largest. Otherwise, if it is
+above the largest, it sets the largest. The same for y.</p>
+<p>The <strong>smallest scale</strong> is the smaller of two fixed divisions: 320 by the level's width, and 168 by its height. The <strong>largest scale</strong> is raw 344064 (5.25).</p>
+<p><strong>Rescaling around the center</strong>: when the scale changes, half the window's width and height are added to the left and lower edge, the new width and height are computed, and half of these are subtracted.</p>
+<h3>3.2 Opening and closing</h3>
+<p>Tab opens the map and is used up. The map also opens over a paused game.</p>
+<ol>
+<li>If the map of the game or the episode has another number than when the automap was last opened: marks are erased, the limits of the level computed, and the scale becomes the smallest scale divided by raw 45875 (about 0.7, fixed
+   division). If that is above the largest scale, it becomes the smallest scale. If map and episode are the same, zoom and marks stay, also after a new start of the level.</li>
+<li>Panning and zooming stop. The window gets its size, with the center on the player's body, limited as in §3.4 step 3. This window also becomes the remembered one for the key <code>0</code> (§3.3).</li>
+<li>The status bar is drawn completely (§1.2).</li>
+</ol>
+<p>The player shown is the local one, or the first player in the game if the local one isn't in it.</p>
+<p>Following (on at first), grid (off at first), the state of the cheat (§3.3) and "overview" (off at first) stay when the map closes and when the level changes.</p>
+<p>Tab closes the map and is used up. It also switches "overview" off. The map also closes, without changing "overview", when the local player dies or the level is completed. A new or loaded game closes it as well.</p>
+<p><strong>Closing feeds the cheats.</strong> Each time the map closes, except by a new or loaded game, the cheats of chapter 01 get a key with the code 0, as if it had been typed: it throws back cheats typed in part, and counts as a key for a cheat that waits for digits.
+If a new or loaded game closed the map, this happens the next time the map is opened. An original mistake that must be kept.</p>
+<h3>3.3 Keys</h3>
+<p>A key that does something here is used up, except as noted. All other keys are passed on.</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>arrows</td>
+<td>only if following is off: the map pans by 4 pixels per tic, as units computed when the key goes down, until an arrow key of this pair (right and left, or up and down) goes up while following is off. Both of a pair share one value. With following on, they are passed on and move the player</td>
+</tr>
+<tr>
+<td><code>=</code> / <code>-</code></td>
+<td>zoom in / out, until <strong>either</strong> of the two goes up</td>
+</tr>
+<tr>
+<td><code>0</code></td>
+<td>switches "overview". On: remember the window, then show the smallest scale, rescaled around the center. Off: the window gets the remembered size again, and the remembered place, or the player's body in the center if following is on. The scale is then 320 divided by the window's width (fixed division)</td>
+</tr>
+<tr>
+<td><code>f</code></td>
+<td>switches following. Message <code>follow mode on</code> or <code>follow mode off</code></td>
+</tr>
+<tr>
+<td><code>g</code></td>
+<td>switches the grid. Message <code>grid on</code> or <code>grid off</code></td>
+</tr>
+<tr>
+<td><code>m</code></td>
+<td>sets mark number <em>n</em> at the center of the window, after the message <code>marked spot</code>, a space and <em>n</em>. <em>n</em> counts from 0 to 9 and then starts again</td>
+</tr>
+<tr>
+<td><code>c</code></td>
+<td>erases all marks, the next one is 0. Message <code>marks cleared</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Cheat.</strong> Every key that goes down while the map is open, also the Tab that closes it, is compared with <code>iddt</code> by the rule for cheats (chapter 01). It works on every skill and in network games, but not in deathmatch, where its progress stands still.
+Each time it is complete, the state changes from 0 (normal) to 1 (all lines) to 2 (lines and things) to 0. The last key is then passed on.</p>
+<p>Keys going up are always passed on.</p>
+<h3>3.4 Each tic</h3>
+<p>Once per tic of a level while the map is open, also when the game is paused:</p>
+<ol>
+<li>With following on, if the player's body isn't where it was the last time this step moved the window: left edge = pixels of the body's x as units, minus half the window's width. The same for y. This rounds to whole pixels. Opening the map, switching
+   following and panning make this step work again in any case.</li>
+<li>While zooming, the scale becomes its fixed product with raw 66846 (in) or 64250 (out). Below the smallest scale it becomes the smallest, above the largest the largest. Then rescale around the center.</li>
+<li>While panning: following goes off, without a message, and the window moves by the panned distance. Then its <strong>center</strong> is limited to the level: if the center is beyond a limit, the window moves so that the center lies on the limit. Halves
+   of width and height are rounded down.</li>
+</ol>
+<h3>3.5 Drawing</h3>
+<p>In this order:</p>
+<ol>
+<li>All 320 × 168 pixels get color 0.</li>
+<li>The grid, if it is on, color 104: lines at the borders of the blocks of 128 units, counted from the origin of the blockmap. First the vertical lines from left to right. The first one is at the left edge, moved right by 128 units minus the
+   remainder of (left edge − origin) by 128 units, unless that remainder is 0. The remainder has the sign of the dividend, so left of the origin the first line is one block too far right. An original mistake that must be kept. Further ones follow every 128 units while
+   they are left of the right edge. Then the horizontal lines, from the lower edge up, by the same rule. Each line spans the window.</li>
+<li>
+<p>The lines of the level, in map order:</p>
+<table>
+<thead>
+<tr>
+<th>Line, first match counts</th>
+<th>Color</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>cheat state 0, and the line has the flag "never shown on the automap"</td>
+<td>not drawn</td>
+</tr>
+<tr>
+<td>cheat state 0, not seen yet, and the player has no computer map</td>
+<td>not drawn</td>
+</tr>
+<tr>
+<td>cheat state 0, not seen yet, and the player has the computer map</td>
+<td>99</td>
+</tr>
+<tr>
+<td>no back sector</td>
+<td>176</td>
+</tr>
+<tr>
+<td>line special 39</td>
+<td>184</td>
+</tr>
+<tr>
+<td>secret flag</td>
+<td>176</td>
+</tr>
+<tr>
+<td>floor heights of front and back sector differ</td>
+<td>64</td>
+</tr>
+<tr>
+<td>ceiling heights differ</td>
+<td>231</td>
+</tr>
+<tr>
+<td>nothing of this, cheat state 1 or 2</td>
+<td>96</td>
+</tr>
+<tr>
+<td>nothing of this</td>
+<td>not drawn</td>
+</tr>
+</tbody>
+</table>
+</li>
+<li>
+<p>The players. Outside a network game only the player's own arrow, color 209, with the second shape of §3.6 if the cheat state isn't 0. In a network game every player in the game, in number order, with the first shape and the colors 112, 96, 64 and 176, or 246 for a player with
+   partial invisibility. In deathmatch only the own arrow is drawn, except during a recording started from the command line.</p>
+</li>
+<li>With cheat state 2, an arrow in color 112 for every object: sectors in map order, in each the objects of its list (chapter 04). It shows everything in these lists, also players, missiles and decoration. Objects without a place in a sector's list are missing.</li>
+<li>One pixel in color 96 at (160, 84).</li>
+<li>The marks 0 to 9 that are set: graphic <code>ammnum</code><em>n</em> at column and row of its point, if the column is from 0 to 315 and the row from 0 to 162.</li>
+</ol>
+<p>Message and map title are drawn later (§0.4).</p>
+<h3>3.6 Shapes</h3>
+<p>Raw numbers, before turning, with x in the direction of view. Each row is one line of the shape, in drawing order.</p>
+<p><strong>Arrow</strong></p>
+<table>
+<thead>
+<tr>
+<th>From</th>
+<th>To</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(−1048576, 0)</td>
+<td>(1198372, 0)</td>
+</tr>
+<tr>
+<td>(1198372, 0)</td>
+<td>(599186, 299593)</td>
+</tr>
+<tr>
+<td>(1198372, 0)</td>
+<td>(599186, −299593)</td>
+</tr>
+<tr>
+<td>(−1048576, 0)</td>
+<td>(−1348168, 299593)</td>
+</tr>
+<tr>
+<td>(−1048576, 0)</td>
+<td>(−1348168, −299593)</td>
+</tr>
+<tr>
+<td>(−748983, 0)</td>
+<td>(−1048576, 299593)</td>
+</tr>
+<tr>
+<td>(−748983, 0)</td>
+<td>(−1048576, −299593)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Arrow with the cheat</strong></p>
+<table>
+<thead>
+<tr>
+<th>From</th>
+<th>To</th>
+<th></th>
+<th>From</th>
+<th>To</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(−1048576, 0)</td>
+<td>(1198372, 0)</td>
+<td></td>
+<td>(−599186, −199728)</td>
+<td>(−399458, −199728)</td>
+</tr>
+<tr>
+<td>(1198372, 0)</td>
+<td>(599186, 199728)</td>
+<td></td>
+<td>(−399458, −199728)</td>
+<td>(−399458, 299593)</td>
+</tr>
+<tr>
+<td>(1198372, 0)</td>
+<td>(599186, −199728)</td>
+<td></td>
+<td>(−199728, 0)</td>
+<td>(−199728, −199728)</td>
+</tr>
+<tr>
+<td>(−1048576, 0)</td>
+<td>(−1348168, 199728)</td>
+<td></td>
+<td>(−199728, −199728)</td>
+<td>(0, −199728)</td>
+</tr>
+<tr>
+<td>(−1048576, 0)</td>
+<td>(−1348168, −199728)</td>
+<td></td>
+<td>(0, −199728)</td>
+<td>(0, 299593)</td>
+</tr>
+<tr>
+<td>(−748983, 0)</td>
+<td>(−1048576, 199728)</td>
+<td></td>
+<td>(199728, 299593)</td>
+<td>(199728, −171196)</td>
+</tr>
+<tr>
+<td>(−748983, 0)</td>
+<td>(−1048576, −199728)</td>
+<td></td>
+<td>(199728, −171196)</td>
+<td>(237177, −208645)</td>
+</tr>
+<tr>
+<td>(−599186, 0)</td>
+<td>(−599186, −199728)</td>
+<td></td>
+<td>(237177, −208645)</td>
+<td>(319565, −171196)</td>
+</tr>
+</tbody>
+</table>
+<p>The left half comes first.</p>
+<p><strong>Object</strong></p>
+<table>
+<thead>
+<tr>
+<th>From</th>
+<th>To</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(−524288, −734000)</td>
+<td>(1048576, 0)</td>
+</tr>
+<tr>
+<td>(1048576, 0)</td>
+<td>(−524288, 734000)</td>
+</tr>
+<tr>
+<td>(−524288, 734000)</td>
+<td>(−524288, −734000)</td>
+</tr>
+</tbody>
+</table>
+<p>Each point is turned by the angle of the object, unless the angle is exactly 0. The new x is x × cosine − y × sine, the new y is x × sine + y × cosine. Each product is a fixed product of its own, with the table entry of the angle (chapter 02). Then the object's position is added.</p>
+<h3>3.7 Lines</h3>
+<p>A line goes from a first to a second point. For the lines of the level these are their two points in order.</p>
+<ol>
+<li><strong>Outside the window.</strong> If both points are above the upper edge, or both below the lower edge, or both left of the left edge, or both right of the right edge, the line isn't drawn. Points exactly on an edge are inside.</li>
+<li>Both points are turned into column and row (§3.1). A point can be <em>above</em> (row below 0), <em>below</em> (row 168 or more), <em>left</em> (column below 0) and <em>right</em> (column 320 or more). If both points are on the same one of these sides, the line isn't drawn.</li>
+<li>
+<p><strong>Cutting.</strong> As long as a point is outside, take the first point if it is outside, else the second. Move it onto the first edge that applies. All divisions cut off toward zero, and all differences and products use whole pixels of the two points as they are at this moment:</p>
+<table>
+<thead>
+<tr>
+<th>Side</th>
+<th>New column</th>
+<th>New row</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>above</td>
+<td>first column + (second column − first column) × first row ÷ (first row − second row)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>below</td>
+<td>first column + (second column − first column) × (first row − 168) ÷ (first row − second row)</td>
+<td>167</td>
+</tr>
+<tr>
+<td>right</td>
+<td>319</td>
+<td>first row + (second row − first row) × (319 − first column) ÷ (second column − first column)</td>
+</tr>
+<tr>
+<td>left</td>
+<td>0</td>
+<td>first row + (second row − first row) × (0 − first column) ÷ (second column − first column)</td>
+</tr>
+</tbody>
+</table>
+<p>"First" and "second" are always the two points of the line, no matter which of them is moved. After each move, if both points are on the same side, the line isn't drawn.
+4. <strong>Pixels.</strong> <em>a</em> is twice the distance in columns, <em>b</em> twice the distance in rows, both without sign.
+ - If <em>a</em> is larger than <em>b</em>: start at the first point with the sum <em>b</em> − <em>a</em> ÷ 2. Color the pixel. If its column is that of the second point, done. If the sum is 0 or more, go one row toward the second point and subtract <em>a</em> from the sum. Then go one column toward
+   it, add <em>b</em>, and color the next pixel.
+ - Otherwise the same with columns and rows, and <em>a</em> and <em>b</em>, exchanged.</p>
+</li>
+</ol>
+<h2>4. Menus</h2>
+<p>In this section, all names of graphics begin with <code>m_</code>. The tables leave that out: <code>ngame</code> stands for <code>m_ngame</code>.</p>
+<h3>4.1 Menus and their items</h3>
+<p>Each item has its place at the menu's x and at its y + 16 × number, counted from 0. The skull is drawn at 32 to the left of the menu's x and 5 above the row of the chosen item. Every menu remembers its chosen item.</p>
+<p><strong>Main menu</strong>: (97, 64), in Doom II (97, 72). Title <code>doom</code> at (94, 2). No menu before it.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Letter</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ngame</code></td>
+<td>n</td>
+<td>new game (§4.3)</td>
+</tr>
+<tr>
+<td><code>option</code></td>
+<td>o</td>
+<td>options</td>
+</tr>
+<tr>
+<td><code>loadg</code></td>
+<td>l</td>
+<td>load</td>
+</tr>
+<tr>
+<td><code>saveg</code></td>
+<td>s</td>
+<td>save</td>
+</tr>
+<tr>
+<td><code>rdthis</code></td>
+<td>r</td>
+<td>help pages (§4.6). Not in Doom II</td>
+</tr>
+<tr>
+<td><code>quitg</code></td>
+<td>q</td>
+<td>quit</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Episodes</strong>: (48, 63), title <code>episod</code> at (54, 38). Before it: main menu. Items <code>epi1</code> (k), <code>epi2</code> (t), <code>epi3</code> (i), and from Ultimate Doom on <code>epi4</code> (t).</p>
+<p><strong>Skill</strong>: (48, 63), titles <code>newg</code> at (96, 14) and <code>skill</code> at (54, 38). Before it: episodes, in Doom II the main menu. Items <code>jkill</code> (i), <code>rough</code> (h), <code>hurt</code> (h), <code>ultra</code> (u), <code>nmare</code> (n). At first the third one is chosen.</p>
+<p><strong>Options</strong>: (60, 37), title <code>optttl</code> at (108, 15). Before it: main menu.</p>
+<table>
+<thead>
+<tr>
+<th>No.</th>
+<th>Item</th>
+<th>Letter</th>
+<th>Kind</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>endgam</code></td>
+<td>e</td>
+<td>end game</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>messg</code></td>
+<td>m</td>
+<td>messages. <code>msgon</code> or <code>msgoff</code> at (180, 53)</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>detail</code></td>
+<td>g</td>
+<td>detail. <code>gdhigh</code> or <code>gdlow</code> at (235, 69)</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>scrnsz</code></td>
+<td>s</td>
+<td>slider for the view size, 0 to 8, drawn at (60, 101) with 9 steps</td>
+</tr>
+<tr>
+<td>4</td>
+<td></td>
+<td></td>
+<td>empty</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>msens</code></td>
+<td>m</td>
+<td>slider for the mouse speed, 0 to 9, drawn at (60, 133) with 10 steps</td>
+</tr>
+<tr>
+<td>6</td>
+<td></td>
+<td></td>
+<td>empty</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>svol</code></td>
+<td>s</td>
+<td>sound menu</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Sound</strong>: (80, 64), title <code>svol</code> at (60, 38). Before it: options. Items 0 <code>sfxvol</code> (s) and 2 <code>musvol</code> (m), each a slider from 0 to 15 with 16 steps, drawn at (80, 80) and (80, 112). Items 1 and 3 are empty.</p>
+<p><strong>Load</strong> and <strong>Save</strong>: (80, 54), title <code>loadg</code> or <code>saveg</code> at (72, 28). Before them: main menu. Six items without graphics, letters 1 to 6. For slot <em>i</em> at height <em>y</em> = 54 + 16 × <em>i</em>: the frame <code>lsleft</code> at (72, <em>y</em> + 7), 24 times <code>lscntr</code> at (80 + 8 × <em>k</em>, <em>y</em> + 7), <code>lsrght</code> at (272, <em>y</em> + 7), then the
+description at (80, <em>y</em>). While a description is typed, <code>_</code> stands right behind it.</p>
+<p><strong>Slider</strong> at (x, y) with <em>n</em> steps and value <em>v</em>: <code>therml</code> at (x, y), <em>n</em> times <code>thermm</code> at (x + 8 + 8 × <em>k</em>, y), <code>thermr</code> at (x + 8 + 8 × <em>n</em>, y), then <code>thermo</code> at (x + 8 + 8 × <em>v</em>, y).</p>
+<p><strong>Order of drawing</strong>: titles and what belongs to the menu as a whole, then the items from 0 on (a missing graphic is left out), then the skull.</p>
+<p><strong>Skull</strong>: <code>skull1</code> and <code>skull2</code> in turn. It changes for the first time 10 tics after the program start, then every 8 tics. This goes on whether a menu is open or not, but not during a screen melt.</p>
+<p><strong>Menu text</strong> is drawn like §0.3. A line break goes back to the starting x and 12 pixels down. A character that would go beyond column 320 ends the text.</p>
+<h3>4.2 Keys in a menu</h3>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>down, up</td>
+<td>the next or previous item, from the end to the beginning and back. Empty ones are skipped. Sound <code>pstop</code> for each step, also for the skipped one</td>
+</tr>
+<tr>
+<td>left, right</td>
+<td>on a slider: sound <code>stnmov</code>, then one step less or more. Otherwise nothing</td>
+</tr>
+<tr>
+<td>Enter</td>
+<td>on a slider: one step more, then sound <code>stnmov</code>. Otherwise the item's effect, then sound <code>pistol</code>. An item that can't be chosen does nothing, without a sound</td>
+</tr>
+<tr>
+<td>Escape</td>
+<td>the menu closes. Sound <code>swtchx</code></td>
+</tr>
+<tr>
+<td>Backspace</td>
+<td>the menu before it. Sound <code>swtchn</code>. Without one, nothing</td>
+</tr>
+<tr>
+<td>any other</td>
+<td>jumps to the next item with this letter: first those after the current one, then from the first to the current one. Sound <code>pstop</code>. If there is none, the key is passed on</td>
+</tr>
+</tbody>
+</table>
+<p>All keys except in the last case are used up. Enter, Escape and Backspace store the chosen item for the next time the menu appears. With Enter, this happens before the effect.</p>
+<p>Opening the menu with Escape or by a function key shows the main menu with its stored item. If the menu is already open, nothing changes.</p>
+<p><strong>Mouse.</strong> Only with the menu open, and only if the last wait is over: longer ago than 5 tics for a movement, 15 for a button. Reports during the wait don't count at all. Movements add up. More than 30 forward counts as up, backward as down, more than 30 to the right or left as
+right and left. 30 are then taken off the count for this direction, and the rest above 30 is dropped. The left button counts as Enter, the right one as Backspace. Of several, the last one in this order counts: up or down, left or right, left button, right button.</p>
+<p><strong>Joystick.</strong> Only with the menu open. The directions count as arrow keys, the fire button as Enter, the use button as Backspace. In a question with yes and no they count as <code>y</code> and <code>n</code>. While a description is typed, the use button counts as Escape. Every report counts, without a wait.</p>
+<h3>4.3 What the items do</h3>
+<p>"A game of one's own" is running if it was started by the menu, the command line, a cheat or by loading. Title loop and playback are not.</p>
+<ul>
+<li><strong>New game</strong>: in a network game, except during playback, the note <code>note new game in network game</code>. Otherwise the episode menu, in Doom II the skill menu.</li>
+<li><strong>Episode</strong>: in shareware, all but the first show the note <code>note shareware</code>, and the help page becomes the current menu. As the note closes the menu, nothing is seen of that. Otherwise the skill menu.</li>
+<li><strong>Skill</strong>: a new game with the chosen episode, 1 in Doom II, and map 1 (chapter 01). The menu closes. Nightmare first asks <code>ask nightmare</code>.</li>
+<li><strong>End game</strong>: without a game of one's own, only the sound <code>oof</code>. In a network game the note <code>note end network game</code>. Otherwise the question <code>ask end game</code>; yes goes to the title loop.</li>
+<li><strong>Messages</strong> switches messages and gives the local player the message <code>messages on</code> or <code>messages off</code> with priority (§2.2).</li>
+<li><strong>Detail</strong> switches between high and low (chapter 09), with the message <code>high detail</code> or <code>low detail</code>.</li>
+<li><strong>View size</strong> 0 to 8 stands for the setting <code>screenblocks</code> 3 to 11 (chapter 09). At the end of a slider nothing changes, but the sound still plays.</li>
+<li><strong>Load</strong>: in a network game the note <code>note load in network game</code>. Otherwise the load menu. Choosing a slot loads it (chapter 12) and closes the menu.</li>
+<li><strong>Save</strong>: without a game of one's own the note <code>note save without game</code>. If no level is shown, nothing. Otherwise the save menu.</li>
+<li><strong>Quit</strong>: the question is one of 8 texts, number = remainder of the game clock by 8: <code>quit Doom I 0</code> to <code>quit Doom I 7</code>, or <code>quit Doom II 0</code> to <code>quit Doom II 7</code> in Doom II, then an empty line and <code>quit ending</code>. Yes plays a sound and ends the program 1.5 seconds later. In a network game it ends at once, without a sound.
+  The sound is number (game clock ÷ 4, rounded down) with remainder by 8:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Doom 1</td>
+<td><code>pldeth</code></td>
+<td><code>dmpain</code></td>
+<td><code>popain</code></td>
+<td><code>slop</code></td>
+<td><code>telept</code></td>
+<td><code>posit1</code></td>
+<td><code>posit3</code></td>
+<td><code>sgtatk</code></td>
+</tr>
+<tr>
+<td>Doom II</td>
+<td><code>vilact</code></td>
+<td><code>getpow</code></td>
+<td><code>boscub</code></td>
+<td><code>slop</code></td>
+<td><code>skeswg</code></td>
+<td><code>kntdth</code></td>
+<td><code>bspact</code></td>
+<td><code>sgtatk</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Descriptions.</strong> Opening the load or save menu reads the first 24 bytes of each saved game. Without a file the description is the text <code>empty slot</code>, which a patch doesn't change. A slot without a file, or with one shorter than 24 bytes, can't be chosen for loading.</p>
+<p><strong>Typing a description.</strong> Choosing a slot in the save menu starts it, with the old description, or none if that was <code>empty slot</code>. Then all keys are used up:</p>
+<ul>
+<li>Enter ends it. If the description isn't empty, the game is saved (chapter 12) and the menu closes. Otherwise the menu stays open with the empty description.</li>
+<li>Escape ends it and brings the old description back.</li>
+<li>Backspace removes the last character.</li>
+<li>A character from space to <code>_</code>, small letters as capitals, is added if there are less than 23 and the text so far is less than 176 pixels wide. Shift has no effect here: Shift and 1 gives 1.</li>
+</ul>
+<h3>4.4 Function keys</h3>
+<p>Only while no menu and no question is open:</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Effect</th>
+<th>Sound</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-</code>, <code>=</code></td>
+<td>view size one less, one more. Not with the automap or chat open; then the key is passed on</td>
+<td><code>stnmov</code> after it</td>
+</tr>
+<tr>
+<td>F1</td>
+<td>help pages (§4.6)</td>
+<td><code>swtchn</code></td>
+</tr>
+<tr>
+<td>F2</td>
+<td>opens the main menu, then like the item save</td>
+<td><code>swtchn</code> before the item</td>
+</tr>
+<tr>
+<td>F3</td>
+<td>opens the main menu, then like the item load</td>
+<td><code>swtchn</code> before the item</td>
+</tr>
+<tr>
+<td>F4</td>
+<td>sound menu, first item</td>
+<td><code>swtchn</code></td>
+</tr>
+<tr>
+<td>F5</td>
+<td>like the item detail</td>
+<td><code>swtchn</code> after it</td>
+</tr>
+<tr>
+<td>F6</td>
+<td>quick save</td>
+<td><code>swtchn</code> before it</td>
+</tr>
+<tr>
+<td>F7</td>
+<td>like the item end game</td>
+<td><code>swtchn</code> before it</td>
+</tr>
+<tr>
+<td>F8</td>
+<td>like the item messages</td>
+<td><code>swtchn</code> after it</td>
+</tr>
+<tr>
+<td>F9</td>
+<td>quick load</td>
+<td><code>swtchn</code> before it</td>
+</tr>
+<tr>
+<td>F10</td>
+<td>like the item quit</td>
+<td><code>swtchn</code> before it</td>
+</tr>
+<tr>
+<td>F11</td>
+<td>the next gamma level, after 4 comes 0. Message <code>gamma 0</code> to <code>gamma 4</code>. Palette 0 is shown (§1.5)</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Escape</td>
+<td>opens the main menu</td>
+<td><code>swtchn</code></td>
+</tr>
+</tbody>
+</table>
+<p>F2 outside a level therefore leaves the main menu open. In developer mode, F1 saves a picture of the screen instead, also in a menu.</p>
+<p><strong>Quick save.</strong> Without a game of one's own, only the sound <code>oof</code>. If no level is shown, nothing. If no slot is remembered yet, the save menu opens, and the slot of the next game saved by the menu is remembered until the program ends. Otherwise the question <code>ask quicksave</code> with the
+slot's description; yes saves there and plays <code>swtchx</code>.</p>
+<p><strong>Quick load.</strong> In a network game the note <code>note quickload in network game</code>. Without a remembered slot the note <code>note no quicksave slot</code>. Otherwise the question <code>ask quickload</code>; yes loads the slot and plays <code>swtchx</code>.</p>
+<h3>4.5 Notes and questions</h3>
+<p>A note or question replaces the menu on the screen. Its lines are each centered: x = 160 − width ÷ 2. The first line has y = 100 − (number of lines × font height) ÷ 2, and each further line is one font height below. Halves are rounded down.</p>
+<ul>
+<li><strong>Notes</strong> are closed by any key, also by a mouse or joystick report that counts as one.</li>
+<li><strong>Questions</strong> only take <code>y</code>, <code>n</code>, space and Escape. Only <code>y</code> means yes, the others no. All other keys are passed on to the game.</li>
+</ul>
+<p>When it closes, the effect of the answer happens first, then the menu closes <strong>in any case</strong>, then the sound <code>swtchx</code> plays. So a note that came from a menu doesn't return to it. After a yes to quitting the program ends, so that sound doesn't come.</p>
+<p>Closing the window of the program acts like quit. If the question to quit is already there, it counts as yes.</p>
+<h3>4.6 Help pages</h3>
+<p>A help page is a full graphic at (0, 0), with the skull in the corner as the only item. The names are complete here.</p>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Pages</th>
+<th>Skull at</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Doom 1 before Ultimate Doom</td>
+<td><code>help2</code>, then <code>help1</code></td>
+<td>(248, 180), then (298, 170)</td>
+</tr>
+<tr>
+<td>Ultimate Doom</td>
+<td><code>help1</code></td>
+<td>(298, 170)</td>
+</tr>
+<tr>
+<td>Doom II</td>
+<td><code>help</code></td>
+<td>(298, 160)</td>
+</tr>
+<tr>
+<td>Final Doom</td>
+<td><code>help</code></td>
+<td>(298, 170) by F1</td>
+</tr>
+</tbody>
+</table>
+<p>Enter goes to the next page, from the last one to the main menu. Backspace goes from the first page to the main menu and from the second to the first. In Ultimate Doom and Final Doom by F1, Backspace does nothing.</p>
+<h2>5. Intermission</h2>
+<p>Chapter 01 says when it comes, which numbers it gets and what the next map is. Rates and times are whole numbers, cut off.</p>
+<h3>5.1 Phases</h3>
+<ol>
+<li><strong>Statistics</strong>: the numbers count up (§5.4 to §5.6).</li>
+<li><strong>Map</strong>: only in Doom 1. The map of the episode with the marks of the completed maps, for at most 140 tics. Episode 4 has only a text here.</li>
+<li><strong>End</strong>: 10 tics, showing the same as the map phase. In Doom II it follows the statistics directly. Then chapter 01 goes on.</li>
+</ol>
+<h3>5.2 Each tic</h3>
+<ol>
+<li>The <strong>intermission clock</strong> goes up by 1. It starts at 0. In the first tic the music starts (chapter 11).</li>
+<li><strong>Buttons.</strong> For each player in the game, in number order, with the command of this tic: if fire is pressed and not marked as held, the player <strong>hurries</strong>. Then fire is marked as held if it is pressed, and as not held if it isn't. The same for use. This is done in all phases. The bits for fire and use count even in a command for pause or save, so a pause counts as fire and saving as use (chapter 01 §2.4).</li>
+<li>The phase does its work:<ul>
+<li>Statistics: the animations (§5.7), then the counting.</li>
+<li>Map: the animations. The countdown, from 140, goes down by 1. If it is 0, or someone has hurried, the end phase begins. Otherwise the pointer is visible if the countdown's remainder by 32 is below 20.</li>
+<li>End: the animations. The countdown, from 10, goes down by 1. At 0 the intermission is over.</li>
+</ul>
+</li>
+</ol>
+<p>A wish to hurry is kept until a step uses it. Each change of phase drops it.</p>
+<h3>5.3 Background and titles</h3>
+<p>Each picture begins with the background at (0, 0): <code>wimap0</code>, <code>wimap1</code> or <code>wimap2</code> for episodes 1 to 3, else <code>interpic</code>. Then the animations (§5.7).</p>
+<p>The graphic of a map's name is <code>wilv</code> with one digit for the episode and one for the map, both counted from 0, so <code>wilv02</code> for E1M3. In Doom II it is <code>cwilv</code><em>nn</em>, also counted from 0.</p>
+<p><strong>"Finished"</strong> (statistics, except cooperative as noted in §5.5): the name of the completed map, centered at y 2. Below it <code>wif</code>, centered, at y = 2 + 5 × the name's height ÷ 4. Completing MAP33 shows only <code>wif</code> at y 2. A higher map is a fatal error.</p>
+<p><strong>"Entering"</strong> (map and end): <code>wienter</code> centered at y 2, below it the name of the next map at y = 2 + 5 × this <strong>name's</strong> height ÷ 4. In Doom II both are left out if the next map is MAP31, so also after the secret exit of MAP15. An original mistake that must be kept.</p>
+<p>Centered: x = (320 − width) ÷ 2.</p>
+<p><strong>Numbers</strong> use <code>winum0</code> to <code>winum9</code> and are right-aligned like in the status bar. Each digit has the width of <code>winum0</code>. They have as many digits as needed, or a fixed number, filled up with zeros on the left and cut to the last digits. A negative one gets <code>wiminus</code>, at x 8 to the left of the leftmost digit, unless the game file has no such graphic. The value 1994 draws nothing.</p>
+<p><strong>Percent</strong>: <code>wipcnt</code> at (x, y) and the number to the left of x. A value below 0 draws nothing.</p>
+<p><strong>Time</strong> in seconds, right-aligned at x. Below 0 nothing is drawn. Up to 3599: seconds with two digits and <code>wicolon</code> to the left of them. If there are minutes, they follow to the left with two digits, without a colon before them. So 45 seconds are <code>:45</code>, 125 seconds <code>02:05</code>.
+From 3600 on it is the graphic <code>wisucks</code>, ending at x.</p>
+<h3>5.4 Single player</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Graphic</th>
+<th>Value ends at</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>kills</td>
+<td><code>wiostk</code> at (50, 50)</td>
+<td>percent at (270, 50)</td>
+</tr>
+<tr>
+<td>items</td>
+<td><code>wiosti</code> at (50, 50 + <em>h</em>)</td>
+<td>percent at (270, 50 + <em>h</em>)</td>
+</tr>
+<tr>
+<td>secrets</td>
+<td><code>wiscrt2</code> at (50, 50 + 2<em>h</em>)</td>
+<td>percent at (270, 50 + 2<em>h</em>)</td>
+</tr>
+<tr>
+<td>time</td>
+<td><code>witime</code> at (16, 168)</td>
+<td>time at (144, 168)</td>
+</tr>
+<tr>
+<td>par</td>
+<td><code>wipar</code> at (176, 168)</td>
+<td>time at (304, 168). Graphic and value are left out in episode 4</td>
+</tr>
+</tbody>
+</table>
+<p><em>h</em> is 3 × the height of <code>winum0</code> ÷ 2. They are drawn after "finished".</p>
+<p><strong>Goals</strong>: kills, items and secrets × 100 ÷ the level's total, where a total of 0 counts as 1. Time is the level clock ÷ 35, par the par time ÷ 35.</p>
+<p>All values start at −1. The counting goes: pause, kills, pause, items, pause, secrets, pause, times, pause, wait.</p>
+<ul>
+<li><strong>Pause</strong>: 35 tics. The next part begins in the tic after the last of them.</li>
+<li><strong>Percentages</strong>: each tic, the value goes up by 2. If the intermission clock is divisible by 4, the sound <code>pistol</code> plays. If the value has reached the goal, it becomes the goal, the sound <code>barexp</code> plays, and the pause begins.</li>
+<li><strong>Times</strong>: each tic, <code>pistol</code> as above, then both values go up by 3 and stop at their goals. When both are there, <code>barexp</code> plays and the pause begins. The invisible par of episode 4 counts too: map <em>m</em> of it has the par time of Doom II's map <em>m</em> + 1. So a high par delays the wait there.</li>
+<li><strong>Hurrying</strong> before the wait: all values become their goals, <code>barexp</code> plays, and the wait begins.</li>
+<li><strong>Wait</strong>: when someone hurries, the sound <code>sgcock</code> plays and the next phase begins.</li>
+</ul>
+<h3>5.5 Cooperative</h3>
+<p>"Finished" is drawn first. <em>L</em> = 32 + half the width of <code>stfst01</code>, plus 32 if there are no frags.</p>
+<p><strong>Headings</strong> at y 50, each ending at the given x: <code>wiostk</code> at <em>L</em> + 64, <code>wiosti</code> at <em>L</em> + 128, <code>wiosts</code> at <em>L</em> + 192, and with frags <code>wifrgs</code> at <em>L</em> + 256. If the game file has a lump <code>wiobj</code>, it is used in place of <code>wiosti</code>.</p>
+<p><strong>Rows</strong> for the players in the game, in number order. The first has y = 50 + the height of <code>wiostk</code>, and each further one is 33 below. <code>stpb</code><em>n</em> at (<em>L</em> − its width, y), for the local player also <code>stfst01</code> at the same place. Then at y + 10 the percentages for kills, items and secrets, with x = <em>L</em> + 64, 128 and 192, each minus the width of
+<code>wipcnt</code>, and with frags the number of frags ending at <em>L</em> + 256.</p>
+<p><strong>Frags</strong> of a player are the frags on the others in the game minus those on the own self. They are shown if the sum over the players in the game isn't 0. Positive and negative frags can cancel out. If frags were shown at the last cooperative intermission since the program started, <strong>1 is added to this sum</strong> first, so they are then usually shown also without any frags. An original mistake that must be kept.</p>
+<p>The counting is like §5.4, with these differences:</p>
+<ul>
+<li>All values start at 0. Each percentage step runs until all players have reached their goals; <code>barexp</code> then plays once.</li>
+<li>Instead of the times, the frags count up by 1 per tic, also toward a negative goal, where they are at the goal at once. At the end <code>pldeth</code> plays instead of <code>barexp</code>. Without frags, this step and the pause after the secrets are left out: the pause before the wait follows directly.</li>
+</ul>
+<h3>5.6 Deathmatch</h3>
+<p>"Finished" is drawn first. Then <code>wimstt</code> at (269 − half its width, 45), <code>wikilrs</code> at (10, 100) and <code>wivctms</code> at (5, 50).</p>
+<p>For player <em>i</em>, also if players before are missing: column x = 82 + 40 × <em>i</em>, row y = 68 + 33 × <em>i</em>. If the player is in the game: <code>stpb</code><em>i</em> at (column − half its width, 35) and at (42 − half its width, row). For the local player also <code>stfdead0</code> at the first and <code>stfst01</code> at the second of these places.</p>
+<p>Then in the row of each player in the game, at row + 10: the frags on each player in the game, ending at that column + the width of <code>winum0</code>, and the sum (as in §5.5), ending at 269 + the width of <code>winum0</code>. All have two digits.</p>
+<p>The counting has a pause, the frags, a pause and the wait. All values start at 0.</p>
+<ul>
+<li><strong>Frags</strong>: each tic, <code>pistol</code> as in §5.4. Each number that differs from its goal goes 1 toward it, down if the goal is negative and otherwise up, and is limited to −99 to 99. The sums become their goals with the same limits. When in a tic no number differed, <code>barexp</code> plays and the pause begins. A goal beyond 99 is
+  never reached, so this goes on until someone hurries.</li>
+<li><strong>Hurrying</strong> before the wait: all values become their goals without limits, <code>barexp</code> plays, and the wait begins.</li>
+<li><strong>Wait</strong>: when someone hurries, the sound <code>slop</code> plays and the next phase begins.</li>
+</ul>
+<h3>5.7 Map of the episode and animations</h3>
+<p><strong>Map and end phase of episodes 1 to 3</strong>, after the background and the animations:</p>
+<ol>
+<li>The mark <code>wisplat</code> on every map from the first to the completed one. If map 9 was completed, on the maps before the next one. If the local player has visited the secret level, also on map 9. A mark that doesn't fit, by the rule of step 2, is left out.</li>
+<li>The pointer, if it is visible, on the next map. In the end phase it always is. It is <code>wiurh0</code> if that fits completely into the picture, otherwise <code>wiurh1</code>, or nothing if neither fits. To fit, its left and upper edge must be 0 or more, and its position plus width or height must be below 320 and 200.</li>
+<li>"Entering".</li>
+</ol>
+<p>In the first picture of the map phase, before the rule of §5.2 has run for it, the pointer is as it was last: invisible the first time since the program started, visible later.</p>
+<table>
+<thead>
+<tr>
+<th>Map</th>
+<th>Episode 1</th>
+<th>Episode 2</th>
+<th>Episode 3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>(185, 164)</td>
+<td>(254, 25)</td>
+<td>(156, 168)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>(148, 143)</td>
+<td>(97, 50)</td>
+<td>(48, 154)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>(69, 122)</td>
+<td>(188, 64)</td>
+<td>(174, 95)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>(209, 102)</td>
+<td>(128, 78)</td>
+<td>(265, 75)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>(116, 89)</td>
+<td>(214, 92)</td>
+<td>(130, 48)</td>
+</tr>
+<tr>
+<td>6</td>
+<td>(166, 55)</td>
+<td>(133, 130)</td>
+<td>(279, 23)</td>
+</tr>
+<tr>
+<td>7</td>
+<td>(71, 56)</td>
+<td>(208, 136)</td>
+<td>(198, 48)</td>
+</tr>
+<tr>
+<td>8</td>
+<td>(135, 29)</td>
+<td>(148, 140)</td>
+<td>(140, 25)</td>
+</tr>
+<tr>
+<td>9</td>
+<td>(71, 24)</td>
+<td>(235, 158)</td>
+<td>(281, 136)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Animations.</strong> The graphics are named <code>wia</code>, then one digit for the episode, two for the number of the animation and two for its picture, all counted from 0: <code>wia00102</code> is picture 2 of animation 1 in episode 1.</p>
+<table>
+<thead>
+<tr>
+<th>Episode</th>
+<th>Animations</th>
+<th>Place, in order of number</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>10, each 3 pictures of 11 tics</td>
+<td>(224, 104), (184, 160), (112, 136), (72, 112), (88, 96), (64, 48), (192, 40), (136, 16), (80, 16), (64, 24)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0 to 6: 1 picture</td>
+<td>all (128, 136)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>7: 3 pictures of 11 tics</td>
+<td>(192, 144)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>8: 1 picture, that of animation 4</td>
+<td>(128, 136)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>6, each 3 pictures; 0 to 4 of 11 tics, 5 of 8 tics</td>
+<td>(104, 168), (40, 136), (160, 96), (104, 80), (120, 32), (40, 0)</td>
+</tr>
+</tbody>
+</table>
+<p>They are set up when the statistics begin and again when the map phase begins. All are invisible then.</p>
+<ul>
+<li><strong>Episodes 1 and 3</strong>: at each setup, one display draw for each animation, in order. The first picture appears 1 + (remainder of the draw by the duration of its pictures) tics later, then the pictures follow in a circle.</li>
+<li><strong>Episode 2</strong>: no draws. Animation <em>n</em> from 0 to 6 appears if the next map is <em>n</em> + 2; animations 7 and 8 if it is map 9. They appear in the tic after the setup. Animation 7 doesn't appear during the statistics. In the map phase it goes through its 3 pictures and stays at the last one.</li>
+</ul>
+<p>Visible animations are drawn in order of number.</p>
+<h2>6. Finale</h2>
+<h3>6.1 Text</h3>
+<p>It begins when chapter 01 says so. The automap closes, the music starts (chapter 11), and the <strong>finale clock</strong> is 0. Text and flat:</p>
+<table>
+<thead>
+<tr>
+<th>After</th>
+<th>Text</th>
+<th>Flat</th>
+<th>Name of the flat in a patch</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E1M8</td>
+<td><code>finale E1</code></td>
+<td><code>floor4_8</code></td>
+<td><code>BGFLATE1</code></td>
+</tr>
+<tr>
+<td>E2M8</td>
+<td><code>finale E2</code></td>
+<td><code>sflr6_1</code></td>
+<td><code>BGFLATE2</code></td>
+</tr>
+<tr>
+<td>E3M8</td>
+<td><code>finale E3</code></td>
+<td><code>mflr8_4</code></td>
+<td><code>BGFLATE3</code></td>
+</tr>
+<tr>
+<td>E4M8</td>
+<td><code>finale E4</code></td>
+<td><code>mflr8_3</code></td>
+<td><code>BGFLATE4</code></td>
+</tr>
+<tr>
+<td>MAP06</td>
+<td><code>finale MAP06</code></td>
+<td><code>slime16</code></td>
+<td><code>BGFLAT06</code></td>
+</tr>
+<tr>
+<td>MAP11</td>
+<td><code>finale MAP11</code></td>
+<td><code>rrock14</code></td>
+<td><code>BGFLAT11</code></td>
+</tr>
+<tr>
+<td>MAP20</td>
+<td><code>finale MAP20</code></td>
+<td><code>rrock07</code></td>
+<td><code>BGFLAT20</code></td>
+</tr>
+<tr>
+<td>MAP30</td>
+<td><code>finale MAP30</code></td>
+<td><code>rrock17</code></td>
+<td><code>BGFLAT30</code></td>
+</tr>
+<tr>
+<td>MAP15, secret exit</td>
+<td><code>finale MAP15</code></td>
+<td><code>rrock13</code></td>
+<td><code>BGFLAT15</code></td>
+</tr>
+<tr>
+<td>MAP31, secret exit</td>
+<td><code>finale MAP31</code></td>
+<td><code>rrock19</code></td>
+<td><code>BGFLAT31</code></td>
+</tr>
+</tbody>
+</table>
+<p>Plutonia and TNT have the same flats, and texts of their own: <code>finale Plutonia MAP06</code>, <code>finale TNT MAP06</code> and so on.</p>
+<p><strong>Drawing.</strong> The flat covers the whole picture in tiles of 64 × 64 from the top left corner. The text starts at (10, 10). It shows the first (finale clock − 10) ÷ 3 characters, cut off, none below 13. A line break counts as a character. It goes back to x 10 and 11 pixels down. A character that would go beyond column 320 ends the text.</p>
+<p><strong>Each tic:</strong></p>
+<ol>
+<li>In Doom II, if the finale clock is above 50 and any of the four players, also one who isn't in the game, has buttons other than 0 in the command: after MAP30 the cast begins (§6.3), otherwise going to the next level becomes the pending change.</li>
+<li>The finale clock goes up by 1.</li>
+<li>If the cast runs, it takes its step (§6.3).</li>
+<li>In Doom 1, if the text is shown and the finale clock is above 3 × the length of the text + 250: the end picture (§6.2) follows, with a screen melt. The finale clock becomes 0. In episode 3 the music changes.</li>
+</ol>
+<p>In Doom II the text stays until a button is pressed. Step 1 also holds during the cast: each tic with a button begins it anew.</p>
+<h3>6.2 End pictures of Doom 1</h3>
+<p>The picture stays until the player opens the menu.</p>
+<table>
+<thead>
+<tr>
+<th>Episode</th>
+<th>Picture at (0, 0)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>credit</code> from Ultimate Doom on, <code>help2</code> before</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>victory2</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>two pictures that scroll, see below</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>endpic</code></td>
+</tr>
+<tr>
+<td>others</td>
+<td>none, the picture stays as it is</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Episode 3.</strong> <code>pfub2</code> and <code>pfub1</code> lie side by side, 640 columns wide, <code>pfub2</code> on the left. 320 columns of them are visible, from column 320 − (finale clock − 230) ÷ 2 on, with the division cut off toward zero, limited to 0 to 320. Their offsets are ignored.</p>
+<p>So <code>pfub1</code> stands until clock 231, and <code>pfub2</code> fills the picture from clock 870 on. From clock 1130 on, <code>end0</code> is drawn over it at (108, 68). From 1180 on it is <code>end</code><em>n</em> with <em>n</em> = (clock − 1180) ÷ 5, cut off, at most 6. Each time a picture shows a higher <em>n</em> than the one before, the sound <code>pistol</code> plays.</p>
+<h3>6.3 The cast of Doom II</h3>
+<p>It begins with a screen melt and its music (chapter 11). The characters, in this order, then again from the first:</p>
+<p>zombieman, shotgun guy, chaingunner, imp, demon, lost soul, cacodemon, hell knight, baron, arachnotron, pain elemental, revenant, mancubus, arch-vile, spider mastermind, cyberdemon, player.</p>
+<p>Each uses the states and sounds of <a href="../recipe/data/things.html"><code>things.json</code></a>. Their actions do <strong>not</strong> run. The cast begins with the zombieman's see state and its duration, without a sound. The step count is 0, nobody attacks or dies, and the first attack is a missile attack. In the same tic the first step below is already taken.</p>
+<p><strong>Each tic</strong>, the remaining duration goes down by 1. If it is still above 0, nothing happens. Otherwise:</p>
+<ol>
+<li>If the current state lasts forever or is followed by state 0: the next character comes, nobody dies any more, its see sound plays, if it has one, and it enters its see state. The step count is 0.</li>
+<li>If the current state is 154 (<code>player attack 1</code>), the attack ends as in step 5, and step 6 follows.</li>
+<li>Otherwise (not after step 1) the following state is entered, the step count goes up by 1, and the sound of the table below plays, if the new state has one.</li>
+<li>If the step count is 12, an attack begins: the character enters its missile or its melee state, in turns. The turn is shared by all characters. If the chosen state is missing, it enters the other one; the turn changes only once. No sound plays for this state.</li>
+<li>During an attack, if the step count is 24 or the state is the see state: the attack ends, the step count becomes 0, and the see state is entered.</li>
+<li>The remaining duration is that of the state now. If it lasts forever, 15 tics.</li>
+</ol>
+<p><strong>Keys.</strong> Each key going down during the cast is used up. If the character isn't dying yet, it dies: it enters its death state with its duration, the step count is 0, the attack ends, and its death sound plays.</p>
+<table>
+<thead>
+<tr>
+<th>State entered in step 3</th>
+<th>Sound</th>
+<th>State</th>
+<th>Sound</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>154 <code>player attack 1</code></td>
+<td><code>dshtgn</code></td>
+<td>417, 418, 419 chaingunner</td>
+<td><code>shotgn</code></td>
+</tr>
+<tr>
+<td>185 zombieman</td>
+<td><code>pistol</code></td>
+<td>454 imp</td>
+<td><code>claw</code></td>
+</tr>
+<tr>
+<td>218 shotgun guy</td>
+<td><code>shotgn</code></td>
+<td>486 demon</td>
+<td><code>sgtatk</code></td>
+</tr>
+<tr>
+<td>256 arch-vile</td>
+<td><code>vilatk</code></td>
+<td>505 cacodemon, 538 baron, 567 hell knight</td>
+<td><code>firsht</code></td>
+</tr>
+<tr>
+<td>336 revenant</td>
+<td><code>skeswg</code></td>
+<td>590 lost soul</td>
+<td><code>sklatk</code></td>
+</tr>
+<tr>
+<td>338 revenant</td>
+<td><code>skepch</code></td>
+<td>616, 617 spider mastermind</td>
+<td><code>shotgn</code></td>
+</tr>
+<tr>
+<td>340 revenant</td>
+<td><code>skeatk</code></td>
+<td>648 arachnotron</td>
+<td><code>plasma</code></td>
+</tr>
+<tr>
+<td>377, 380, 383 mancubus</td>
+<td><code>firsht</code></td>
+<td>685, 687, 689 cyberdemon</td>
+<td><code>rlaunc</code></td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>710 pain elemental</td>
+<td><code>sklatk</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Drawing:</strong> <code>bossback</code> at (0, 0); a patch can name another graphic as <code>BGCASTCALL</code>. Then the character's name, the text <code>cast zombieman</code> and so on, centered: x = 160 − width ÷ 2, y = 180. Then the sprite picture of the current state, in the view for angle 0 or for all directions, at (160, 170). If that view uses a mirrored lump (chapter 03), it is drawn mirrored within the same rectangle.</p>
+<h2>7. Screen melt</h2>
+<p>The old picture runs down in columns, and the new one appears behind it. It happens:</p>
+<ul>
+<li>when the kind of screen has changed since the last picture</li>
+<li>with the first picture after every start or loading of a level, also from level to level and after a death</li>
+<li>when the end picture of a finale replaces the text, and when the cast begins</li>
+</ul>
+<p><strong>Start.</strong> The new picture is drawn completely, with pause graphic and menu. The palette is already the new one. Then each of 160 strips, 2 pixels wide, gets a delay, with display draws:</p>
+<ol>
+<li>First strip: 0 minus the remainder of the draw by 16.</li>
+<li>Each further strip: the value of the one before, plus the remainder of the draw by 3, minus 1. Above 0 it becomes 0, and −16 becomes −15.</li>
+</ol>
+<p><strong>320 draws</strong> are made, twice as many as there are strips. The second half changes nothing that can be seen.</p>
+<p><strong>Steps.</strong> The melt makes one step for each tic of real time that has passed, at least one each time before it shows a picture. In a step, each strip:</p>
+<ul>
+<li>goes up by 1 if its value is below 0</li>
+<li>otherwise, if it is below 200, goes up by itself + 1 if it is below 16, else by 8. 200 is the most.</li>
+</ul>
+<p>A strip with value <em>v</em> shows the upper <em>v</em> rows of the new picture, and below them the old picture, moved down by <em>v</em> rows. A value below 0 counts as 0.</p>
+<p>After the steps, the menu is drawn on top and the picture is shown. The melt is over after the first showing for which none of its steps found a strip below 200. During the melt no tics run and no input is used (chapter 01), and the menu's skull doesn't change.</p>
+<p>Where pictures aren't shown in real time, the steps can be left out, but the 320 draws must be made whenever a picture is drawn that begins with a melt.</p><div class="pager"><a href="09.html">← 09 — The 3D picture</a><a href="11.html">11 — Sound and music →</a></div></main><footer class="legal"><a href="/imprint/">Imprint</a> · <a href="/privacy/">Privacy</a></footer><script>(()=>{const bs=[...document.querySelectorAll('#theme button')];let t='system';try{t=localStorage.getItem('theme')||'system'}catch(e){}const show=()=>{bs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));if(t==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t};bs.forEach(b=>b.onclick=()=>{t=b.dataset.t;try{t==='system'?localStorage.removeItem('theme'):localStorage.setItem('theme',t)}catch(e){}show()});show()})()</script></body></html>

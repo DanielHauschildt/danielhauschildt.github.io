@@ -1,0 +1,1145 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>06 — Monsters</title><script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script><style>
+@font-face{font-family:Geist;src:url(../fonts/Geist.woff2?v=19f9c92546) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Geist Mono';src:url(../fonts/GeistMono.woff2?v=684ad5b531) format('woff2');font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--bg:#f8f8f6;--ink:#1b1b1b;--soft:#6b6b6b;--line:#e2e2dd;--accent:#1468c8;--mark:#fff3c4;--code:#efefeb}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1a1a1a;--ink:#d8d8d4;--soft:#8d8d88;--line:#333;--accent:#5aa9ff;--mark:#3a3418;--code:#262626}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1a1a1a;--ink:#d8d8d4;--soft:#8d8d88;--line:#333;--accent:#5aa9ff;--mark:#3a3418;--code:#262626}
+:root[data-theme=light]{color-scheme:light}
+#theme{margin-left:auto;display:inline-flex;gap:2px;padding:2px;border-radius:999px;background:color-mix(in srgb,currentColor 10%,transparent);color:var(--soft)}
+#theme button{display:grid;place-items:center;width:28px;height:24px;border:0;border-radius:999px;background:none;color:inherit;cursor:pointer;padding:0;opacity:.75}
+#theme button:hover{opacity:1}#theme button[aria-pressed=true]{background:var(--bg);color:var(--ink);opacity:1;box-shadow:0 0 0 1px var(--line)}
+nav{align-items:center}nav .site{font-weight:700;color:var(--ink)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 19px/1.65 Geist,system-ui,sans-serif;
+  font-feature-settings:"liga","kern";-webkit-font-smoothing:antialiased}
+nav{max-width:46rem;margin:0 auto;padding:22px 24px 0;font-size:15px;display:flex;gap:22px;flex-wrap:wrap}
+nav a{color:var(--soft);text-decoration:none}nav a.on{color:var(--ink);font-weight:700}
+main{max-width:46rem;margin:0 auto;padding:6vh 24px 16vh}
+.wide,nav.wide{max-width:60rem}
+h1{font-size:2em;line-height:1.2;margin:0 0 .4em;letter-spacing:-.01em}
+.sub{font-size:1.15em;color:var(--soft);margin:0 0 .4em}
+.by{font-size:.85em;color:var(--soft);margin:0 0 3em}
+/* backdrop: a picture behind the headline, across the whole window ("backdrop:" in the front matter); the top bar lies on it */
+body{overflow-x:clip}
+#head.hero{margin:-6vh calc(50% - 50vw) 0;padding:0 max(24px,calc(50vw - 23rem + 24px)) 2.2em;color:#fff;min-height:min(74vh,680px);
+  display:flex;flex-direction:column;justify-content:flex-end;
+  background:linear-gradient(to bottom,rgba(8,8,8,.62) 0,rgba(8,8,8,.12) 16%,rgba(8,8,8,.08) 34%,rgba(8,8,8,.72) 62%,rgba(8,8,8,.93) 82%,#0b0b0b 100%),var(--backdrop) center top/cover #0b0b0b}
+#head.hero>*{flex:none}#head.hero .badge{align-self:flex-start}
+#head.hero h1{font-size:2.3em;letter-spacing:-.02em;text-shadow:0 2px 22px rgba(0,0,0,.75)}
+#head.hero .sub{color:#ececE8;text-shadow:0 1px 12px rgba(0,0,0,.7)}#head.hero .by{color:#bdbdb8;margin-bottom:0}
+body:has(#head.hero) nav{position:absolute;left:0;right:0;z-index:3}
+body:has(#head.hero) nav .site{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+body:has(#head.hero) #theme{color:#fff;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+body:has(#head.hero) #theme button{opacity:.9}
+body:has(#head.hero) #theme button[aria-pressed=true]{background:rgba(255,255,255,.92);color:#111;box-shadow:none}
+body:has(#head.hero) main{padding-top:6vh}
+@media(max-width:600px){#head.hero{min-height:78vh;background:linear-gradient(to bottom,rgba(8,8,8,.6) 0,rgba(8,8,8,.15) 12%,rgba(8,8,8,.2) 22%,rgba(8,8,8,.8) 40%,rgba(8,8,8,.93) 70%,#0b0b0b 100%),var(--backdrop) center top/auto 46% no-repeat #0b0b0b}#head.hero h1{font-size:2em}}
+/* the prompt builder: ```prompt in the Markdown */
+.promptbox{margin:1.6em 0;border-radius:12px;background:#141414;color:#e6e6e1;font-size:14px}
+.promptbox select,.promptbox input{font:inherit;color:#fff;background:#2b2b2b;border:1px solid #3a3a3a;border-radius:7px;padding:.28em .6em;max-width:100%}
+.promptbox .pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:11px 14px;background:#1d1d1d;color:#aaa;border-radius:12px 12px 0 0}
+.promptbox .pick input{display:none;flex:1;min-width:12em;border-color:#c96442}.promptbox .pick input.show{display:block}
+.promptbox .st{margin-left:auto;font-size:12.5px;display:flex;gap:.5em;align-items:center;white-space:nowrap}
+.promptbox .st i{width:8px;height:8px;border-radius:50%;background:#d6a400}.promptbox .st.built i{background:#3fbf62}.promptbox .st a{color:#9cc8ff}
+.promptbox pre{margin:0;padding:13px 14px;background:none;color:inherit;font:13px/1.55 'Geist Mono',ui-monospace,monospace;white-space:pre-wrap;border-radius:0}
+.promptbox pre em{font-style:normal;color:#ffb38a}
+.promptbox .act{display:flex;gap:8px;padding:10px 14px;border-top:1px solid #2a2a2a;align-items:center;flex-wrap:wrap;font-size:13px}
+.promptbox .act button,.promptbox .act a{font:inherit;cursor:pointer;background:none;border:1px solid #3a3a3a;color:#ddd;border-radius:7px;padding:.3em .8em;text-decoration:none}
+.promptbox .open{display:inline-flex;border-radius:7px;overflow:hidden;background:#c96442}
+.promptbox .open a{border:0;border-radius:0;background:none;color:#fff;font-weight:600}.promptbox .open a:hover{background:#d97452}
+.promptbox .open label{position:relative;display:grid;place-items:center;width:2em;color:#fff;border-left:1px solid rgba(255,255,255,.35);cursor:pointer}
+.promptbox .open label:hover{background:#d97452}
+.promptbox .open select{position:absolute;inset:0;opacity:0;cursor:pointer;padding:0;border:0}
+.promptbox .act .say{margin-left:auto;font-size:12px;color:#8a8a85}
+.spark{display:inline-block;width:.95em;height:.95em;vertical-align:-.1em;margin-right:.45em;fill:currentColor}
+.parts a.cta{margin-left:auto;background:#c96442;color:#fff;border-radius:999px;padding:.25em 1em;font-weight:600;text-decoration:none}
+.parts a.cta:hover{background:#d97452}
+footer.legal{max-width:46rem;margin:0 auto;padding:0 24px 6vh;font-size:.8em;color:var(--soft)}footer.legal a{color:var(--soft)}
+/* the parts of this article: the text, the recipe, the builds */
+.parts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:15px;margin:0 0 3em;padding:0 0 .9em;border-bottom:1px solid var(--line)}
+.parts .of{color:var(--soft);margin-right:.6em}.parts .of a{color:var(--ink);font-weight:700}
+.parts a.tab{color:var(--soft);padding:.25em .8em;border-radius:999px;text-decoration:none}
+.parts a.tab:hover{color:var(--ink);background:var(--code)}
+.parts a.tab.on{color:var(--bg);background:var(--ink)}
+.parts a.tab small{font-size:.85em;opacity:.7;margin-left:.35em}
+#head.hero+.parts{margin:0 calc(50% - 50vw) 3.4em;padding:0 max(24px,calc(50vw - 23rem + 24px)) 1.3em;background:#0b0b0b;border:0}
+#head.hero+.parts a.tab{color:#c9c9c4}#head.hero+.parts a.tab:hover{color:#fff;background:rgba(255,255,255,.12)}
+#head.hero+.parts a.tab.on{color:#111;background:#fff}
+.badge{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:#e2382b;color:#fff;
+  padding:2px 8px;border-radius:3px;margin-bottom:18px}
+h2{font-size:1.6em;margin:2.8em 0 .6em;line-height:1.25;letter-spacing:-.01em}h3{font-size:1.15em;margin:2.2em 0 .5em;line-height:1.3}
+h2,h3{scroll-margin-top:1.2em}html{scroll-behavior:smooth}
+h4,h5,h6{font-size:1em;margin:1.4em 0 .3em}
+p,ul,ol,table,pre,blockquote,figure{margin:0 0 1.1em}
+ul,ol{padding-left:1.3em}li{margin:.25em 0}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+strong{font-weight:700}
+code{font:.86em 'Geist Mono',ui-monospace,monospace;background:var(--code);padding:.08em .3em;border-radius:3px}
+pre{background:var(--code);padding:14px 16px;border-radius:5px;overflow-x:auto;font-size:.9em;line-height:1.45}pre code{background:none;padding:0}
+blockquote{margin:1.6em 0;padding-left:1.1em;border-left:3px solid #e2382b;font-style:italic;font-size:1.08em}
+blockquote.note{font-style:normal;font-size:.85em;background:var(--mark);border-left-color:#d6a400;padding:.8em 1em}
+blockquote.note p{margin:0 0 .3em}blockquote.note ol{margin:0}
+figure{margin:2em 0}figure img,figure video{display:block;width:100%;height:auto;border-radius:4px;background:#000}
+figure .gamebar{position:relative;height:1.9em;margin-top:6px;border-radius:4px;background:var(--code);overflow:hidden;font-size:.72em;line-height:1.9em;color:var(--ink)}
+figure .gamebar[hidden]{display:none}
+figure .gamebar i{position:absolute;inset:0 auto 0 0;width:0;background:#c96442;opacity:.55;transition:width .2s}
+figure .gamebar span{position:relative;padding:0 .8em}
+figure iframe{display:block;width:100%;aspect-ratio:4/3;border:0;border-radius:4px;background:#000}
+figcaption{font-size:.8em;color:var(--soft);margin-top:.6em;line-height:1.45}
+.big{margin-left:calc(50% - min(30rem,48vw));margin-right:calc(50% - min(30rem,48vw))}
+table{border-collapse:collapse;width:100%;font-size:.9em;line-height:1.45;display:block;overflow-x:auto}
+th{text-align:left;border-bottom:1.5px solid var(--ink);padding:.4em .6em .4em 0;vertical-align:bottom}
+td{border-bottom:1px solid var(--line);padding:.4em .6em .4em 0;vertical-align:top}
+/* contents: a list in the text on small screens, a minimap at the side on wide ones */
+details.toc{font-size:.88em;margin:0 0 2.2em;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.6em 0}
+details.toc summary{cursor:pointer;color:var(--soft)}details.toc ol{list-style:none;padding:0;margin:.6em 0 .2em}
+details.toc li{margin:.3em 0}details.toc li.s{padding-left:1.2em;font-size:.95em}details.toc a{color:var(--ink)}
+#minimap{display:none}
+@media(min-width:1180px){
+#minimap{display:block;position:fixed;top:50%;transform:translateY(-50%);right:max(10px,calc(50% - 30rem - 232px));z-index:5;
+  max-height:86vh;overflow:hidden;padding:8px 6px 8px 10px;border-radius:6px}
+#minimap a{display:flex;align-items:center;justify-content:flex-end;gap:9px;height:17px;color:var(--soft);font-size:12px;line-height:1;
+  white-space:nowrap;text-decoration:none}
+#minimap a span{opacity:0;max-width:180px;overflow:hidden;text-overflow:ellipsis;transition:opacity .15s}
+#minimap a i{flex:none;display:block;width:18px;height:2px;border-radius:1px;background:var(--line);transition:background .15s,width .15s}
+#minimap a.s{height:12px}#minimap a.s i{width:9px}#minimap a.s span{font-size:11px}
+#minimap a.on i{background:#e2382b;width:26px}#minimap a.s.on i{width:15px}#minimap a.on span{color:var(--ink)}
+#minimap a.read i{background:var(--soft)}#minimap a.on i{background:#e2382b}
+#minimap:hover{background:var(--bg);box-shadow:0 0 0 1px var(--line)}#minimap:hover a span{opacity:1}#minimap a:hover{color:var(--ink)}
+}
+@media(min-width:1180px){details.toc{display:none}}
+.todo{background:var(--mark);padding:.5em .8em;border-radius:4px;font-size:.85em}
+.meta{font-size:.85em;color:var(--soft)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px;margin:1em 0 2.5em}
+.card{display:block;color:inherit}.card:hover{text-decoration:none}.card:hover b{color:var(--accent)}
+.card img,.card video{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:4px;background:#000;display:block}
+.card .ph{width:100%;aspect-ratio:4/3;border-radius:4px;background:var(--code);display:grid;place-items:center;color:var(--soft);font-size:.8em}
+.card b{display:block;margin-top:.5em;font-size:.95em}.card span{display:block;font-size:.78em;color:var(--soft);line-height:1.4}
+.pager{display:flex;justify-content:space-between;gap:20px;margin-top:4em;font-size:.9em;border-top:1px solid var(--line);padding-top:1em}
+.buildmd{margin:3em 0 0;border-top:1px solid var(--line)}
+dl.facts{display:grid;grid-template-columns:max-content 1fr;gap:.3em 1.2em;font-size:.9em;margin:0 0 2em}dl.facts dt{color:var(--soft)}dl.facts dd{margin:0}
+</style></head><body><nav><a class="site" href="/">Dr. Ing. Daniel Hauschildt</a><div id="theme" role="group" aria-label="Theme"><button type="button" data-t="system" title="Follow the system" aria-label="Follow the system"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="8" rx="1.2"/><path d="M6 13.5h4M8 11v2.5"/></svg></button><button type="button" data-t="light" title="Light" aria-label="Light"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg></button><button type="button" data-t="dark" title="Dark" aria-label="Dark"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 9.6A5.6 5.6 0 0 1 6.4 2.8a5.6 5.6 0 1 0 6.8 6.8z"/></svg></button></div></nav><main><div class="parts"><span class="of"><a href="../index.html">Can it <s>run</s> generate DOOM?</a></span><a class="tab" href="../index.html">Article</a><a class="tab on" href="../recipe/index.html">Recipe<small>16</small></a><a class="tab" href="../builds/index.html">Builds<small>30</small></a><a class="cta" href="../index.html#build-it-yourself"><svg class="spark" viewBox="0 0 16 16"><path d="M8 0l1.2 5.1L13.7 2.3 10.9 6.8 16 8l-5.1 1.2 2.8 4.5-4.5-2.8L8 16l-1.2-5.1-4.5 2.8 2.8-4.5L0 8l5.1-1.2L2.3 2.3l4.5 2.8z"/></svg>Build your own</a></div><p class="meta"><a href="index.html">The recipe</a> · spec chapter 06 · commit <code>c8753c2</code></p><h1>06 — Monsters</h1>
+<p>How monsters notice, chase, attack, hurt and die. This chapter states rules: what happens, in
+which order, with which numbers. How you structure the code is up to you; the order of effects
+is not, because it decides which random number each effect gets.</p>
+<p>Types and their values are in <code>../data/things.json</code>, animation states in <code>../data/states.json</code>.
+A state can name an <em>action</em>. The action runs when an object <strong>enters</strong> the state (chapter 04).
+§12 lists every monster action name and the rule that it stands for.</p>
+<h2>0. Basics</h2>
+<h3>0.1 Numbers</h3>
+<p>Chapter 00 explains units, division, angles, draws, <em>roll</em> and <em>spread</em>. <strong>Melee reach</strong> starts from 64 units, and <strong>gun range</strong> is 2048 units.</p>
+<h3>0.2 Directions</h3>
+<p>A monster walks in one of eight directions: 0 east, 1 north-east, 2 north, 3 north-west, 4 west, 5 south-west,
+6 south, 7 south-east. 8 means "none". The angle of direction <em>d</em> is <em>d</em> × 45°. The opposite of none is none.</p>
+<p>One step moves the monster by its speed (a whole number) times the direction's step. Along an axis the step is
+raw 65536. On a diagonal it is raw <strong>47000</strong> on both axes, a little more than the true 46341.</p>
+<h3>0.3 What a monster remembers</h3>
+<p>Target, second target, loyalty, reaction time, step count, walking direction and next player (glossary in chapter 00).
+When any object is created, its reaction time is taken from its type, except on nightmare skill, where it is 0. Its
+next player is one draw, remainder by 4.</p>
+<p>"Health" in this chapter is the object's own, also for a player's death cry. Only looking for players (§2.1) and
+the last-boss rule (§7.1) use the player's health.</p>
+<h3>0.4 Draws made by shared rules</h3>
+<table>
+<thead>
+<tr>
+<th>Shared rule</th>
+<th>Draws</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Creating any object, even a puff or smoke</td>
+<td>1, for the next player</td>
+</tr>
+<tr>
+<td>Launching a monster missile (chapter 04)</td>
+<td>1 for the object; then 2 if the victim is shadowed; then 1 for its first duration; then whatever its first move triggers (impact roll, damage, crossed lines); then 1 more if that move was blocked and it explodes</td>
+</tr>
+<tr>
+<td>Bullet puff</td>
+<td>2 for height, 1 for the object, 1 for duration</td>
+</tr>
+<tr>
+<td>Blood</td>
+<td>2 for height, 1 for the object, 1 for duration</td>
+</tr>
+<tr>
+<td>Firing a bullet (chapter 05)</td>
+<td>the puff or blood if it hits something, then the damage rules of chapter 07</td>
+</tr>
+<tr>
+<td>Aiming, checking sight, distance, angle to a point</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Moving</td>
+<td>none by itself; things touched and lines crossed may draw</td>
+</tr>
+<tr>
+<td>Dealing damage</td>
+<td>chapter 07</td>
+</tr>
+<tr>
+<td>Blast damage</td>
+<td>none by itself; one damage event per victim</td>
+</tr>
+</tbody>
+</table>
+<h2>1. Hearing a shot</h2>
+<p>Every weapon a player fires wakes monsters, also the fist and the chainsaw. This happens after the
+weapon has entered its attack state (chapter 07).</p>
+<p>The noise starts in the shooter's sector and spreads from sector to sector:</p>
+<ul>
+<li>It passes through every line flagged two-sided (4) whose opening is higher than zero at this moment
+  (opening: chapter 05). A closed door stops it.</li>
+<li>A line flagged as sound-blocking (64) lets it through only if the noise has not passed such a line
+  before. After one of them, the next one stops it.</li>
+<li>Each sector it reaches remembers the shooter as its sound target, and whether the noise arrived
+  with zero or one blocking line behind it. The sector's <strong>noise value</strong> is 1 or 2 accordingly. It is 0 if no noise ever reached it.</li>
+<li>If a sector was already reached by this same shot with an equal or smaller value, the noise does
+  not spread from it again. If the new value is smaller, it is stored and the noise spreads again.</li>
+</ul>
+<p>Values from earlier shots don't hold back a new one. Sector lines are visited in their stored order, following each
+neighbor to its end before taking the next line. A sector's sound target stays until the level ends.</p>
+<h2>2. Waking up</h2>
+<p>While idle, a monster repeats the following check. It first sets its loyalty to 0.</p>
+<ol>
+<li>If its sector remembers a sound target and that object has the flag shootable, it becomes the monster's target.
+   An ordinary monster wakes. An ambush monster wakes only if it can see the target. If it can't, it
+   keeps the target anyway and goes on to step 2.</li>
+<li>It looks for a player in front of it (§2.1). If it finds one, it wakes.</li>
+<li>Otherwise it stays idle.</li>
+</ol>
+<p>On waking it plays its see-sound, if its type has one, and then enters its see-state:</p>
+<ul>
+<li>For the three zombie see-sounds (<code>posit1</code> to <code>posit3</code>), one draw modulo 3 picks one of them, 0 being the first.</li>
+<li>For the two imp see-sounds (<code>bgsit1</code>, <code>bgsit2</code>), one draw modulo 2 picks one in the same way.</li>
+<li>Other types make no draw.</li>
+<li>The spider mastermind and the cyberdemon are heard at full volume everywhere. All other sounds come
+  from the monster.</li>
+</ul>
+<h3>2.1 Looking for a player</h3>
+<p>The monster checks player slots one at a time, starting with its next player and counting up, with 3
+followed by 0. The <strong>last slot</strong> is the one just before the starting slot.</p>
+<p>For each slot:</p>
+<ol>
+<li>A slot without a player is skipped and counts for nothing.</li>
+<li>The search ends without a result if the slot is the last slot, or if two slots with players were
+   already examined in this search. The last slot itself is never examined.
+   If the last slot has no player, rule 1 applies and the search goes round again. Example: only player 0 plays and
+   the search starts at slot 0. The last slot is 3, which is empty. A player who fails is examined at slot 0, again at
+   slot 0 after a full round, and the third time slot 0 comes up the search ends there.</li>
+<li>The slot now counts as examined. It fails if the player has no health left, or if the monster
+   can't see the player.</li>
+<li>If the monster looks only ahead, it also fails when the player is behind it, unless the distance
+   is 64 units or less. Behind means: angle to the player minus own angle, taken as unsigned, is
+   strictly between 90° and 270°.</li>
+<li>A player who passes becomes the target and the search succeeds.</li>
+</ol>
+<p>The monster's next player follows the search and keeps the slot on which the search ended, with or without success.
+In single player one search can examine the same player twice. A search makes no draws.</p>
+<h2>3. Reach and willingness to shoot</h2>
+<h3>3.1 Within melee reach</h3>
+<p>A victim is within melee reach if the distance is <strong>less than</strong> 44 units plus the radius listed for
+the victim's type, and the monster can see it. Check the distance first. Height plays no role, so a
+monster can bite someone far above it. Use the type's radius, not the object's current one.
+(Version 1.2 differs, chapter 16 §16.5.3.)</p>
+<h3>3.2 Deciding to shoot</h3>
+<p>Check in this order:</p>
+<ol>
+<li>If the monster can't see its target: no.</li>
+<li>If it was just hurt (flag just hurt): clear the flag and say yes.</li>
+<li>If its reaction time is not 0: no.</li>
+<li>Work out a reluctance, in whole units: the distance minus 64 units, and minus another 128 units if
+   its type has no melee state. Round down to whole units. It can be negative.</li>
+<li>Apply the special cases, in this order:<ul>
+<li>Arch-vile: no, if the reluctance is above 896.</li>
+<li>Revenant: no, if it is below 196. Otherwise halve it.</li>
+<li>Cyberdemon, spider mastermind and lost soul: halve it.</li>
+</ul>
+</li>
+<li>Cap the reluctance at 200. For the cyberdemon cap it at 160.</li>
+<li>Make one draw. If it is less than the reluctance: no. Otherwise yes.</li>
+</ol>
+<p>Halving rounds down, also for negative values. Only step 7 makes a draw.</p>
+<h2>4. Walking</h2>
+<h3>4.1 Taking a step</h3>
+<p>With direction "none" the step fails. A direction above 8 is a fatal error. Otherwise the monster
+tries to move one step (§0.2) under the movement rules of chapter 05.</p>
+<p><strong>If the move works:</strong> it is no longer marked as adjusting its height (adjusting height). A monster that doesn't float is placed on its own floor below, which the move has just updated. The step succeeded.</p>
+<p><strong>If the move is blocked:</strong></p>
+<ol>
+<li>A floating monster that would fit at another height moves 4 units up if it is below the floor
+   height found by the attempt, otherwise 4 units down. It is marked adjusting height. This counts as a
+   successful step.</li>
+<li>Otherwise, if the attempt touched no special lines, the step failed.</li>
+<li>Otherwise its direction becomes "none", and it tries to use every special line that it touched,
+   from the last one to the first, on the front side. The step succeeded if at least one use did.</li>
+</ol>
+<p>After case 3 the count of touched lines is −1, as if it had been counted down past zero.</p>
+<p>What a monster can use (chapter 08): a line not flagged secret whose special is 1, 32, 33 or 34.
+Such a use always counts as a success. The last three are locked doors, which <strong>don't open</strong> for
+monsters. The monster then stands at the door, believing it succeeded, and picks a new way next time.</p>
+<h3>4.2 Trying a direction</h3>
+<p>To try a direction, set it and take a step. If the step succeeds, one draw modulo 16 becomes the new step count. A failed try makes no draw of its own, but it is a real attempt and can have side effects.</p>
+<h3>4.3 Choosing a new direction</h3>
+<p>A monster without a target must not get here; treat it as a fatal error. Remember the current
+direction as <em>old</em>, and its opposite as <em>back</em>.</p>
+<p>The <strong>x wish</strong> is east if the target is more than 10 units to the east, west if more than 10 units to
+the west, otherwise none. The <strong>y wish</strong> is north or south by the same rule.</p>
+<p>Try the following in order and stop at the first direction that works:</p>
+<ol>
+<li><strong>Diagonal.</strong> If both wishes exist, the diagonal that combines them, unless it is <em>back</em>.</li>
+<li><strong>Straight.</strong> Make one draw, always. If it is above 200, or if the target is farther away in y than
+   in x, the y wish goes first. Otherwise the x wish does. Leave out a wish that is none or <em>back</em>.
+   Try the first, then the second.</li>
+<li><strong>Old way.</strong> <em>old</em>, if it is not none.</li>
+<li><strong>Any way.</strong> Make one draw. If it is odd, go through directions 0 to 7 upward, otherwise 7 to 0
+   downward. Leave out <em>back</em>.</li>
+<li><strong>Back.</strong> <em>back</em>, if it is not none.</li>
+</ol>
+<p>If nothing works, the direction becomes none.</p>
+<h2>5. Chasing</h2>
+<p>An awake monster does the following each time it enters a chase state. Each "done" ends it.</p>
+<ol>
+<li><strong>Reaction.</strong> If the reaction time is not 0, lower it by 1.</li>
+<li><strong>Loyalty.</strong> If loyalty is not 0: set it to 0 if there is no target or the target has no
+   health, otherwise lower it by 1. (Version 1.2: chapter 16 §16.5.4.)</li>
+<li><strong>Turning.</strong> If it has a direction, round its angle down to a multiple of 45°, then turn it 45°
+   toward that direction unless it already faces it. Turn clockwise if own angle minus direction
+   angle, read as a signed number, is positive. At exactly 180° the difference is negative, so it turns
+   counter-clockwise.</li>
+<li><strong>Lost target.</strong> If it has no target, or the target doesn't have the flag shootable: look for a player all around
+   (§2.1). If one is found, done. Otherwise return to the type's first state, done.</li>
+<li><strong>Pause after an attack.</strong> If it just attacked (just attacked): clear the flag. Unless the skill
+   is nightmare or fast monsters are on, choose a new direction (§4.3). Done.</li>
+<li><strong>Melee.</strong> If its type has a melee state and the target is within melee reach: play the attack
+   sound if its type has one, enter the melee state, done.</li>
+<li><strong>Shooting.</strong> If its type has a missile state, and either the step count is 0 or the skill is
+   nightmare or fast monsters are on, and it decides to shoot (§3.2): enter the missile state, then set
+   just attacked, done.</li>
+<li><strong>Changing player.</strong> In a network game, if loyalty is 0 and it can't see its target: look
+   for a player all around. If one is found, done.</li>
+<li><strong>Walking.</strong> Lower the step count by 1. If it is now below 0, choose a new direction without taking a
+   step first. Otherwise take a step, and choose a new direction if the step fails.</li>
+<li><strong>Noise.</strong> If its type has an active sound: make one draw, and play the sound if it is below 3.</li>
+</ol>
+<p>Playing back a recording of a network game also counts as a network game (chapter 01).</p>
+<p>Three monsters make a sound and then chase by the same rules: <code>hoof</code> and <code>metal</code> for the two
+kinds of cyberdemon and mastermind footstep, and <code>bspwlk</code> for the arachnotron (§12).</p>
+<h3>5.1 Fast monsters</h3>
+<p>At the start of a new game (chapter 01), if fast monsters are on, or the skill changes to nightmare
+from another one:</p>
+<ul>
+<li>The duration of states 477 to 489 (demon running, attacking, in pain) is halved, rounding down.</li>
+<li>Missiles of the baron and hell knight, the cacodemon and the imp fly at 20 units per tic.</li>
+</ul>
+<p>When the skill changes from nightmare to another one and fast monsters are off, those durations are
+doubled and the missile speeds become 15, 10 and 10 units. These changes are global and stay. With fast
+monsters on, every new game halves the durations again.</p>
+<p>Nightmare also makes monsters come back to life (chapter 04) and removes their reaction delay (§0.3).</p>
+<h2>6. Attacks</h2>
+<p>Unless stated otherwise, an attack does nothing at all if the monster has no target.</p>
+<h3>6.1 Facing the target</h3>
+<p>Facing ends the monster's ambush behavior (clears ambush) and turns it exactly toward the target.
+If the target is shadowed (shadowed, such as a player with partial invisibility or a spectre), add
+spread 21 to the angle. Without a target, facing does nothing.</p>
+<h3>6.2 Bullets</h3>
+<p>Each shooter aims along its own angle over gun range, which gives the vertical slope (chapter 05). Every
+bullet then flies at the monster's angle plus its own spread 20, with that slope, over gun range.
+Its damage is roll 5 × 3. For each bullet the spread comes first, then the damage, then the bullet is
+fired.</p>
+<table>
+<thead>
+<tr>
+<th>Shooter</th>
+<th>Order</th>
+<th>Bullets</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Zombieman</td>
+<td>face, aim, sound <code>pistol</code></td>
+<td>1</td>
+</tr>
+<tr>
+<td>Shotgun guy, spider mastermind</td>
+<td>sound <code>shotgn</code>, face, aim</td>
+<td>3, all from the same aim</td>
+</tr>
+<tr>
+<td>Chaingunner, SS soldier</td>
+<td>sound <code>shotgn</code>, face, aim</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Keeping on firing.</strong> Between bursts, the chaingunner and SS soldier face the target, then make one draw.
+Below 40 they simply go on firing. Otherwise they return to their see-state if the target is missing, has
+no health or can't be seen. The mastermind and the arachnotron do the same with 10 instead of 40.
+Here the draw happens even without a target.</p>
+<h3>6.3 Claws, bites and simple missiles</h3>
+<p>The monster faces the target, except where the table says no. If the target is within melee reach it
+strikes: sound, then damage roll, then damage, with the monster as both cause and attacker. If not, it
+launches its missile at the target (chapter 04).</p>
+<table>
+<thead>
+<tr>
+<th>Monster</th>
+<th>Faces first</th>
+<th>Sound of the strike</th>
+<th>Strike</th>
+<th>Missile</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Imp</td>
+<td>yes</td>
+<td><code>claw</code></td>
+<td>roll 8 × 3</td>
+<td>imp shot</td>
+</tr>
+<tr>
+<td>Demon, spectre</td>
+<td>yes</td>
+<td>none here</td>
+<td>roll 10 × 4</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Cacodemon</td>
+<td>yes</td>
+<td>none</td>
+<td>roll 6 × 10</td>
+<td>cacodemon shot</td>
+</tr>
+<tr>
+<td>Baron, hell knight</td>
+<td><strong>no</strong></td>
+<td><code>claw</code></td>
+<td>roll 8 × 10</td>
+<td>baron shot</td>
+</tr>
+<tr>
+<td>Revenant, fist</td>
+<td>yes</td>
+<td><code>skepch</code>, <strong>after</strong> the roll</td>
+<td>roll 10 × 6</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Cyberdemon</td>
+<td>yes</td>
+<td>–</td>
+<td>never strikes</td>
+<td>rocket</td>
+</tr>
+<tr>
+<td>Arachnotron</td>
+<td>yes</td>
+<td>–</td>
+<td>never strikes</td>
+<td>arachnotron shot</td>
+</tr>
+</tbody>
+</table>
+<p>The demon's bite is heard when it enters its melee state (§5 step 6). Before its punch the revenant
+faces the target and plays <code>skeswg</code>. For version 1.2 demons see chapter 16 §16.5.5.</p>
+<h3>6.4 Revenant: homing missile</h3>
+<p><strong>Launch.</strong> Face the target. Launch revenant missile as if the revenant stood 16 units higher, and put the
+revenant back. Then shift the missile by one tic of its x and y momentum without updating its map links,
+and make the target its second target. Do this even if the missile already exploded.</p>
+<p><strong>In flight.</strong> On entering each of its flight states the missile looks at the game clock, not the level clock. Unless it is divisible by 4, nothing happens. Otherwise:</p>
+<ol>
+<li>Create a bullet puff at its position. (The puff rule of chapter 04 looks at the last shot range, so it can be the sparkless kind.)</li>
+<li>Create smoke one tic of x and y momentum behind it, at its height, rising 1 unit per tic. One
+   draw modulo 4 shortens its first duration, to no less than 1.</li>
+<li>If the second target is missing or has no health, stop here.</li>
+<li>Turn toward the second target by at most <code>0x0C000000</code> (16.875°). Turn clockwise if target angle minus own
+   angle, unsigned, is above 180°, otherwise counter-clockwise. If that turns past the target angle, face
+   it exactly. Take the test after turning, with the same unsigned difference: past means it is now below
+   180° after a clockwise turn, or above 180° after a counter-clockwise one.</li>
+<li>Set the x and y momentum from the new angle and the type's speed.</li>
+<li>Flight time is the distance to the second target divided by the type's speed, at least 1. Wanted climb is
+   (second target height position + 40 units − own) divided by the flight time. If the wanted climb is less than
+   the current vertical momentum, lower that by 1/8 unit, otherwise raise it by 1/8 unit.</li>
+</ol>
+<h3>6.5 Mancubus</h3>
+<p>It gets ready by facing the target and playing <code>manatk</code> (both happen without checking for a target).
+It then fires three volleys of two mancubus shot. <em>Swing</em> is 11.25° (<code>0x08000000</code>). For each volley, face
+the target first.</p>
+<table>
+<thead>
+<tr>
+<th>Volley</th>
+<th>The monster's own angle</th>
+<th>First shot</th>
+<th>Second shot</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>+ swing</td>
+<td>straight at the target</td>
+<td>turned + swing</td>
+</tr>
+<tr>
+<td>2</td>
+<td>− swing</td>
+<td>straight at the target</td>
+<td>turned − 2 × swing</td>
+</tr>
+<tr>
+<td>3</td>
+<td>unchanged</td>
+<td>turned − ½ swing</td>
+<td>turned + ½ swing</td>
+</tr>
+</tbody>
+</table>
+<p>Every shot is launched straight at the target by the normal missile rule. A turned shot then gets its
+angle changed, and its x and y momentum set from the new angle and the type's speed. Its vertical
+momentum stays. This also applies to a shot that exploded at launch. Turning the monster itself doesn't
+affect the shots. The volleys never check whether there is a target. If there is
+none, which can happen after loading a saved game, the monster doesn't turn (§6.1), and the shots fly as if the target were an
+unshadowed object at x 0, y 0, height 0.</p>
+<h3>6.6 Arch-vile</h3>
+<p><strong>Raising the dead.</strong> When the arch-vile chases and has a direction, it first looks for a corpse at the
+place one step ahead. It takes the square reaching 64 units to each side of that place and searches the blockmap cells
+from the one that contains the square's low edge to the one that contains its high edge, on each axis. A
+border belongs to the cell that starts there. Go through x from low to high and, within each, y from low to
+high. Within a cell, take objects in the cell's list order, the most recently linked first (chapter 05).</p>
+<p>An object qualifies if it is a corpse in a state of endless duration, its type has a raise state, and it
+is no farther than the two type radii together (its own plus the arch-vile's 20 units) from the place, on
+each axis. Its x and y momentum are then set to 0. Last, it must fit: multiply its height by 4, check its
+position (chapter 05), and divide the height by 4 again. If it doesn't fit, the search goes on.
+Only the position check counts: the gap between floor and ceiling is not compared with the height, so a
+corpse can rise under a ceiling that is too low.</p>
+<p>For the first corpse that fits:</p>
+<ol>
+<li>The arch-vile turns to the corpse under the facing rule (§6.1), which makes draws for a dead spectre.
+   Its target stays the same.</li>
+<li>It enters state <code>arch-vile heal 1</code>. The corpse plays <code>slop</code> and enters its raise state.</li>
+<li>The corpse's height is multiplied by 4. Its flags and health are reset to its type's values and its
+   target is removed. Everything else stays as it was.</li>
+<li>The arch-vile doesn't chase in this step.</li>
+</ol>
+<p>If none fits, it chases as usual (§5). A raised monster counts as a kill again when it dies. A corpse
+crushed by a door or ceiling has height and radius 0 and keeps them when raised. It then walks through
+things and bullets miss it: the well-known ghost.</p>
+<p><strong>Fire attack.</strong> It starts with <code>vilatk</code>, also without a target. Then:</p>
+<ul>
+<li><strong>Marking the victim.</strong> Face the target. Create arch-vile fire at x = target x, y = <strong>target x</strong> (an original
+  mistake that must be kept) and the target's height. The fire becomes the arch-vile's second target. The fire's
+  own target is the arch-vile and its second target is the victim. Then move the fire by the next rule.</li>
+<li><strong>Keeping the fire on the victim.</strong> In most of its states the fire moves. If it has no second target, nothing
+  happens. If the arch-vile can't see the victim, it stays. Otherwise it is placed 24 units in front of the
+  victim, in the direction the <strong>victim</strong> faces, at the victim's height, with its map links updated. Its
+  floor below and ceiling above are not updated and keep the values from the place where it was created. Some
+  states also play <code>flame</code> first (§12). The state with <code>flamst</code> is only ever the creation state, and
+  creating an object doesn't run an action, so that sound is never heard.</li>
+<li><strong>The blast.</strong> Face the target. If it can't be seen, nothing more happens. Play <code>barexp</code>, then deal 20 damage to the victim, with the
+  arch-vile as both cause and attacker. Set the victim's vertical momentum to 1000 units divided by its type's mass, even if it took no
+  damage or died. Then, if the fire exists, put it 24 units from the victim toward the arch-vile, measured
+  along the <strong>arch-vile's</strong> angle, without updating map links. Only x and y change,
+  its height stays. It causes a blast of 70 (chapter 05), for
+  which the arch-vile is to blame.</li>
+</ul>
+<h3>6.7 Lost soul</h3>
+<p>It charges: it is marked as flying (charging), plays its attack sound, and faces the target. Its x and
+y momentum are 20 units per tic along its angle. Flight time is the distance divided by 20 units, at least
+1. Its vertical momentum is (target's middle − own height position) divided by the flight time, where the
+target's middle is its height position plus half its height.</p>
+<p>Hitting something deals roll 8 × its type's damage and ends the charge (chapter 05). Walls and floors:
+chapter 04.</p>
+<h3>6.8 Pain elemental</h3>
+<p><strong>Attack:</strong> face the target, then spit a lost soul along its own angle. <strong>Death:</strong> become passable (§7),
+then spit three lost souls at its angle + 90°, + 180° and + 270°. The death rule doesn't need a target.</p>
+<p>To spit one:</p>
+<ol>
+<li>Count all lost souls in the level, dying ones included. If there are more than 20, stop.</li>
+<li>Create lost soul 8 units above the pain elemental's height position and, along the given angle, at
+   distance 4 units + 3 × (both type radii added) ÷ 2. For the pain elemental that is 4882432.</li>
+<li>Try to move it to the place where it already is. If that fails, it takes 10000 damage at once with the
+   pain elemental as cause and attacker, under all rules of chapter 07, and nothing more happens.</li>
+<li>Otherwise it gets the pain elemental's target and charges (§6.7). Without a target it just hovers.</li>
+</ol>
+<h2>7. Pain and death</h2>
+<ul>
+<li><strong>Pain:</strong> play the pain sound if the type has one.</li>
+<li><strong>Becoming passable:</strong> clear solid.</li>
+<li><strong>Death cry:</strong> if the type has no death sound, nothing. For the zombie sounds (<code>podth1</code> to
+  <code>podth3</code>) one draw modulo 3 picks one, 0 being the first, and for the imp sounds (<code>bgdth1</code>, <code>bgdth2</code>) one draw
+  modulo 2 in the same way. Others make no draw. Mastermind and cyberdemon are heard everywhere at full volume.</li>
+<li><strong>Being blown apart:</strong> play <code>slop</code>.</li>
+<li><strong>Player's death cry:</strong> <code>pldeth</code>, or <code>pdiehi</code> in Doom II when health is below −50.</li>
+<li><strong>Explosion</strong> of rockets and barrels: a blast of 128 at the object (chapter 05). To blame is the object's
+  target: the shooter of a rocket, or whoever last hurt the barrel (chapter 07).</li>
+</ul>
+<h3>7.1 Last boss of a level</h3>
+<p>When a mancubus, baron, spider mastermind, arachnotron or cyberdemon reaches this point of its death, the
+level may change. These are the rules from Ultimate Doom on; for older versions see chapter 16 §16.5.2.</p>
+<table>
+<thead>
+<tr>
+<th>Game</th>
+<th>Level</th>
+<th>Boss that counts</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Doom II</td>
+<td>MAP07</td>
+<td>mancubus</td>
+<td>floors with tag 666 sink to the lowest neighbor</td>
+</tr>
+<tr>
+<td>Doom II</td>
+<td>MAP07</td>
+<td>arachnotron</td>
+<td>floors with tag 667 rise by the shortest lower texture</td>
+</tr>
+<tr>
+<td>Doom</td>
+<td>E1M8</td>
+<td>baron</td>
+<td>floors with tag 666 sink to the lowest neighbor</td>
+</tr>
+<tr>
+<td>Doom</td>
+<td>E2M8</td>
+<td>cyberdemon</td>
+<td>the level ends</td>
+</tr>
+<tr>
+<td>Doom</td>
+<td>E3M8</td>
+<td>spider mastermind</td>
+<td>the level ends</td>
+</tr>
+<tr>
+<td>Doom</td>
+<td>E4M6</td>
+<td>cyberdemon</td>
+<td>doors with tag 666 open fast and stay open</td>
+</tr>
+<tr>
+<td>Doom</td>
+<td>E4M8</td>
+<td>spider mastermind</td>
+<td>floors with tag 666 sink to the lowest neighbor</td>
+</tr>
+<tr>
+<td>Doom, other episodes</td>
+<td>map 8</td>
+<td>any of them</td>
+<td>the level ends</td>
+</tr>
+</tbody>
+</table>
+<p>It happens only if at least one player in the game has health left, and no <strong>other</strong> object of the same type
+has. A boss whose death animation is still running counts as dead.</p>
+<p><strong>Commander Keen:</strong> becomes passable. If no other Keen has health left, doors with tag 666 open and stay
+open, at normal speed.</p>
+<p>Floor and door movements are in chapter 08: "lower to lowest", "raise by shortest texture", "fast, open and stay", "open and stay".</p>
+<h2>8. Icon of Sin</h2>
+<p><strong>Waking.</strong> The spitter lists all cube target objects in the order of the object list, starts with the
+first, and plays <code>bossit</code> for everyone. The original has room for 32. The list isn't in savegames.</p>
+<p><strong>Pain:</strong> <code>bospn</code> for everyone. <strong>Death:</strong> at the end, the level ends.</p>
+<p><strong>Death explosions.</strong> From 196 units left of the Icon in steps of 8 units, as long as the x offset is below
++320 units (65 times), at y 320 units below the Icon's: create one explosion as below, with one draw for
+height first. Then play <code>bosdth</code> for everyone.</p>
+<p><strong>One explosion</strong>, in this order:</p>
+<ol>
+<li>Height = draw × 2 units + 128. The 128 is a raw fixed-point value, not 128 units.</li>
+<li>Create rocket there.</li>
+<li>Its vertical momentum = draw × 512 (raw).</li>
+<li>Enter state <code>Icon explosion 1</code>.</li>
+<li>One draw modulo 8 shortens its duration, to no less than 1.</li>
+</ol>
+<p>When an explosion reaches its last state, it creates the next one at its own y, with x shifted by
+(first draw − second draw) × 2048 (raw). These two draws come before the height. The chain goes on until the
+level ends. They are real rockets without an owner.</p>
+<p><strong>Spitting cubes.</strong></p>
+<ol>
+<li>Flip a switch that starts at 0 when the program starts and is never reset, not even by a new game. On the
+   two easiest skills, do nothing when it is now 0.</li>
+<li>Take the current target spot and advance to the next, returning to the first after the last.</li>
+<li>Launch spawn cube at the spot. Its target becomes the spot.</li>
+<li>Its reaction time = (spot y − spitter y) ÷ the cube's y momentum ÷ the duration listed for its
+   current <strong>state</strong> (3), each division cutting off toward zero.</li>
+<li>Play <code>bospit</code> for everyone.</li>
+</ol>
+<p>If there are no spots, the spitter does nothing. (The original crashes then.) If the y momentum or the duration is 0, the result is undefined.</p>
+<p><strong>Flying cube.</strong> On entering each flight state it lowers its reaction time by 1 and goes on unless it is now
+exactly 0. One of these states plays <code>boscub</code> first. A cube that starts at 0 or less flies forever. At 0 it arrives (without a target spot, act as if the spot were at 0, 0, 0):</p>
+<ol>
+<li>Create spawn fire at the spot, with the sound <code>telept</code>.</li>
+<li>Make one draw to choose the monster:</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Draw below</th>
+<th>Monster</th>
+<th></th>
+<th>Draw below</th>
+<th>Monster</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>50</td>
+<td>imp</td>
+<td></td>
+<td>172</td>
+<td>revenant</td>
+</tr>
+<tr>
+<td>90</td>
+<td>demon</td>
+<td></td>
+<td>192</td>
+<td>arachnotron</td>
+</tr>
+<tr>
+<td>120</td>
+<td>spectre</td>
+<td></td>
+<td>222</td>
+<td>mancubus</td>
+</tr>
+<tr>
+<td>130</td>
+<td>pain elemental</td>
+<td></td>
+<td>246</td>
+<td>hell knight</td>
+</tr>
+<tr>
+<td>160</td>
+<td>cacodemon</td>
+<td></td>
+<td>otherwise</td>
+<td>baron</td>
+</tr>
+<tr>
+<td>162</td>
+<td>arch-vile</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<ol start="3">
+<li>Create the monster at the spot. It looks for a player all around and enters its see-state if it finds one.</li>
+<li>Move it to its own place by the teleport rule, which kills whatever stands there (chapter 05).</li>
+<li>Remove the cube.</li>
+</ol>
+<h2>9. Monster summary</h2>
+<p>From <a href="../recipe/data/things.html"><code>things.json</code></a>, in units. <em>Run</em> is the tics per chase state. Every monster has a reaction time of 8.</p>
+<table>
+<thead>
+<tr>
+<th>Monster (type)</th>
+<th>Thing number</th>
+<th>Health</th>
+<th>Speed</th>
+<th>Run</th>
+<th>Radius / height</th>
+<th>Mass</th>
+<th>Pain chance</th>
+<th>Melee</th>
+<th>Ranged</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>zombieman (1)</td>
+<td>3004</td>
+<td>20</td>
+<td>8</td>
+<td>4</td>
+<td>20/56</td>
+<td>100</td>
+<td>200</td>
+<td>–</td>
+<td>1 bullet 3..15</td>
+<td>drops clip</td>
+</tr>
+<tr>
+<td>shotgun guy (2)</td>
+<td>9</td>
+<td>30</td>
+<td>8</td>
+<td>3</td>
+<td>20/56</td>
+<td>100</td>
+<td>170</td>
+<td>–</td>
+<td>3 bullets 3..15</td>
+<td>drops shotgun pickup</td>
+</tr>
+<tr>
+<td>arch-vile (3)</td>
+<td>64</td>
+<td>700</td>
+<td>15</td>
+<td>2</td>
+<td>20/56</td>
+<td>500</td>
+<td>10</td>
+<td>–</td>
+<td>fire: 20, thrown up, blast 70</td>
+<td>raises corpses</td>
+</tr>
+<tr>
+<td>revenant (5)</td>
+<td>66</td>
+<td>300</td>
+<td>10</td>
+<td>2</td>
+<td>20/56</td>
+<td>500</td>
+<td>100</td>
+<td>punch 6..60</td>
+<td>revenant missile homing (damage 10, speed 10)</td>
+<td></td>
+</tr>
+<tr>
+<td>mancubus (8)</td>
+<td>67</td>
+<td>600</td>
+<td>8</td>
+<td>4</td>
+<td>48/64</td>
+<td>1000</td>
+<td>80</td>
+<td>–</td>
+<td>6× mancubus shot (damage 8, speed 20)</td>
+<td>last boss on MAP07</td>
+</tr>
+<tr>
+<td>chaingunner (10)</td>
+<td>65</td>
+<td>70</td>
+<td>8</td>
+<td>3</td>
+<td>20/56</td>
+<td>100</td>
+<td>170</td>
+<td>–</td>
+<td>1 bullet 3..15, keeps firing</td>
+<td>drops chaingun pickup</td>
+</tr>
+<tr>
+<td>imp (11)</td>
+<td>3001</td>
+<td>60</td>
+<td>8</td>
+<td>3</td>
+<td>20/56</td>
+<td>100</td>
+<td>200</td>
+<td>claw 3..24</td>
+<td>imp shot (damage 3, speed 10/20 fast)</td>
+<td></td>
+</tr>
+<tr>
+<td>demon (12)</td>
+<td>3002</td>
+<td>150</td>
+<td>10</td>
+<td>2</td>
+<td>30/56</td>
+<td>400</td>
+<td>180</td>
+<td>bite 4..40</td>
+<td>–</td>
+<td>fast: states 477–489 halved</td>
+</tr>
+<tr>
+<td>spectre (13)</td>
+<td>58</td>
+<td>150</td>
+<td>10</td>
+<td>2</td>
+<td>30/56</td>
+<td>400</td>
+<td>180</td>
+<td>bite 4..40</td>
+<td>–</td>
+<td>shadowed</td>
+</tr>
+<tr>
+<td>cacodemon (14)</td>
+<td>3005</td>
+<td>400</td>
+<td>8</td>
+<td>3</td>
+<td>31/56</td>
+<td>400</td>
+<td>128</td>
+<td>– (no melee state; its ranged attack bites within reach for 10..60)</td>
+<td>cacodemon shot (damage 5, speed 10/20)</td>
+<td>floats</td>
+</tr>
+<tr>
+<td>baron (15)</td>
+<td>3003</td>
+<td>1000</td>
+<td>8</td>
+<td>3</td>
+<td>24/64</td>
+<td>1000</td>
+<td>50</td>
+<td>claw 10..80</td>
+<td>baron shot (damage 8, speed 15/20)</td>
+<td>last boss on E1M8</td>
+</tr>
+<tr>
+<td>hell knight (17)</td>
+<td>69</td>
+<td>500</td>
+<td>8</td>
+<td>3</td>
+<td>24/64</td>
+<td>1000</td>
+<td>50</td>
+<td>claw 10..80</td>
+<td>baron shot</td>
+<td>isn't a last boss</td>
+</tr>
+<tr>
+<td>lost soul (18)</td>
+<td>3006</td>
+<td>100</td>
+<td>8</td>
+<td>6</td>
+<td>16/56</td>
+<td>50</td>
+<td>256</td>
+<td>–</td>
+<td>charges at 20 units per tic, 3..24</td>
+<td>doesn't count as a kill; floats</td>
+</tr>
+<tr>
+<td>spider mastermind (19)</td>
+<td>7</td>
+<td>3000</td>
+<td>12</td>
+<td>3</td>
+<td>128/100</td>
+<td>1000</td>
+<td>40</td>
+<td>–</td>
+<td>3 bullets twice per round, keeps firing</td>
+<td>full-volume sounds</td>
+</tr>
+<tr>
+<td>arachnotron (20)</td>
+<td>68</td>
+<td>500</td>
+<td>12</td>
+<td>3</td>
+<td>64/64</td>
+<td>600</td>
+<td>128</td>
+<td>–</td>
+<td>arachnotron shot (damage 5, speed 25), refire 10</td>
+<td>last boss on MAP07</td>
+</tr>
+<tr>
+<td>cyberdemon (21)</td>
+<td>16</td>
+<td>4000</td>
+<td>16</td>
+<td>3</td>
+<td>40/110</td>
+<td>1000</td>
+<td>20</td>
+<td>–</td>
+<td>3× rocket (damage 20)</td>
+<td></td>
+</tr>
+<tr>
+<td>pain elemental (22)</td>
+<td>71</td>
+<td>400</td>
+<td>8</td>
+<td>3</td>
+<td>31/56</td>
+<td>400</td>
+<td>128</td>
+<td>–</td>
+<td>spits lost soul</td>
+<td>3 lost souls on death</td>
+</tr>
+<tr>
+<td>SS soldier (23)</td>
+<td>84</td>
+<td>50</td>
+<td>8</td>
+<td>3</td>
+<td>20/56</td>
+<td>100</td>
+<td>170</td>
+<td>–</td>
+<td>1 bullet twice per round, keeps firing</td>
+<td>drops clip</td>
+</tr>
+<tr>
+<td>Commander Keen (24)</td>
+<td>72</td>
+<td>100</td>
+<td>0</td>
+<td>–</td>
+<td>16/72</td>
+<td>10000000</td>
+<td>256</td>
+<td>–</td>
+<td>–</td>
+<td>the last one opens tag 666</td>
+</tr>
+<tr>
+<td>Icon of Sin (25)</td>
+<td>88</td>
+<td>250</td>
+<td>0</td>
+<td>–</td>
+<td>16/16</td>
+<td>10000000</td>
+<td>255</td>
+<td>–</td>
+<td>–</td>
+<td>doesn't count as a kill; its death ends the level</td>
+</tr>
+<tr>
+<td>cube spitter (26)</td>
+<td>89</td>
+<td>1000</td>
+<td>0</td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+<td>spawn cubes</td>
+<td>can't be hit or seen</td>
+</tr>
+</tbody>
+</table>
+<p>A missile that hits deals roll 8 × its type's damage (chapter 05).</p>
+<h2>10. Easy to get wrong</h2>
+<ol>
+<li>Draws that only choose a sound still count.</li>
+<li>The draw in §4.3 step 2 happens even when the distances already decide the order.</li>
+<li>Melee ignores height; the radius comes from the victim's type.</li>
+<li>Locked doors count as success for monsters.</li>
+<li>Baron and hell knight don't face the target in their attack.</li>
+<li>The homing missile follows the game clock, not the level clock.</li>
+<li>The arch-vile's fire appears at (x, x).</li>
+<li>21 lost souls can exist, because the limit is checked before the next one is made.</li>
+</ol>
+<h2>12. Which action name means which rule</h2>
+<p><a href="../recipe/data/states.html"><code>states.json</code></a> names these actions. The names are only labels that link a state to a rule.</p>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>look for a target</code></td>
+<td>§2</td>
+</tr>
+<tr>
+<td><code>chase</code></td>
+<td>§5</td>
+</tr>
+<tr>
+<td><code>chase with hoof step</code>, <code>chase with metal step</code>, <code>chase with arachnotron step</code></td>
+<td>play <code>hoof</code>, <code>metal</code>, <code>bspwlk</code>, then §5</td>
+</tr>
+<tr>
+<td><code>face target</code></td>
+<td>§6.1</td>
+</tr>
+<tr>
+<td><code>zombieman shot</code>, <code>shotgun guy shot</code>, <code>chaingunner shot</code></td>
+<td>§6.2 zombieman, shotgun guy, chaingunner</td>
+</tr>
+<tr>
+<td><code>chaingunner keeps firing</code>, <code>mastermind keeps firing</code></td>
+<td>§6.2 keeping on firing, with 40 and 10</td>
+</tr>
+<tr>
+<td><code>imp attack</code>, <code>demon bite</code>, <code>cacodemon attack</code>, <code>baron attack</code>, <code>cyberdemon rocket</code>, <code>arachnotron shot</code></td>
+<td>§6.3 imp, demon, cacodemon, baron, cyberdemon, arachnotron</td>
+</tr>
+<tr>
+<td><code>revenant swing</code>, <code>revenant punch</code></td>
+<td>§6.3 before the punch, the punch</td>
+</tr>
+<tr>
+<td><code>revenant launch</code>, <code>homing</code></td>
+<td>§6.4 launch, in flight</td>
+</tr>
+<tr>
+<td><code>mancubus ready</code>, <code>mancubus volley 1</code>, <code>mancubus volley 2</code>, <code>mancubus volley 3</code></td>
+<td>§6.5 get ready, volleys 1 to 3</td>
+</tr>
+<tr>
+<td><code>arch-vile chase</code></td>
+<td>§6.6 raising the dead</td>
+</tr>
+<tr>
+<td><code>arch-vile start</code>, <code>arch-vile mark</code>, <code>arch-vile blast</code></td>
+<td>§6.6 start sound, marking, blast</td>
+</tr>
+<tr>
+<td><code>fire follows</code>, <code>fire follows with crackle</code>, <code>fire starts</code></td>
+<td>§6.6 keeping the fire on the victim: silent, with <code>flame</code>, with <code>flamst</code></td>
+</tr>
+<tr>
+<td><code>lost soul charge</code></td>
+<td>§6.7</td>
+</tr>
+<tr>
+<td><code>pain elemental attack</code>, <code>pain elemental death</code></td>
+<td>§6.8</td>
+</tr>
+<tr>
+<td><code>pain sound</code>, <code>become passable</code>, <code>death cry</code>, <code>gib sound</code>, <code>player death cry</code>, <code>explode</code></td>
+<td>§7 in this order: pain, passable, death cry, blown apart, player's cry, explosion</td>
+</tr>
+<tr>
+<td><code>last boss</code>, <code>last Keen</code></td>
+<td>§7.1</td>
+</tr>
+<tr>
+<td><code>Icon wakes</code>, <code>Icon pain</code>, <code>Icon death explosions</code>, <code>Icon ends level</code></td>
+<td>§8 waking, pain, death explosions, the level ends</td>
+</tr>
+<tr>
+<td><code>Icon explosion again</code></td>
+<td>§8 the next explosion</td>
+</tr>
+<tr>
+<td><code>spit cube</code>, <code>cube flies</code>, <code>cube flies with sound</code></td>
+<td>§8 spitting, flying cube, flying cube with <code>boscub</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>open super shotgun</code>, <code>load super shotgun</code> and <code>close super shotgun</code> belong to the player's super shotgun (chapter 07).</p><div class="pager"><a href="05.html">← 05 — Movement, collision, shots and sight</a><a href="07.html">07 — Weapons, items, damage and death →</a></div></main><footer class="legal"><a href="/imprint/">Imprint</a> · <a href="/privacy/">Privacy</a></footer><script>(()=>{const bs=[...document.querySelectorAll('#theme button')];let t='system';try{t=localStorage.getItem('theme')||'system'}catch(e){}const show=()=>{bs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));if(t==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t};bs.forEach(b=>b.onclick=()=>{t=b.dataset.t;try{t==='system'?localStorage.removeItem('theme'):localStorage.setItem('theme',t)}catch(e){}show()});show()})()</script></body></html>

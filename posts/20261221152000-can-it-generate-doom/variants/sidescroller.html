@@ -1,0 +1,432 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Variant: Side-scroller (each level is one long way from the start to the exit, seen from the side)</title><script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script><style>
+@font-face{font-family:Geist;src:url(../fonts/Geist.woff2?v=19f9c92546) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Geist Mono';src:url(../fonts/GeistMono.woff2?v=684ad5b531) format('woff2');font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--bg:#f8f8f6;--ink:#1b1b1b;--soft:#6b6b6b;--line:#e2e2dd;--accent:#1468c8;--mark:#fff3c4;--code:#efefeb}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1a1a1a;--ink:#d8d8d4;--soft:#8d8d88;--line:#333;--accent:#5aa9ff;--mark:#3a3418;--code:#262626}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1a1a1a;--ink:#d8d8d4;--soft:#8d8d88;--line:#333;--accent:#5aa9ff;--mark:#3a3418;--code:#262626}
+:root[data-theme=light]{color-scheme:light}
+#theme{margin-left:auto;display:inline-flex;gap:2px;padding:2px;border-radius:999px;background:color-mix(in srgb,currentColor 10%,transparent);color:var(--soft)}
+#theme button{display:grid;place-items:center;width:28px;height:24px;border:0;border-radius:999px;background:none;color:inherit;cursor:pointer;padding:0;opacity:.75}
+#theme button:hover{opacity:1}#theme button[aria-pressed=true]{background:var(--bg);color:var(--ink);opacity:1;box-shadow:0 0 0 1px var(--line)}
+nav{align-items:center}nav .site{font-weight:700;color:var(--ink)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 19px/1.65 Geist,system-ui,sans-serif;
+  font-feature-settings:"liga","kern";-webkit-font-smoothing:antialiased}
+nav{max-width:46rem;margin:0 auto;padding:22px 24px 0;font-size:15px;display:flex;gap:22px;flex-wrap:wrap}
+nav a{color:var(--soft);text-decoration:none}nav a.on{color:var(--ink);font-weight:700}
+main{max-width:46rem;margin:0 auto;padding:6vh 24px 16vh}
+.wide,nav.wide{max-width:60rem}
+h1{font-size:2em;line-height:1.2;margin:0 0 .4em;letter-spacing:-.01em}
+.sub{font-size:1.15em;color:var(--soft);margin:0 0 .4em}
+.by{font-size:.85em;color:var(--soft);margin:0 0 3em}
+/* backdrop: a picture behind the headline, across the whole window ("backdrop:" in the front matter); the top bar lies on it */
+body{overflow-x:clip}
+#head.hero{margin:-6vh calc(50% - 50vw) 0;padding:0 max(24px,calc(50vw - 23rem + 24px)) 2.2em;color:#fff;min-height:min(74vh,680px);
+  display:flex;flex-direction:column;justify-content:flex-end;
+  background:linear-gradient(to bottom,rgba(8,8,8,.62) 0,rgba(8,8,8,.12) 16%,rgba(8,8,8,.08) 34%,rgba(8,8,8,.72) 62%,rgba(8,8,8,.93) 82%,#0b0b0b 100%),var(--backdrop) center top/cover #0b0b0b}
+#head.hero>*{flex:none}#head.hero .badge{align-self:flex-start}
+#head.hero h1{font-size:2.3em;letter-spacing:-.02em;text-shadow:0 2px 22px rgba(0,0,0,.75)}
+#head.hero .sub{color:#ececE8;text-shadow:0 1px 12px rgba(0,0,0,.7)}#head.hero .by{color:#bdbdb8;margin-bottom:0}
+body:has(#head.hero) nav{position:absolute;left:0;right:0;z-index:3}
+body:has(#head.hero) nav .site{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+body:has(#head.hero) #theme{color:#fff;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+body:has(#head.hero) #theme button{opacity:.9}
+body:has(#head.hero) #theme button[aria-pressed=true]{background:rgba(255,255,255,.92);color:#111;box-shadow:none}
+body:has(#head.hero) main{padding-top:6vh}
+@media(max-width:600px){#head.hero{min-height:78vh;background:linear-gradient(to bottom,rgba(8,8,8,.6) 0,rgba(8,8,8,.15) 12%,rgba(8,8,8,.2) 22%,rgba(8,8,8,.8) 40%,rgba(8,8,8,.93) 70%,#0b0b0b 100%),var(--backdrop) center top/auto 46% no-repeat #0b0b0b}#head.hero h1{font-size:2em}}
+/* the prompt builder: ```prompt in the Markdown */
+.promptbox{margin:1.6em 0;border-radius:12px;background:#141414;color:#e6e6e1;font-size:14px}
+.promptbox select,.promptbox input{font:inherit;color:#fff;background:#2b2b2b;border:1px solid #3a3a3a;border-radius:7px;padding:.28em .6em;max-width:100%}
+.promptbox .pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:11px 14px;background:#1d1d1d;color:#aaa;border-radius:12px 12px 0 0}
+.promptbox .pick input{display:none;flex:1;min-width:12em;border-color:#c96442}.promptbox .pick input.show{display:block}
+.promptbox .st{margin-left:auto;font-size:12.5px;display:flex;gap:.5em;align-items:center;white-space:nowrap}
+.promptbox .st i{width:8px;height:8px;border-radius:50%;background:#d6a400}.promptbox .st.built i{background:#3fbf62}.promptbox .st a{color:#9cc8ff}
+.promptbox pre{margin:0;padding:13px 14px;background:none;color:inherit;font:13px/1.55 'Geist Mono',ui-monospace,monospace;white-space:pre-wrap;border-radius:0}
+.promptbox pre em{font-style:normal;color:#ffb38a}
+.promptbox .act{display:flex;gap:8px;padding:10px 14px;border-top:1px solid #2a2a2a;align-items:center;flex-wrap:wrap;font-size:13px}
+.promptbox .act button,.promptbox .act a{font:inherit;cursor:pointer;background:none;border:1px solid #3a3a3a;color:#ddd;border-radius:7px;padding:.3em .8em;text-decoration:none}
+.promptbox .open{display:inline-flex;border-radius:7px;overflow:hidden;background:#c96442}
+.promptbox .open a{border:0;border-radius:0;background:none;color:#fff;font-weight:600}.promptbox .open a:hover{background:#d97452}
+.promptbox .open label{position:relative;display:grid;place-items:center;width:2em;color:#fff;border-left:1px solid rgba(255,255,255,.35);cursor:pointer}
+.promptbox .open label:hover{background:#d97452}
+.promptbox .open select{position:absolute;inset:0;opacity:0;cursor:pointer;padding:0;border:0}
+.promptbox .act .say{margin-left:auto;font-size:12px;color:#8a8a85}
+.spark{display:inline-block;width:.95em;height:.95em;vertical-align:-.1em;margin-right:.45em;fill:currentColor}
+.parts a.cta{margin-left:auto;background:#c96442;color:#fff;border-radius:999px;padding:.25em 1em;font-weight:600;text-decoration:none}
+.parts a.cta:hover{background:#d97452}
+footer.legal{max-width:46rem;margin:0 auto;padding:0 24px 6vh;font-size:.8em;color:var(--soft)}footer.legal a{color:var(--soft)}
+/* the parts of this article: the text, the recipe, the builds */
+.parts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:15px;margin:0 0 3em;padding:0 0 .9em;border-bottom:1px solid var(--line)}
+.parts .of{color:var(--soft);margin-right:.6em}.parts .of a{color:var(--ink);font-weight:700}
+.parts a.tab{color:var(--soft);padding:.25em .8em;border-radius:999px;text-decoration:none}
+.parts a.tab:hover{color:var(--ink);background:var(--code)}
+.parts a.tab.on{color:var(--bg);background:var(--ink)}
+.parts a.tab small{font-size:.85em;opacity:.7;margin-left:.35em}
+#head.hero+.parts{margin:0 calc(50% - 50vw) 3.4em;padding:0 max(24px,calc(50vw - 23rem + 24px)) 1.3em;background:#0b0b0b;border:0}
+#head.hero+.parts a.tab{color:#c9c9c4}#head.hero+.parts a.tab:hover{color:#fff;background:rgba(255,255,255,.12)}
+#head.hero+.parts a.tab.on{color:#111;background:#fff}
+.badge{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:#e2382b;color:#fff;
+  padding:2px 8px;border-radius:3px;margin-bottom:18px}
+h2{font-size:1.6em;margin:2.8em 0 .6em;line-height:1.25;letter-spacing:-.01em}h3{font-size:1.15em;margin:2.2em 0 .5em;line-height:1.3}
+h2,h3{scroll-margin-top:1.2em}html{scroll-behavior:smooth}
+h4,h5,h6{font-size:1em;margin:1.4em 0 .3em}
+p,ul,ol,table,pre,blockquote,figure{margin:0 0 1.1em}
+ul,ol{padding-left:1.3em}li{margin:.25em 0}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+strong{font-weight:700}
+code{font:.86em 'Geist Mono',ui-monospace,monospace;background:var(--code);padding:.08em .3em;border-radius:3px}
+pre{background:var(--code);padding:14px 16px;border-radius:5px;overflow-x:auto;font-size:.9em;line-height:1.45}pre code{background:none;padding:0}
+blockquote{margin:1.6em 0;padding-left:1.1em;border-left:3px solid #e2382b;font-style:italic;font-size:1.08em}
+blockquote.note{font-style:normal;font-size:.85em;background:var(--mark);border-left-color:#d6a400;padding:.8em 1em}
+blockquote.note p{margin:0 0 .3em}blockquote.note ol{margin:0}
+figure{margin:2em 0}figure img,figure video{display:block;width:100%;height:auto;border-radius:4px;background:#000}
+figure .gamebar{position:relative;height:1.9em;margin-top:6px;border-radius:4px;background:var(--code);overflow:hidden;font-size:.72em;line-height:1.9em;color:var(--ink)}
+figure .gamebar[hidden]{display:none}
+figure .gamebar i{position:absolute;inset:0 auto 0 0;width:0;background:#c96442;opacity:.55;transition:width .2s}
+figure .gamebar span{position:relative;padding:0 .8em}
+figure iframe{display:block;width:100%;aspect-ratio:4/3;border:0;border-radius:4px;background:#000}
+figcaption{font-size:.8em;color:var(--soft);margin-top:.6em;line-height:1.45}
+.big{margin-left:calc(50% - min(30rem,48vw));margin-right:calc(50% - min(30rem,48vw))}
+table{border-collapse:collapse;width:100%;font-size:.9em;line-height:1.45;display:block;overflow-x:auto}
+th{text-align:left;border-bottom:1.5px solid var(--ink);padding:.4em .6em .4em 0;vertical-align:bottom}
+td{border-bottom:1px solid var(--line);padding:.4em .6em .4em 0;vertical-align:top}
+/* contents: a list in the text on small screens, a minimap at the side on wide ones */
+details.toc{font-size:.88em;margin:0 0 2.2em;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.6em 0}
+details.toc summary{cursor:pointer;color:var(--soft)}details.toc ol{list-style:none;padding:0;margin:.6em 0 .2em}
+details.toc li{margin:.3em 0}details.toc li.s{padding-left:1.2em;font-size:.95em}details.toc a{color:var(--ink)}
+#minimap{display:none}
+@media(min-width:1180px){
+#minimap{display:block;position:fixed;top:50%;transform:translateY(-50%);right:max(10px,calc(50% - 30rem - 232px));z-index:5;
+  max-height:86vh;overflow:hidden;padding:8px 6px 8px 10px;border-radius:6px}
+#minimap a{display:flex;align-items:center;justify-content:flex-end;gap:9px;height:17px;color:var(--soft);font-size:12px;line-height:1;
+  white-space:nowrap;text-decoration:none}
+#minimap a span{opacity:0;max-width:180px;overflow:hidden;text-overflow:ellipsis;transition:opacity .15s}
+#minimap a i{flex:none;display:block;width:18px;height:2px;border-radius:1px;background:var(--line);transition:background .15s,width .15s}
+#minimap a.s{height:12px}#minimap a.s i{width:9px}#minimap a.s span{font-size:11px}
+#minimap a.on i{background:#e2382b;width:26px}#minimap a.s.on i{width:15px}#minimap a.on span{color:var(--ink)}
+#minimap a.read i{background:var(--soft)}#minimap a.on i{background:#e2382b}
+#minimap:hover{background:var(--bg);box-shadow:0 0 0 1px var(--line)}#minimap:hover a span{opacity:1}#minimap a:hover{color:var(--ink)}
+}
+@media(min-width:1180px){details.toc{display:none}}
+.todo{background:var(--mark);padding:.5em .8em;border-radius:4px;font-size:.85em}
+.meta{font-size:.85em;color:var(--soft)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px;margin:1em 0 2.5em}
+.card{display:block;color:inherit}.card:hover{text-decoration:none}.card:hover b{color:var(--accent)}
+.card img,.card video{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:4px;background:#000;display:block}
+.card .ph{width:100%;aspect-ratio:4/3;border-radius:4px;background:var(--code);display:grid;place-items:center;color:var(--soft);font-size:.8em}
+.card b{display:block;margin-top:.5em;font-size:.95em}.card span{display:block;font-size:.78em;color:var(--soft);line-height:1.4}
+.pager{display:flex;justify-content:space-between;gap:20px;margin-top:4em;font-size:.9em;border-top:1px solid var(--line);padding-top:1em}
+.buildmd{margin:3em 0 0;border-top:1px solid var(--line)}
+dl.facts{display:grid;grid-template-columns:max-content 1fr;gap:.3em 1.2em;font-size:.9em;margin:0 0 2em}dl.facts dt{color:var(--soft)}dl.facts dd{margin:0}
+</style></head><body><nav><a class="site" href="/">Dr. Ing. Daniel Hauschildt</a><div id="theme" role="group" aria-label="Theme"><button type="button" data-t="system" title="Follow the system" aria-label="Follow the system"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="8" rx="1.2"/><path d="M6 13.5h4M8 11v2.5"/></svg></button><button type="button" data-t="light" title="Light" aria-label="Light"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg></button><button type="button" data-t="dark" title="Dark" aria-label="Dark"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 9.6A5.6 5.6 0 0 1 6.4 2.8a5.6 5.6 0 1 0 6.8 6.8z"/></svg></button></div></nav><main><div class="parts"><span class="of"><a href="../index.html">Can it <s>run</s> generate DOOM?</a></span><a class="tab" href="../index.html">Article</a><a class="tab on" href="../recipe/index.html">Recipe<small>16</small></a><a class="tab" href="../builds/index.html">Builds<small>30</small></a><a class="cta" href="../index.html#build-it-yourself"><svg class="spark" viewBox="0 0 16 16"><path d="M8 0l1.2 5.1L13.7 2.3 10.9 6.8 16 8l-5.1 1.2 2.8 4.5-4.5-2.8L8 16l-1.2-5.1-4.5 2.8 2.8-4.5L0 8l5.1-1.2L2.3 2.3l4.5 2.8z"/></svg>Build your own</a></div><p class="meta"><a href="../recipe/index.html">The recipe</a> · variant · 300 lines, 3,722 words</p><h1>Variant: Side-scroller (each level is one long way from the start to the exit, seen from the side)</h1>
+<p>The player runs and jumps along one route through the map, from the start to the exit, and sees the level from the side as a cut
+through its floors and ceilings. Monsters still move freely in the map and come to the route.</p>
+<p>This variant changes the game. Where it differs from chapters 01–16, <strong>this variant wins</strong>; everything it does not mention stays
+as specified there. It always applies (no option). A § without a chapter means a section of this variant.</p>
+<p><strong>The game state is affected</strong>: the player's body moves only on its route (§2), can jump, uses lines and aims by new rules (§3,
+§4), and every player owns the three keycards. Monsters, missiles, items, damage, doors, lifts and all other rules are unchanged.
+Nothing in this variant makes a draw.</p>
+<h2>1. The route</h2>
+<p><strong>Maps may be redesigned.</strong> Not every map has a way that works from the side: a door opened by a far switch, a lift that starts raised,
+or a bar that lowers elsewhere can stop the route. A build may therefore change maps for the side view, which is <strong>free</strong>: move, add
+or remove lines, sectors and things, or give a map a route of its own. Each changed level must keep its kinds of monsters and items,
+its keys and exits, the order of the levels, and must be possible to finish from the start. A map that isn't changed gets its route by
+§1.1 to §1.5. A build says which maps it changed.</p>
+<p>A route is made for a player's body from its place: when a body becomes a player's body after the things of a level are placed,
+when a player is reborn, and after the body teleports (§2.5). It is made from the map as it is at that moment.</p>
+<h3>1.1 Squares</h3>
+<p>The map is divided into squares of 16 × 16 units, with corners at multiples of 16. A point on a border belongs to the square east
+or north of it. A square is <strong>open</strong> if the square of 32 × 32 units around its center touches no line without a back side and no
+line with flag 1 (blocks everything), by the rule for touching a line of chapter 05 §3.3. The <strong>start square</strong>, which contains the
+place the route is made from, always counts as open.</p>
+<h3>1.2 Steps</h3>
+<p>From an open square, a <strong>step</strong> goes to one of its 8 neighbors. They are tried in this order: east, north-east, north, north-west,
+west, south-west, south, south-east. A step is possible if</p>
+<ul>
+<li>the neighbor is open,</li>
+<li>the straight way between the two centers crosses no line without a back side and no line with flag 1. A way crosses a line if
+  the line's ends lie on different sides of the way (chapter 05 §1.2) and the way's ends on different sides of the line (chapter
+  05 §1.1), and</li>
+<li>for a diagonal step, the two squares that share a side with both are open too.</li>
+</ul>
+<p>A step costs 16, or 23 if it is diagonal. It costs 1024 more if the floor of the sector at the neighbor's center (chapter 05 §1.3)
+is more than 69 units above the floor of the sector at this square's center. 69 units is as high as a jump reaches (§2.2).</p>
+<p><strong>Teleport step.</strong> If the way crosses a line with special 39 or 97, this square's center lies on that line's front, and the
+teleport of that line (chapter 08 §9 step 1) has a destination at this moment, the step is a teleport step. Of several such lines
+the one with the lowest number counts. The neighbor and, for a diagonal step, the squares beside it need not be open; the way must still cross no blocking line. It leads to the square that contains
+the destination, which counts as open. It costs 16 or 23, without the extra 1024.</p>
+<h3>1.3 Goal</h3>
+<p>A square is an <strong>exit square</strong> if it is open and the square of 64 × 64 units around its center touches a line with special 11 or
+52 (chapter 05 §3.3), or if its center lies in a sector with special 11. It is a <strong>secret exit square</strong> if the same holds with the
+specials 51 and 124. A square is <strong>reachable</strong> if a chain of possible steps leads to it from the start square.</p>
+<p>The <strong>goal</strong> is the set of reachable exit squares. If there is none, it is the set of reachable secret exit squares. If there is
+none either, the goal is the one reachable square that has the highest least cost from the start square, and of equal ones the
+one farther south, then farther west. Such a route leads <strong>nowhere</strong>.</p>
+<h3>1.4 Choosing the route</h3>
+<p>Let the cost of a square be the least total cost of a chain of possible steps from it to any square of the goal. The route starts
+at the start square. From a square that isn't in the goal, it takes the first step, in the order of §1.2, whose cost plus the cost
+of the square it leads to equals the cost of this square. It ends at the first square of the goal. A teleport step ends the route
+at once: its last point is the center of the neighbor that the step goes toward, and the route leads nowhere.</p>
+<p>The <strong>points</strong> of the route are the place it was made from, then the centers of its squares in order. If the place is the start
+square's center, it is the first point only once.</p>
+<h3>1.5 Route position</h3>
+<p>Between two points lies a <strong>piece</strong>. A step to the east, north, west or south is a piece of 16 units in that direction. A
+diagonal one is raw 1482910 long. The first piece, from the place to the start square's center, has the distance of chapter 02 §6
+and the angle of chapter 02 §5. The angles of the other pieces are exact multiples of 45°, east being 0.</p>
+<p>The <strong>route position</strong> goes from 0 at the first point to the route's <strong>length</strong> <em>L</em>, the sum of all pieces, at the last point. The
+point at position <em>s</em> lies on the piece where <em>s</em> is at least the piece's start and less than its end, or is the last point if <em>s</em>
+is <em>L</em>. With <em>d</em> the distance into the piece, it is the piece's first point plus:</p>
+<table>
+<thead>
+<tr>
+<th>Piece</th>
+<th>x and y</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>east, north, west, south</td>
+<td><em>d</em> on that axis</td>
+</tr>
+<tr>
+<td>diagonal</td>
+<td><em>d</em> ⊗ 46341 on each axis, with the signs of its direction</td>
+</tr>
+<tr>
+<td>the first piece</td>
+<td><em>d</em> along its angle (chapter 00)</td>
+</tr>
+</tbody>
+</table>
+<h2>2. Moving on the route</h2>
+<p>Each player has a route, a <strong>route position</strong>, a <strong>route speed</strong> (like a momentum, raw), a <strong>facing</strong>, forward or backward, and
+whether <strong>jump is held</strong>. When a route is made, the position and speed are 0, the facing is forward and jump counts as held.</p>
+<p>The player's body always stands at the point of its route position. Its x and y momentum stay 0. Extra bodies of a player (chapter
+04 §9.8) aren't on the route and move as before.</p>
+<p>When a player gets a body, the player gets the blue, yellow and red keycards. Locked doors on the route need no key search.</p>
+<h3>2.1 The command</h3>
+<p>Sideways is the movement on the route: positive is forward, toward the end. Forward and turn are 0 when a command is made, and the
+game ignores them. The button 64 is <strong>jump</strong>. Any value of a command is allowed.</p>
+<h3>2.2 Walking and jumping</h3>
+<p>This replaces the player's walking (chapter 04 §9.3):</p>
+<ol>
+<li>If sideways is above 0, the facing becomes forward; below 0, backward.</li>
+<li>The body's angle becomes the <strong>facing angle</strong>: the angle (chapter 02 §5) from the body to the point of the route 64 units ahead,
+   or behind when facing backward, but not beyond the first or last point. If that point is the body's own place, the angle stays.</li>
+<li>Player on ground is decided as before.</li>
+<li>On the ground the route speed gets raw sideways × 2048 added, then it is limited to −30 to +30 units. In the air it gets raw
+   sideways × 512, then it is limited to −16 to +16 units.</li>
+<li>If sideways isn't 0 and the body is in state 149 (<code>player</code>), it enters state 150 (<code>player chase 1</code>).</li>
+<li>If jump is pressed and the command isn't a special one: if jump isn't held and player on ground is yes, the body's z momentum
+   becomes 9 units. Jump now counts as held. If jump isn't pressed, it counts as not held.</li>
+</ol>
+<p>A jump rises 45 units, so with the 24 units of a step (chapter 05 §4.1) the body gets onto ledges up to 69 units high.</p>
+<p><strong>The chainsaw's pull</strong> (chapter 04 §9.2 step 2) sets sideways to 100 when facing forward and −100 when facing backward, forward
+and turn to 0, and jump to not pressed.</p>
+<h3>2.3 The route move</h3>
+<p>In the body's turn, this replaces the sideways movement (chapter 04 §4 step 1, §4.1). It happens if the route speed isn't 0.</p>
+<ol>
+<li>The route speed is limited to −30 to +30 units.</li>
+<li>The aim is the route position plus the route speed, limited to 0 to <em>L</em>.</li>
+<li>The way there is gone in parts. A part ends at the aim, at the end of the piece it is in, or 15 units from its start, whichever
+   comes first. For each part, the body tries to move to the point at the part's end (chapter 05 §4), and crosses lines as usual
+   (chapter 05 §4.3). If that works, the route position becomes the part's end. If it fails, the route speed becomes 0 and the
+   remaining parts are left out. The body never slides along a wall. If the body teleported in this part, the rest of the route move, also step 4 and 5, is left out.</li>
+<li>If the route position is now 0 or <em>L</em> and the speed points beyond it, the speed becomes 0.</li>
+<li>Slowing down as in chapter 04 §4.1, with the route speed in place of x and y momentum: the first row that fits of "no momentum"
+   mark, z above its floor below, between −1/16 and +1/16 unit with sideways 0 (including the change of state), and otherwise ×
+   raw <code>0xE800</code>.</li>
+</ol>
+<p>During a route move, the bodies of other players never block the move. They are ignored as if they weren't solid.</p>
+<h3>2.4 Pushes</h3>
+<p>Where damage would push the body (chapter 07 §6.1), the route speed gets the strength ⊗ the cosine of the direction of the push
+minus the angle of the piece that the body is on (chapter 00). The body's x and y momentum stay 0.</p>
+<h3>2.5 Teleports and the end of the route</h3>
+<p>When the body teleports (chapter 08 §9), a new route is made from its new place (§1). Teleports are one way: the old route is
+gone.</p>
+<p>When a route move brings the body to the last point of a route that leads to an exit square, the level is completed, as by the
+normal exit (chapter 08 §2.5 <em>Exits</em>). For a route to a secret exit square it is the secret exit. On a route that leads nowhere,
+the end does nothing.</p>
+<p>Lines along the route work as usual: the body crosses a line where its route crosses it, and walk-over doors, lifts, stairs,
+traps and exits do what chapter 08 says. Lines beside the route are never crossed. A door, raised floor or lift that is in the way
+stops the body until it opens or moves.</p>
+<h2>3. Using</h2>
+<p>This replaces how a player finds the line to use (chapter 05 §10). When use is pressed and wasn't held, these lines count:</p>
+<ul>
+<li>the line's special has an effect when used (the use columns of chapter 08 §2, with direct doors),</li>
+<li>the body's center is on its front (chapter 05 §1.1), and</li>
+<li>the square of 128 × 128 units around the body's center touches it (chapter 05 §3.3).</li>
+</ul>
+<p>The player uses the one whose middle is nearest to the body's center (chapter 02 §6), as in chapter 08 §1.2. The middle is the
+average of its two ends, halved rounding down. Of equally near ones, the one with the lower number counts. If no line counts,
+nothing happens, without a sound.</p>
+<h2>4. Shooting</h2>
+<p>The player shoots at the nearest thing on the route in front. Right before the aiming of every player attack (chapter 07 §3.3
+step 6, each of the chaingun's two shots, the fist and chainsaw before their spread, and chapter 04 §6.2 step 1 for rockets, plasma
+and BFG shots), the body's angle becomes the angle (chapter 02 §5) from the body to its <strong>target</strong>, or the facing angle if there is
+none. Then chapter 07 and 04 go on unchanged, with their aims, slopes and spreads.</p>
+<p>The target is the nearest object (chapter 02 §6) of those that meet all of these, and of equally near ones the first in order of
+creation:</p>
+<ul>
+<li>it is shootable and has health above 0,</li>
+<li>it isn't the player's own body, isn't a barrel, and isn't a player's body unless it is a deathmatch,</li>
+<li>it is at most 1024 units from the body (chapter 02 §6),</li>
+<li>its center is at most 128 units in x and in y from some point of the player's route,</li>
+<li>the angle to it differs from the facing angle by less than 90°, either way, and</li>
+<li>the body can see it (chapter 05 §13).</li>
+</ul>
+<h2>5. Monsters, missiles and other players</h2>
+<p>Monsters and missiles are not bound to the route. They move, see, chase and shoot on the map as in chapters 04 to 06, and a
+player's shots fly on the map from the body to the target.</p>
+<p>In a network game every player has an own route, made from the own start, and in deathmatch from the deathmatch start.</p>
+<h2>6. Controls</h2>
+<p>This replaces steps 2 to 5, 9 to 11 and 14 of chapter 01 §2.5. Run, chat letter, fire, use, weapon, the limit, pause and save
+stay.</p>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>key_right</code>, <code>key_straferight</code>, joystick right</td>
+<td>forward on the route</td>
+</tr>
+<tr>
+<td><code>key_left</code>, <code>key_strafeleft</code>, joystick left</td>
+<td>backward on the route</td>
+</tr>
+<tr>
+<td><code>key_up</code>, joystick up, the mouse buttons for strafe and for forward</td>
+<td>jump</td>
+</tr>
+<tr>
+<td><code>key_down</code>, <code>key_strafe</code>, mouse movement, double clicks</td>
+<td>nothing</td>
+</tr>
+</tbody>
+</table>
+<p>Forward and backward together give 0. The speed is 25 walking and 50 running, changed by turbo (chapter 01 §1.2).</p>
+<h2>7. The picture</h2>
+<h3>7.1 The screen</h3>
+<p>The screen has 640 × 400 pixels. The level fills rows 0 to 335, whatever view size is set. Below it is the status bar. Status bar,
+messages, menus and everything else from chapter 10 are drawn as on the screen of 320 × 200, and each of their pixels becomes 2 × 2
+pixels. A melt works on the enlarged pictures. Each picture is drawn new from black and with the whole status bar. There is no view
+border, and the pause sign stands where it does at view size 10. The weapon isn't drawn. The automap, intermission, finale and
+title pages are unchanged. For the automap, each picture marks as seen exactly the lines that the picture of chapter 09 would draw
+at that moment.</p>
+<p>The picture must look as described here. Rounding is free, as long as straight edges look straight, textures don't swim and
+neighboring surfaces have no gaps. It must reach at least 35 pictures per second.</p>
+<p><strong>Brightness</strong> doesn't depend on distance. The light table is 31 − 2 × <em>q</em>, where <em>q</em> is ⌊sector light ÷ 16⌋ plus the extra light,
+limited to 0 to 15. A fixed light table (chapter 04 §9.7) replaces it for everything but the sky, and full-bright states use 0.</p>
+<h3>7.2 Camera</h3>
+<p>The picture follows the viewed player along the route at 3/4 pixel per unit. Column <em>x</em> shows route position <em>c</em> + (<em>x</em> − 320) ×
+4/3, where <em>c</em> is the viewed player's route position. Row <em>y</em> shows the height <em>h</em> + (240 − <em>y</em>) × 4/3. The height <em>h</em> follows the
+viewed body's floor below: in each tic by a quarter of the difference, but at least 4 units or the whole rest, and it is never more
+than 64 units away from the body's z. At the start of a level, after a teleport and when the viewed player changes, it is there at
+once.</p>
+<h3>7.3 The cut through the level</h3>
+<p>A column whose route position is below 0 or above <em>L</em> is black. Otherwise take the point of the route there, and the sector at it
+(chapter 05 §1.3), with floor <em>F</em> and ceiling <em>C</em>. Within the column, a pixel at height <em>z</em> shows:</p>
+<table>
+<thead>
+<tr>
+<th>Height</th>
+<th>Shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>below <em>F</em></td>
+<td>the ground: the sector's floor flat, with its column the route position in whole units and its row <em>F</em> − <em>z</em> in whole units, both remainder by 64</td>
+</tr>
+<tr>
+<td><em>C</em> or above</td>
+<td>the sector's ceiling flat in the same way, with row <em>z</em> − <em>C</em>. If the ceiling is the sky (<code>F_SKY1</code>), the sky</td>
+</tr>
+<tr>
+<td>from <em>F</em> to below <em>C</em></td>
+<td>the back wall</td>
+</tr>
+</tbody>
+</table>
+<p>Flats use the sector's light and are animated as in chapter 08.</p>
+<p><strong>Back wall.</strong> From the point, go straight along the angle of its piece + 90° (the left of forward), at most 1024 units. The wall
+for the pixel is the first line on the way that has no back side, or behind which <em>z</em> is below the floor or at or above the
+ceiling. It shows the middle, lower or upper texture of the side facing the point, as chapter 09 places that texture on the line,
+with the texture's column from the distance along the line from its first end, and with the textures repeating by their own height.
+Its light is that of the sector in front of it, 8 light tables darker, at most 31. An upper part between two sky ceilings shows
+the sky. Without a line within 1024 units, or without the texture, the pixel is black.</p>
+<p><strong>Sky.</strong> The sky texture of the map (chapter 01) is stretched over rows 0 to 335: row <em>y</em> shows its row ⌊<em>y</em> × 128 ÷ 336⌋, and its
+column is ⌊(<em>x</em> + <em>c</em> × 3/8) ÷ 2⌋ in whole units, remainder by its width, so it moves at half the speed of the level. It has light
+table 0.</p>
+<h3>7.4 Objects</h3>
+<p>An object is drawn if its center is at most 128 units in x and in y from some point of the viewed player's route. It takes the
+route position of the nearest such point, by the larger of the x and y differences, and of equal ones the lower position. Its place
+on the screen is that route position and its z. It stands upright at 3/4 pixel per unit, placed with the offsets of its picture
+as in chapter 09 §8.2. Which of the eight pictures it shows follows chapter 09 §8.1, where the angle from the eye to the object is
+the angle of that point's piece + 90°.</p>
+<p>Objects are drawn over the cut, never hidden by it. Those farther along the angle of their piece + 90° are drawn first; of equal
+ones the first in order of creation. The viewed player's body comes last. Shadowed objects darken the pixels behind them in their
+shape (light table 6), players have their colors (chapter 09 §12.2), and a muzzle flash shows as the body's own attack picture.</p>
+<h3>7.5 Over the picture</h3>
+<ul>
+<li><strong>Target mark.</strong> If the viewed player would have a target now (§4), a square of 4 × 4 pixels in the brightest white marks its
+  center. It is worked out without changing any result. A dead player has none.</li>
+<li><strong>Route bar.</strong> Rows 4 and 5, columns 32 to 607: the share of the route already gone, route position ÷ <em>L</em>, in light grey from the
+  left, the rest in dark grey.</li>
+<li><strong>Automap.</strong> The viewed player's route is drawn as a line of 1 pixel in <code>PLAYPAL</code> color 231 (yellow), over the lines of the map and
+  under the players.</li>
+</ul>
+<p><strong>Sound.</strong> Left and right (chapter 11) are worked out as if the listener faced the angle of its piece + 90°, so what lies ahead on
+the route is heard from the right.</p>
+<h2>8. Recordings, network games and saved games</h2>
+<p><strong>Recordings</strong> keep the format of chapter 12, with version byte 111. Forward and turn are recorded as 0. Playing a recording whose
+version byte isn't 111 with <code>-playdemo</code> or <code>-timedemo</code> is the fatal error of chapter 12 §1.4, which names 111 as expected. In the
+title loop (chapter 01 §7) such a recording, also <code>DEMO1</code> to <code>DEMO4</code> of the game file, is skipped: its step ends at once, and the
+next step follows at the start of the next tic.</p>
+<p><strong>Network games.</strong> The setup packet (chapter 01 §10.6) holds the version 111.</p>
+<p><strong>Saved games</strong> have the text <code>version 111</code>; with any other text, loading ends as in chapter 12 §6.1 step 2. After the movers and
+before the last byte <code>0x1D</code> comes, for each player in the game in order of number and without alignment:</p>
+<table>
+<thead>
+<tr>
+<th>Size</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4</td>
+<td>route speed, raw</td>
+</tr>
+<tr>
+<td>4</td>
+<td>route position, raw</td>
+</tr>
+<tr>
+<td>1</td>
+<td>facing: 0 forward, 1 backward</td>
+</tr>
+<tr>
+<td>1</td>
+<td>jump held: 0 no, 1 yes</td>
+</tr>
+<tr>
+<td>1</td>
+<td>the route leads to: 0 nowhere, 1 an exit square, 2 a secret exit square</td>
+</tr>
+<tr>
+<td>4</td>
+<td>number of points <em>n</em></td>
+</tr>
+<tr>
+<td>8 × <em>n</em></td>
+<td>each point: x, then y, raw</td>
+</tr>
+</tbody>
+</table>
+<p>Loading takes these values; the route isn't made anew.</p><h2>Built from this variant</h2><div class="cards"><a class="card" href="../builds/sidescroller.html"><video src="../videos/sidescroller.mp4?v=c29aee661b#t=8" muted preload="metadata"></video><b>Crosscut</b><span>sidescroller · Rust</span></a></div></main><footer class="legal"><a href="/imprint/">Imprint</a> · <a href="/privacy/">Privacy</a></footer><script>(()=>{const bs=[...document.querySelectorAll('#theme button')];let t='system';try{t=localStorage.getItem('theme')||'system'}catch(e){}const show=()=>{bs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));if(t==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t};bs.forEach(b=>b.onclick=()=>{t=b.dataset.t;try{t==='system'?localStorage.removeItem('theme'):localStorage.setItem('theme',t)}catch(e){}show()});show()})()</script></body></html>

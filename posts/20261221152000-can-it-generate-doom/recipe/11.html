@@ -1,0 +1,982 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>11 — Sound and music</title><script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script><style>
+@font-face{font-family:Geist;src:url(../fonts/Geist.woff2?v=19f9c92546) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Geist Mono';src:url(../fonts/GeistMono.woff2?v=684ad5b531) format('woff2');font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--bg:#f8f8f6;--ink:#1b1b1b;--soft:#6b6b6b;--line:#e2e2dd;--accent:#1468c8;--mark:#fff3c4;--code:#efefeb}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1a1a1a;--ink:#d8d8d4;--soft:#8d8d88;--line:#333;--accent:#5aa9ff;--mark:#3a3418;--code:#262626}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1a1a1a;--ink:#d8d8d4;--soft:#8d8d88;--line:#333;--accent:#5aa9ff;--mark:#3a3418;--code:#262626}
+:root[data-theme=light]{color-scheme:light}
+#theme{margin-left:auto;display:inline-flex;gap:2px;padding:2px;border-radius:999px;background:color-mix(in srgb,currentColor 10%,transparent);color:var(--soft)}
+#theme button{display:grid;place-items:center;width:28px;height:24px;border:0;border-radius:999px;background:none;color:inherit;cursor:pointer;padding:0;opacity:.75}
+#theme button:hover{opacity:1}#theme button[aria-pressed=true]{background:var(--bg);color:var(--ink);opacity:1;box-shadow:0 0 0 1px var(--line)}
+nav{align-items:center}nav .site{font-weight:700;color:var(--ink)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 19px/1.65 Geist,system-ui,sans-serif;
+  font-feature-settings:"liga","kern";-webkit-font-smoothing:antialiased}
+nav{max-width:46rem;margin:0 auto;padding:22px 24px 0;font-size:15px;display:flex;gap:22px;flex-wrap:wrap}
+nav a{color:var(--soft);text-decoration:none}nav a.on{color:var(--ink);font-weight:700}
+main{max-width:46rem;margin:0 auto;padding:6vh 24px 16vh}
+.wide,nav.wide{max-width:60rem}
+h1{font-size:2em;line-height:1.2;margin:0 0 .4em;letter-spacing:-.01em}
+.sub{font-size:1.15em;color:var(--soft);margin:0 0 .4em}
+.by{font-size:.85em;color:var(--soft);margin:0 0 3em}
+/* backdrop: a picture behind the headline, across the whole window ("backdrop:" in the front matter); the top bar lies on it */
+body{overflow-x:clip}
+#head.hero{margin:-6vh calc(50% - 50vw) 0;padding:0 max(24px,calc(50vw - 23rem + 24px)) 2.2em;color:#fff;min-height:min(74vh,680px);
+  display:flex;flex-direction:column;justify-content:flex-end;
+  background:linear-gradient(to bottom,rgba(8,8,8,.62) 0,rgba(8,8,8,.12) 16%,rgba(8,8,8,.08) 34%,rgba(8,8,8,.72) 62%,rgba(8,8,8,.93) 82%,#0b0b0b 100%),var(--backdrop) center top/cover #0b0b0b}
+#head.hero>*{flex:none}#head.hero .badge{align-self:flex-start}
+#head.hero h1{font-size:2.3em;letter-spacing:-.02em;text-shadow:0 2px 22px rgba(0,0,0,.75)}
+#head.hero .sub{color:#ececE8;text-shadow:0 1px 12px rgba(0,0,0,.7)}#head.hero .by{color:#bdbdb8;margin-bottom:0}
+body:has(#head.hero) nav{position:absolute;left:0;right:0;z-index:3}
+body:has(#head.hero) nav .site{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+body:has(#head.hero) #theme{color:#fff;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+body:has(#head.hero) #theme button{opacity:.9}
+body:has(#head.hero) #theme button[aria-pressed=true]{background:rgba(255,255,255,.92);color:#111;box-shadow:none}
+body:has(#head.hero) main{padding-top:6vh}
+@media(max-width:600px){#head.hero{min-height:78vh;background:linear-gradient(to bottom,rgba(8,8,8,.6) 0,rgba(8,8,8,.15) 12%,rgba(8,8,8,.2) 22%,rgba(8,8,8,.8) 40%,rgba(8,8,8,.93) 70%,#0b0b0b 100%),var(--backdrop) center top/auto 46% no-repeat #0b0b0b}#head.hero h1{font-size:2em}}
+/* the prompt builder: ```prompt in the Markdown */
+.promptbox{margin:1.6em 0;border-radius:12px;background:#141414;color:#e6e6e1;font-size:14px}
+.promptbox select,.promptbox input{font:inherit;color:#fff;background:#2b2b2b;border:1px solid #3a3a3a;border-radius:7px;padding:.28em .6em;max-width:100%}
+.promptbox .pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:11px 14px;background:#1d1d1d;color:#aaa;border-radius:12px 12px 0 0}
+.promptbox .pick input{display:none;flex:1;min-width:12em;border-color:#c96442}.promptbox .pick input.show{display:block}
+.promptbox .st{margin-left:auto;font-size:12.5px;display:flex;gap:.5em;align-items:center;white-space:nowrap}
+.promptbox .st i{width:8px;height:8px;border-radius:50%;background:#d6a400}.promptbox .st.built i{background:#3fbf62}.promptbox .st a{color:#9cc8ff}
+.promptbox pre{margin:0;padding:13px 14px;background:none;color:inherit;font:13px/1.55 'Geist Mono',ui-monospace,monospace;white-space:pre-wrap;border-radius:0}
+.promptbox pre em{font-style:normal;color:#ffb38a}
+.promptbox .act{display:flex;gap:8px;padding:10px 14px;border-top:1px solid #2a2a2a;align-items:center;flex-wrap:wrap;font-size:13px}
+.promptbox .act button,.promptbox .act a{font:inherit;cursor:pointer;background:none;border:1px solid #3a3a3a;color:#ddd;border-radius:7px;padding:.3em .8em;text-decoration:none}
+.promptbox .open{display:inline-flex;border-radius:7px;overflow:hidden;background:#c96442}
+.promptbox .open a{border:0;border-radius:0;background:none;color:#fff;font-weight:600}.promptbox .open a:hover{background:#d97452}
+.promptbox .open label{position:relative;display:grid;place-items:center;width:2em;color:#fff;border-left:1px solid rgba(255,255,255,.35);cursor:pointer}
+.promptbox .open label:hover{background:#d97452}
+.promptbox .open select{position:absolute;inset:0;opacity:0;cursor:pointer;padding:0;border:0}
+.promptbox .act .say{margin-left:auto;font-size:12px;color:#8a8a85}
+.spark{display:inline-block;width:.95em;height:.95em;vertical-align:-.1em;margin-right:.45em;fill:currentColor}
+.parts a.cta{margin-left:auto;background:#c96442;color:#fff;border-radius:999px;padding:.25em 1em;font-weight:600;text-decoration:none}
+.parts a.cta:hover{background:#d97452}
+footer.legal{max-width:46rem;margin:0 auto;padding:0 24px 6vh;font-size:.8em;color:var(--soft)}footer.legal a{color:var(--soft)}
+/* the parts of this article: the text, the recipe, the builds */
+.parts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:15px;margin:0 0 3em;padding:0 0 .9em;border-bottom:1px solid var(--line)}
+.parts .of{color:var(--soft);margin-right:.6em}.parts .of a{color:var(--ink);font-weight:700}
+.parts a.tab{color:var(--soft);padding:.25em .8em;border-radius:999px;text-decoration:none}
+.parts a.tab:hover{color:var(--ink);background:var(--code)}
+.parts a.tab.on{color:var(--bg);background:var(--ink)}
+.parts a.tab small{font-size:.85em;opacity:.7;margin-left:.35em}
+#head.hero+.parts{margin:0 calc(50% - 50vw) 3.4em;padding:0 max(24px,calc(50vw - 23rem + 24px)) 1.3em;background:#0b0b0b;border:0}
+#head.hero+.parts a.tab{color:#c9c9c4}#head.hero+.parts a.tab:hover{color:#fff;background:rgba(255,255,255,.12)}
+#head.hero+.parts a.tab.on{color:#111;background:#fff}
+.badge{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:#e2382b;color:#fff;
+  padding:2px 8px;border-radius:3px;margin-bottom:18px}
+h2{font-size:1.6em;margin:2.8em 0 .6em;line-height:1.25;letter-spacing:-.01em}h3{font-size:1.15em;margin:2.2em 0 .5em;line-height:1.3}
+h2,h3{scroll-margin-top:1.2em}html{scroll-behavior:smooth}
+h4,h5,h6{font-size:1em;margin:1.4em 0 .3em}
+p,ul,ol,table,pre,blockquote,figure{margin:0 0 1.1em}
+ul,ol{padding-left:1.3em}li{margin:.25em 0}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+strong{font-weight:700}
+code{font:.86em 'Geist Mono',ui-monospace,monospace;background:var(--code);padding:.08em .3em;border-radius:3px}
+pre{background:var(--code);padding:14px 16px;border-radius:5px;overflow-x:auto;font-size:.9em;line-height:1.45}pre code{background:none;padding:0}
+blockquote{margin:1.6em 0;padding-left:1.1em;border-left:3px solid #e2382b;font-style:italic;font-size:1.08em}
+blockquote.note{font-style:normal;font-size:.85em;background:var(--mark);border-left-color:#d6a400;padding:.8em 1em}
+blockquote.note p{margin:0 0 .3em}blockquote.note ol{margin:0}
+figure{margin:2em 0}figure img,figure video{display:block;width:100%;height:auto;border-radius:4px;background:#000}
+figure .gamebar{position:relative;height:1.9em;margin-top:6px;border-radius:4px;background:var(--code);overflow:hidden;font-size:.72em;line-height:1.9em;color:var(--ink)}
+figure .gamebar[hidden]{display:none}
+figure .gamebar i{position:absolute;inset:0 auto 0 0;width:0;background:#c96442;opacity:.55;transition:width .2s}
+figure .gamebar span{position:relative;padding:0 .8em}
+figure iframe{display:block;width:100%;aspect-ratio:4/3;border:0;border-radius:4px;background:#000}
+figcaption{font-size:.8em;color:var(--soft);margin-top:.6em;line-height:1.45}
+.big{margin-left:calc(50% - min(30rem,48vw));margin-right:calc(50% - min(30rem,48vw))}
+table{border-collapse:collapse;width:100%;font-size:.9em;line-height:1.45;display:block;overflow-x:auto}
+th{text-align:left;border-bottom:1.5px solid var(--ink);padding:.4em .6em .4em 0;vertical-align:bottom}
+td{border-bottom:1px solid var(--line);padding:.4em .6em .4em 0;vertical-align:top}
+/* contents: a list in the text on small screens, a minimap at the side on wide ones */
+details.toc{font-size:.88em;margin:0 0 2.2em;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.6em 0}
+details.toc summary{cursor:pointer;color:var(--soft)}details.toc ol{list-style:none;padding:0;margin:.6em 0 .2em}
+details.toc li{margin:.3em 0}details.toc li.s{padding-left:1.2em;font-size:.95em}details.toc a{color:var(--ink)}
+#minimap{display:none}
+@media(min-width:1180px){
+#minimap{display:block;position:fixed;top:50%;transform:translateY(-50%);right:max(10px,calc(50% - 30rem - 232px));z-index:5;
+  max-height:86vh;overflow:hidden;padding:8px 6px 8px 10px;border-radius:6px}
+#minimap a{display:flex;align-items:center;justify-content:flex-end;gap:9px;height:17px;color:var(--soft);font-size:12px;line-height:1;
+  white-space:nowrap;text-decoration:none}
+#minimap a span{opacity:0;max-width:180px;overflow:hidden;text-overflow:ellipsis;transition:opacity .15s}
+#minimap a i{flex:none;display:block;width:18px;height:2px;border-radius:1px;background:var(--line);transition:background .15s,width .15s}
+#minimap a.s{height:12px}#minimap a.s i{width:9px}#minimap a.s span{font-size:11px}
+#minimap a.on i{background:#e2382b;width:26px}#minimap a.s.on i{width:15px}#minimap a.on span{color:var(--ink)}
+#minimap a.read i{background:var(--soft)}#minimap a.on i{background:#e2382b}
+#minimap:hover{background:var(--bg);box-shadow:0 0 0 1px var(--line)}#minimap:hover a span{opacity:1}#minimap a:hover{color:var(--ink)}
+}
+@media(min-width:1180px){details.toc{display:none}}
+.todo{background:var(--mark);padding:.5em .8em;border-radius:4px;font-size:.85em}
+.meta{font-size:.85em;color:var(--soft)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px;margin:1em 0 2.5em}
+.card{display:block;color:inherit}.card:hover{text-decoration:none}.card:hover b{color:var(--accent)}
+.card img,.card video{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:4px;background:#000;display:block}
+.card .ph{width:100%;aspect-ratio:4/3;border-radius:4px;background:var(--code);display:grid;place-items:center;color:var(--soft);font-size:.8em}
+.card b{display:block;margin-top:.5em;font-size:.95em}.card span{display:block;font-size:.78em;color:var(--soft);line-height:1.4}
+.pager{display:flex;justify-content:space-between;gap:20px;margin-top:4em;font-size:.9em;border-top:1px solid var(--line);padding-top:1em}
+.buildmd{margin:3em 0 0;border-top:1px solid var(--line)}
+dl.facts{display:grid;grid-template-columns:max-content 1fr;gap:.3em 1.2em;font-size:.9em;margin:0 0 2em}dl.facts dt{color:var(--soft)}dl.facts dd{margin:0}
+</style></head><body><nav><a class="site" href="/">Dr. Ing. Daniel Hauschildt</a><div id="theme" role="group" aria-label="Theme"><button type="button" data-t="system" title="Follow the system" aria-label="Follow the system"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="8" rx="1.2"/><path d="M6 13.5h4M8 11v2.5"/></svg></button><button type="button" data-t="light" title="Light" aria-label="Light"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg></button><button type="button" data-t="dark" title="Dark" aria-label="Dark"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 9.6A5.6 5.6 0 0 1 6.4 2.8a5.6 5.6 0 1 0 6.8 6.8z"/></svg></button></div></nav><main><div class="parts"><span class="of"><a href="../index.html">Can it <s>run</s> generate DOOM?</a></span><a class="tab" href="../index.html">Article</a><a class="tab on" href="../recipe/index.html">Recipe<small>16</small></a><a class="tab" href="../builds/index.html">Builds<small>30</small></a><a class="cta" href="../index.html#build-it-yourself"><svg class="spark" viewBox="0 0 16 16"><path d="M8 0l1.2 5.1L13.7 2.3 10.9 6.8 16 8l-5.1 1.2 2.8 4.5-4.5-2.8L8 16l-1.2-5.1-4.5 2.8 2.8-4.5L0 8l5.1-1.2L2.3 2.3l4.5 2.8z"/></svg>Build your own</a></div><p class="meta"><a href="index.html">The recipe</a> · spec chapter 11 · commit <code>c8753c2</code></p><h1>11 — Sound and music</h1>
+<p>When a sound starts, how loud it is and from which side it comes, which sounds give way to others, which music plays, and
+how the sound and music lumps are built. Which event plays which sound is in the chapter of that event.</p>
+<h2>0. Influence on the rest of the game</h2>
+<p>Sound and music never change the game state and make no draws from the game sequence. Monsters hearing a shot is a separate
+rule (chapter 06 §1) that doesn't depend on whether a sound can be heard.</p>
+<p>Starting a sound can make a <strong>display draw</strong> (§3). The face in the status bar, the intermission and the screen melt use the same display
+sequence. So every sound must be decided and counted correctly, or the picture changes. This also holds when sound is switched off
+(<code>-nosound</code>, <code>-nosfx</code>, <code>-nodraw</code>): the display draws stay the same.</p>
+<h2>1. Terms and settings</h2>
+<p><strong>Sounds</strong> are numbered in <a href="../recipe/data/sounds.html"><code>sounds.json</code></a>, music in <a href="../recipe/data/music.html"><code>music.json</code></a>. The lump of a sound is <code>DS</code> + name, that of a music track <code>D_</code> + name;
+upper and lower case are the same. A <strong>lower priority number means a more important sound</strong>.</p>
+<p><strong>Where a sound comes from</strong> is one of these:</p>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Position</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>an object</td>
+<td>its current x and y</td>
+</tr>
+<tr>
+<td>a sector</td>
+<td>its center (chapter 03 §2.8)</td>
+</tr>
+<tr>
+<td>a switch that returns</td>
+<td>a point of its own for each running switch timer (chapter 08)</td>
+</tr>
+<tr>
+<td>nowhere</td>
+<td>none. The sound is heard everywhere at full volume: menu, messages, pickups, intermission, finale, the big bosses</td>
+</tr>
+</tbody>
+</table>
+<p>Two sounds have the same source if they come from the same object, sector or switch timer, not if they merely come from the same
+position. All sounds from nowhere share one source, "nowhere". A sound of the player's own body and one from nowhere have
+different sources, though both are heard alike.</p>
+<p><strong>Local player</strong>: the player who is controlled on this computer. While a recording is played back, it is the one named in it
+(chapter 12). The <strong>listener</strong> is always the local player's body, also while another player's view is shown.</p>
+<p><strong>Volume setting</strong>: sound and music each have a menu setting from 0 to 15, 8 at first. The volume used in this chapter is the setting × 8, so
+0 to 120, and 64 at first. A volume outside 0 to 127 is a fatal error.</p>
+<p><strong>Channels</strong>: the number of sounds that can play at once is a setting (<code>snd_channels</code>), 8 at first. Channels are
+numbered from 0. Only the first 16 can be heard. The number of channels has no influence on display draws.</p>
+<h2>2. Volume and direction</h2>
+<h3>2.1 Full volume and center</h3>
+<p>A sound from nowhere or from the listener itself has the volume of the sound setting and direction 128, the center. It always counts as audible (§3), also with the setting at 0.</p>
+<h3>2.2 Sounds from another source</h3>
+<p>The distance is the one of chapter 02 §6, between the listener and the source. Height doesn't count.</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Volume</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>distance above 1200 units, and the map number isn't 8</td>
+<td>not audible</td>
+</tr>
+<tr>
+<td>distance below 200 units</td>
+<td>the sound setting <em>V</em></td>
+</tr>
+<tr>
+<td>any other distance, map number isn't 8</td>
+<td><em>V</em> × <em>n</em> ÷ 1000</td>
+</tr>
+<tr>
+<td>any other distance, map number is 8</td>
+<td>15 + (<em>V</em> − 15) × <em>n</em> ÷ 1000</td>
+</tr>
+</tbody>
+</table>
+<p><em>n</em> is 1200 units minus the distance, rounded down to whole units <strong>before</strong> multiplying. On map 8 a distance above 1200 units counts as 1200,
+so <em>n</em> is 0. Both divisions cut off toward zero. A sound with a resulting volume of 0 or less is <strong>not audible</strong>.</p>
+<p>With the setting at its first value (<em>V</em> = 64) a sound is therefore audible as long as <em>n</em> is at least 16.</p>
+<p>"Map number 8" means E1M8, E2M8, E3M8, E4M8 <strong>and</strong> MAP08. There, distance never silences a sound; far ones stay at 15. If <em>V</em> is below 15,
+far sounds are louder than near ones. An original mistake that must be kept.</p>
+<h3>2.3 Direction</h3>
+<p>Direction is a number from 33 to 224. 128 is the center, less is left, more is right.</p>
+<ol>
+<li>Take the angle from the listener to the source (chapter 02) minus the listener's own angle, unsigned. If the first angle is <strong>not greater</strong>
+   than the second, take 1 off the result (raw, wrapping). An original mistake that must be kept.</li>
+<li>Direction = 128 − (96 × the sine of that angle, rounded down to a whole number). The sine comes from the table, with the
+   angle without its lowest 19 bits as index.</li>
+</ol>
+<h2>3. Starting a sound</h2>
+<p>A sound number below 1 or above 109 is a fatal error (the last real sound is 108). Otherwise, in this order:</p>
+<ol>
+<li>If the sound plays another one instead ("plays instead" in <a href="../recipe/data/sounds.html"><code>sounds.json</code></a>), add its volume change to the volume. If that
+   makes less than 1, nothing happens. More than the sound setting counts as the sound setting. Only <code>chgun</code> is such a sound, it
+   has volume change 0, and no rule of the game plays it.</li>
+<li>Work out volume and direction (§2). If the source isn't the listener and isn't nowhere, the result of §2.2 replaces the volume of step 1. If it
+   has exactly the listener's x and y, the direction is 128.</li>
+<li>If it isn't audible, <strong>nothing happens</strong>: no display draw, and an older sound from the same source plays on.</li>
+<li><strong>One display draw</strong>, except for <code>itemup</code> (32) and <code>tink</code> (87), which make none. The value only matters for pitch (§3.1).</li>
+<li>Of the sounds playing from the same source, the one on the lowest channel stops. This also holds for "nowhere": a menu
+   click cuts off the message beep before it.</li>
+<li>Choose a channel: the lowest free one. If none is free, take the <strong>lowest</strong> channel whose sound has a priority number equal to or higher
+   than the new one, and stop that sound. It need not be the least important one. If there is none, the new sound is not played.</li>
+<li>The sound starts on that channel.</li>
+</ol>
+<p>The draw of step 4 is made even if step 6 then drops the sound. Step 5 also happens in that case.</p>
+<p>So one source never has two sounds at a time. Sounds of different sources stop each other only through step 6.</p>
+<h3>3.1 Pitch</h3>
+<p>By default all sounds play at their recorded pitch. A setting (<code>snd_pitchshift</code>, off at first) can switch on variation:</p>
+<ul>
+<li>Pitch starts at 128, or at the pitch listed for a sound that plays another one instead.</li>
+<li>For the saw sounds (<code>sawup</code>, <code>sawidl</code>, <code>sawful</code>, <code>sawhit</code>, numbers 10 to 13) add 8 and subtract the draw's remainder by 16.</li>
+<li>For the others add 16 and subtract the draw's remainder by 32. For <code>itemup</code> and <code>tink</code> change nothing.</li>
+<li>Keep the result within 0 to 255. The sound then lasts (2 − pitch ÷ 128) times as long and sounds accordingly higher or lower.</li>
+</ul>
+<p>The display draw is the same with the setting on or off.</p>
+<h2>4. While sounds play</h2>
+<p>Once per displayed picture, after the tics before it and before drawing, go through all channels from 0 up:</p>
+<ul>
+<li>A sound that has reached its end frees its channel.</li>
+<li>A sound from nowhere or from the listener stays as it is, also if the volume setting has changed.</li>
+<li>For any other sound, work out volume and direction again (§2) with the current positions. If it is no longer audible, it stops for good.
+  Otherwise it continues with the new values. Here a source at exactly the listener's x and y does <strong>not</strong> count as centered.</li>
+</ul>
+<p>This makes no draws. It doesn't happen while a screen melt is running.</p>
+<p>Sounds also stop in these cases:</p>
+<ul>
+<li>When an object is removed from the level, its sound stops. So a missile's sounds end at the latest when its last state is over.</li>
+<li>When a level is loaded, also from a saved game or for a recording, all sounds stop.</li>
+</ul>
+<p>Pausing the game pauses only the music. Sounds play to their end.</p>
+<h2>5. Music</h2>
+<h3>5.1 Changing the music</h3>
+<ul>
+<li>If the wanted track is the one already playing, nothing happens. It doesn't start anew, and it keeps looping or not looping as before.</li>
+<li>Otherwise the old track ends and the new one starts at its beginning. A new track is never paused.</li>
+<li>A track number below 1 or above 67, or a missing lump, is a fatal error.</li>
+<li>A track that doesn't loop plays once, then there is silence.</li>
+<li>Where the music <code>intro</code> is wanted, <code>introa</code> is played if the game file has it and the music is played by the FM synthesis of §8.</li>
+</ul>
+<p>Pausing the game (chapter 01) halts the music, and ending the pause continues it at the same place. Starting a new game, loading a
+saved game or starting a recording ends a pause.</p>
+<h3>5.2 Which music when</h3>
+<p>The tables give the names as in <a href="../recipe/data/music.html"><code>music.json</code></a>, without the <code>D_</code> with which every music lump begins.</p>
+<table>
+<thead>
+<tr>
+<th>Moment</th>
+<th>Lump</th>
+<th>Loops</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>title picture, Doom</td>
+<td><code>intro</code></td>
+<td>no</td>
+</tr>
+<tr>
+<td>title picture, Doom II (both times in the cycle)</td>
+<td><code>dm2ttl</code></td>
+<td>no</td>
+</tr>
+<tr>
+<td>level</td>
+<td>tables below</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>intermission, from its first tic, Doom</td>
+<td><code>inter</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>intermission, from its first tic, Doom II</td>
+<td><code>dm2int</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>story text, Doom</td>
+<td><code>victor</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>picture after the text of episode 3</td>
+<td><code>bunny</code></td>
+<td>no</td>
+</tr>
+<tr>
+<td>story text, Doom II</td>
+<td><code>read_m</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>cast of characters, Doom II</td>
+<td><code>evil</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>music cheat</td>
+<td>chapter 01 §9.5</td>
+<td>yes</td>
+</tr>
+</tbody>
+</table>
+<p>The other pictures of the title cycle (credits, help) start no music. What was playing goes on, for example the level music of the
+recording before.</p>
+<p><strong>Doom, episodes 1 to 3:</strong> named like the level, so <code>e1m1</code> for E1M1. <strong>Episode 4</strong> uses older tracks:</p>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Lump</th>
+<th></th>
+<th>Level</th>
+<th>Lump</th>
+<th></th>
+<th>Level</th>
+<th>Lump</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E4M1</td>
+<td><code>e3m4</code></td>
+<td></td>
+<td>E4M4</td>
+<td><code>e1m5</code></td>
+<td></td>
+<td>E4M7</td>
+<td><code>e2m6</code></td>
+</tr>
+<tr>
+<td>E4M2</td>
+<td><code>e3m2</code></td>
+<td></td>
+<td>E4M5</td>
+<td><code>e2m7</code></td>
+<td></td>
+<td>E4M8</td>
+<td><code>e2m5</code></td>
+</tr>
+<tr>
+<td>E4M3</td>
+<td><code>e3m3</code></td>
+<td></td>
+<td>E4M6</td>
+<td><code>e2m4</code></td>
+<td></td>
+<td>E4M9</td>
+<td><code>e1m9</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Doom II:</strong></p>
+<table>
+<thead>
+<tr>
+<th>MAP</th>
+<th>Lump</th>
+<th>MAP</th>
+<th>Lump</th>
+<th>MAP</th>
+<th>Lump</th>
+<th>MAP</th>
+<th>Lump</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td>runnin</td>
+<td>09</td>
+<td>in_cit</td>
+<td>17</td>
+<td>stlks3</td>
+<td>25</td>
+<td>adrian</td>
+</tr>
+<tr>
+<td>02</td>
+<td>stalks</td>
+<td>10</td>
+<td>dead</td>
+<td>18</td>
+<td>romero</td>
+<td>26</td>
+<td>messg2</td>
+</tr>
+<tr>
+<td>03</td>
+<td>countd</td>
+<td>11</td>
+<td>stlks2</td>
+<td>19</td>
+<td>shawn2</td>
+<td>27</td>
+<td>romer2</td>
+</tr>
+<tr>
+<td>04</td>
+<td>betwee</td>
+<td>12</td>
+<td>theda2</td>
+<td>20</td>
+<td>messag</td>
+<td>28</td>
+<td>tense</td>
+</tr>
+<tr>
+<td>05</td>
+<td>doom</td>
+<td>13</td>
+<td>doom2</td>
+<td>21</td>
+<td>count2</td>
+<td>29</td>
+<td>shawn3</td>
+</tr>
+<tr>
+<td>06</td>
+<td>the_da</td>
+<td>14</td>
+<td>ddtbl2</td>
+<td>22</td>
+<td>ddtbl3</td>
+<td>30</td>
+<td>openin</td>
+</tr>
+<tr>
+<td>07</td>
+<td>shawn</td>
+<td>15</td>
+<td>runni2</td>
+<td>23</td>
+<td>ampie</td>
+<td>31</td>
+<td>evil</td>
+</tr>
+<tr>
+<td>08</td>
+<td>ddtblu</td>
+<td>16</td>
+<td>dead2</td>
+<td>24</td>
+<td>theda3</td>
+<td>32</td>
+<td>ultima</td>
+</tr>
+</tbody>
+</table>
+<p>The numbering simply goes on in <a href="../recipe/data/music.html"><code>music.json</code></a>: a MAP33 plays <code>read_m</code>, MAP34 <code>dm2ttl</code>, MAP35 <code>dm2int</code>. From MAP36 on it is a fatal error.</p>
+<h2>6. Sound lumps and output</h2>
+<h3>6.1 Format of a sound lump (<code>DS…</code>)</h3>
+<p>All numbers have their lowest byte first.</p>
+<table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Size</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>2</td>
+<td>format, always 3</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2</td>
+<td>samples per second, almost always 11025, sometimes 22050</td>
+</tr>
+<tr>
+<td>4</td>
+<td>4</td>
+<td>number <em>c</em> of sample bytes that follow</td>
+</tr>
+<tr>
+<td>8</td>
+<td><em>c</em></td>
+<td>samples, one unsigned byte each, mono. 128 is silence</td>
+</tr>
+</tbody>
+</table>
+<p>The first 16 and the last 16 of the <em>c</em> bytes are not played.</p>
+<p>The lump is invalid if it is shorter than 8 bytes, if the format isn't 3, if <em>c</em> is larger than the lump length minus 8, or if <em>c</em> is 48 or less. An
+invalid sound is silent. Everything in §3 happens as usual, and the next update of §4 frees its channel.</p>
+<p>A sound that plays another one instead uses the other one's lump. A lump missing from the game files is a fatal error when the sound is first
+started, unless sound is switched off. Lumps <code>DP…</code> are for the PC speaker and are not used.</p>
+<h3>6.2 Loudness left and right</h3>
+<p>With volume <em>v</em> (0 to 127) and direction <em>d</em> (0 to 254):</p>
+<ul>
+<li>left = (254 − <em>d</em>) × <em>v</em> ÷ 127</li>
+<li>right = <em>d</em> × <em>v</em> ÷ 127</li>
+</ul>
+<p>Both cut off toward zero. Each side plays the samples at this number ÷ 255 of full scale. At full volume in the center, each side is at about half. All
+channels are added, and sums beyond the output range are cut off at its limits.</p>
+<p>Output rate (44100 per second at first), resampling and smoothing are free: they can't be compared exactly and don't influence anything else.</p>
+<h2>7. Music lumps (<code>D_…</code>)</h2>
+<p>A lump that starts with the four letters <code>MThd</code> and is shorter than 98304 bytes is an ordinary MIDI file and is played as such. Everything else is in the MUS format:</p>
+<h3>7.1 MUS header</h3>
+<p>All numbers have 2 bytes, lowest first.</p>
+<table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>4 bytes: <code>MUS</code> and the byte <code>0x1A</code>. Not checked</td>
+</tr>
+<tr>
+<td>4</td>
+<td>length of the score in bytes. Not used</td>
+</tr>
+<tr>
+<td>6</td>
+<td>offset of the score from the start of the lump</td>
+</tr>
+<tr>
+<td>8</td>
+<td>number of primary channels. Not used</td>
+</tr>
+<tr>
+<td>10</td>
+<td>number of secondary channels. Not used</td>
+</tr>
+<tr>
+<td>12</td>
+<td>number <em>k</em> of instruments</td>
+</tr>
+<tr>
+<td>14</td>
+<td>0</td>
+</tr>
+<tr>
+<td>16</td>
+<td><em>k</em> instrument numbers: 0 to 127 melodic, 135 to 181 percussion (note + 100). Only a hint for loading ahead</td>
+</tr>
+</tbody>
+</table>
+<h3>7.2 Score</h3>
+<p>The score is a list of events. The first byte of an event holds: in bit 7 whether a waiting time follows the event, in bits 4 to 6 its type, in bits 0 to
+3 its channel. Channel 15 is percussion.</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Event</th>
+<th>Bytes that follow</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>release note</td>
+<td>1: note in bits 0 to 6</td>
+<td>the note ends</td>
+</tr>
+<tr>
+<td>1</td>
+<td>play note</td>
+<td>1: note in bits 0 to 6; if bit 7 is set, 1 more with the note volume in bits 0 to 6</td>
+<td>the note starts. Without a volume byte it has the last note volume of this channel</td>
+</tr>
+<tr>
+<td>2</td>
+<td>bend</td>
+<td>1: 0 to 255</td>
+<td>128 is no bend; the full range is ±2 semitones</td>
+</tr>
+<tr>
+<td>3</td>
+<td>system</td>
+<td>1: 10 to 14</td>
+<td>10 all sounds off, 11 all notes off, 12 mono, 13 poly, 14 reset controllers</td>
+</tr>
+<tr>
+<td>4</td>
+<td>controller</td>
+<td>2: number 0 to 9, then value</td>
+<td>0 instrument, 1 bank, 2 modulation, 3 volume, 4 pan, 5 expression, 6 reverb, 7 chorus, 8 sustain pedal, 9 soft pedal</td>
+</tr>
+<tr>
+<td>6</td>
+<td>end of score</td>
+<td>none</td>
+<td>the track ends, or starts again if it loops</td>
+</tr>
+</tbody>
+</table>
+<p>The <strong>waiting time</strong> is a number in 7-bit parts, highest first: each byte adds its bits 0 to 6, and bit 7 says that another byte follows. Its unit is 1/140 second. Events
+without waiting time happen together with the next event.</p>
+<p>A lump with any other type (also 5, "end of measure"), a system or controller number outside the ranges above, or an end before the
+"end of score" event is invalid as a whole. No music plays.</p>
+<p>The last note volume is 127 for each channel when the program starts. It is not reset when a track starts or repeats, but carries over from the
+track before.</p>
+<h3>7.3 As MIDI</h3>
+<table>
+<thead>
+<tr>
+<th>MUS</th>
+<th>MIDI</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>channel 15</td>
+<td>channel 9 (counted from 0)</td>
+</tr>
+<tr>
+<td>other channels</td>
+<td>0, 1, 2 … without 9, in the order in which the channels first appear in the score. At its first appearance a channel gets "all notes off" (controller 123)</td>
+</tr>
+<tr>
+<td>release note</td>
+<td>note off, velocity 0</td>
+</tr>
+<tr>
+<td>play note</td>
+<td>note on, velocity = note volume</td>
+</tr>
+<tr>
+<td>bend <em>b</em></td>
+<td>pitch wheel <em>b</em> × 64</td>
+</tr>
+<tr>
+<td>system 10, 11, 12, 13, 14</td>
+<td>controllers 120, 123, 126, 127, 121 with value 0</td>
+</tr>
+<tr>
+<td>controller 0</td>
+<td>program change, value in its lowest 7 bits</td>
+</tr>
+<tr>
+<td>controllers 1 to 9</td>
+<td>controllers 32, 1, 7, 10, 11, 91, 93, 64, 67. A value above 127 becomes 127</td>
+</tr>
+<tr>
+<td>waiting time</td>
+<td>70 units per beat at 120 beats per minute</td>
+</tr>
+</tbody>
+</table>
+<p>The last note volume is kept for the MIDI channel, not the MUS channel.</p>
+<p>The <strong>music volume</strong> limits or scales the volume of every channel. Volume 0 is silence. A pause halts the clock and silences the notes.</p>
+<h2>8. FM synthesis with the GENMIDI lump</h2>
+<p>The original's usual music comes from the FM chip of a sound card (OPL2), with the instruments of the lump <code>GENMIDI</code>. Any General MIDI
+synthesizer is an acceptable substitute, it just sounds different. For the authentic sound, use an emulation of the chip and these rules.</p>
+<h3>8.1 Format of <code>GENMIDI</code></h3>
+<table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Size</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>8</td>
+<td>signature. Not checked</td>
+</tr>
+<tr>
+<td>8</td>
+<td>175 × 36</td>
+<td>instruments: 128 melodic, then 47 for the percussion notes 35 to 81</td>
+</tr>
+<tr>
+<td>6308</td>
+<td>175 × 32</td>
+<td>names of the instruments, filled up with zeros</td>
+</tr>
+</tbody>
+</table>
+<p>One instrument:</p>
+<table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Size</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>2</td>
+<td>properties: 1 = fixed note, 4 = uses both voices; added up</td>
+</tr>
+<tr>
+<td>2</td>
+<td>1</td>
+<td>fine tuning of the second voice, 128 = none</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1</td>
+<td>the fixed note</td>
+</tr>
+<tr>
+<td>4</td>
+<td>16</td>
+<td>first voice</td>
+</tr>
+<tr>
+<td>20</td>
+<td>16</td>
+<td>second voice</td>
+</tr>
+</tbody>
+</table>
+<p>One voice:</p>
+<table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Size</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>6</td>
+<td>modulator: tremolo and multiplier (chip register <code>0x20</code>), attack and decay (<code>0x60</code>), sustain and release (<code>0x80</code>), waveform (<code>0xE0</code>), key scaling (upper 2 bits of <code>0x40</code>), level (lower 6 bits of <code>0x40</code>)</td>
+</tr>
+<tr>
+<td>6</td>
+<td>1</td>
+<td>feedback and connection (<code>0xC0</code>)</td>
+</tr>
+<tr>
+<td>7</td>
+<td>6</td>
+<td>carrier: the same six values</td>
+</tr>
+<tr>
+<td>13</td>
+<td>1</td>
+<td>unused</td>
+</tr>
+<tr>
+<td>14</td>
+<td>2</td>
+<td>signed: semitones added to the note</td>
+</tr>
+</tbody>
+</table>
+<h3>8.2 Playing notes</h3>
+<p>The chip has 9 voices. Channels are compared by their MUS number, where percussion is 15 and, for MIDI files, channel 9 counts as 15 and 15 as 9.</p>
+<p><strong>Start of a track and of each repetition</strong> (which comes 5 ms after the end): every channel has instrument 0, volume 100 and no bend.</p>
+<p><strong>A note starts:</strong></p>
+<ol>
+<li>Volume 0 means: the note ends. On the percussion channel, notes below 35 or above 81 are ignored.</li>
+<li>If no voice is free, one gives way: go through the voices in use, the longest used first, and keep the last one that is a second voice or whose channel
+   number is at least as high as that of the one kept so far. The one kept at the end stops.</li>
+<li>Take the voice that has been free the longest, for the instrument's first voice.</li>
+<li>If the instrument uses both voices and another voice is free, take that one for the second. No voice has to give way for it.</li>
+</ol>
+<p>A percussion instrument is chosen by its note and plays note 60. An instrument with a fixed note plays that one. Changing a channel's instrument affects
+only later notes. On a bend all sounding notes of the channel follow, and they then count as the most recently used.</p>
+<p><strong>Pitch.</strong> Add the voice's semitones, unless the note is fixed. Below 0 add 12, above 95 subtract 12, until it is within 0 to 95. The
+pitch index is 64 + 32 × note + (bend ÷ 2, rounded down, − 64). For the second voice add fine tuning ÷ 2 (rounded down) − 64. An index below 0 becomes 0.
+For an index below 284 the octave is 0. Otherwise the octave is (index − 284) ÷ 384, at most 7, and the remainder plus 284 replaces the index. The chip's
+frequency number is 306.8 × 2^(index ÷ 384), to the nearest whole number; the original's own table differs from that by at most 1. Only index 667 stands
+out with 876.</p>
+<p><strong>Loudness.</strong> The channel's volume is the last volume controller, but at most the current music volume and at most the music volume at the
+start of the track or repetition. When the player changes the music volume, the limit of the start no longer applies until the next volume controller; the percussion
+channel then takes the music volume itself. With <em>M</em> from the table below, the carrier's level is</p>
+<p>63 − (<em>M</em>(note volume) × 2 × (<em>M</em>(channel volume) + 1) ÷ 512, rounded down).</p>
+<p>If the connection bit (1) of the voice is set and the modulator's level isn't 63, the modulator gets the larger number of its own level and the carrier's.
+Key scaling bits are kept. Values of <em>M</em> for 0 to 127, row by row:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>+0</th>
+<th>+1</th>
+<th>+2</th>
+<th>+3</th>
+<th>+4</th>
+<th>+5</th>
+<th>+6</th>
+<th>+7</th>
+<th>+8</th>
+<th>+9</th>
+<th>+10</th>
+<th>+11</th>
+<th>+12</th>
+<th>+13</th>
+<th>+14</th>
+<th>+15</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>0</strong></td>
+<td>0</td>
+<td>1</td>
+<td>3</td>
+<td>5</td>
+<td>6</td>
+<td>8</td>
+<td>10</td>
+<td>11</td>
+<td>13</td>
+<td>14</td>
+<td>16</td>
+<td>17</td>
+<td>19</td>
+<td>20</td>
+<td>22</td>
+<td>23</td>
+</tr>
+<tr>
+<td><strong>16</strong></td>
+<td>25</td>
+<td>26</td>
+<td>27</td>
+<td>29</td>
+<td>30</td>
+<td>32</td>
+<td>33</td>
+<td>34</td>
+<td>36</td>
+<td>37</td>
+<td>39</td>
+<td>41</td>
+<td>43</td>
+<td>45</td>
+<td>47</td>
+<td>49</td>
+</tr>
+<tr>
+<td><strong>32</strong></td>
+<td>50</td>
+<td>52</td>
+<td>54</td>
+<td>55</td>
+<td>57</td>
+<td>59</td>
+<td>60</td>
+<td>61</td>
+<td>63</td>
+<td>64</td>
+<td>66</td>
+<td>67</td>
+<td>68</td>
+<td>69</td>
+<td>71</td>
+<td>72</td>
+</tr>
+<tr>
+<td><strong>48</strong></td>
+<td>73</td>
+<td>74</td>
+<td>75</td>
+<td>76</td>
+<td>77</td>
+<td>79</td>
+<td>80</td>
+<td>81</td>
+<td>82</td>
+<td>83</td>
+<td>84</td>
+<td>84</td>
+<td>85</td>
+<td>86</td>
+<td>87</td>
+<td>88</td>
+</tr>
+<tr>
+<td><strong>64</strong></td>
+<td>89</td>
+<td>90</td>
+<td>91</td>
+<td>92</td>
+<td>92</td>
+<td>93</td>
+<td>94</td>
+<td>95</td>
+<td>96</td>
+<td>96</td>
+<td>97</td>
+<td>98</td>
+<td>99</td>
+<td>99</td>
+<td>100</td>
+<td>101</td>
+</tr>
+<tr>
+<td><strong>80</strong></td>
+<td>101</td>
+<td>102</td>
+<td>103</td>
+<td>103</td>
+<td>104</td>
+<td>105</td>
+<td>105</td>
+<td>106</td>
+<td>107</td>
+<td>107</td>
+<td>108</td>
+<td>109</td>
+<td>109</td>
+<td>110</td>
+<td>110</td>
+<td>111</td>
+</tr>
+<tr>
+<td><strong>96</strong></td>
+<td>112</td>
+<td>112</td>
+<td>113</td>
+<td>113</td>
+<td>114</td>
+<td>114</td>
+<td>115</td>
+<td>115</td>
+<td>116</td>
+<td>117</td>
+<td>117</td>
+<td>118</td>
+<td>118</td>
+<td>119</td>
+<td>119</td>
+<td>120</td>
+</tr>
+<tr>
+<td><strong>112</strong></td>
+<td>120</td>
+<td>121</td>
+<td>121</td>
+<td>122</td>
+<td>122</td>
+<td>123</td>
+<td>123</td>
+<td>123</td>
+<td>124</td>
+<td>124</td>
+<td>125</td>
+<td>125</td>
+<td>126</td>
+<td>126</td>
+<td>127</td>
+<td>127</td>
+</tr>
+</tbody>
+</table>
+<p>Of the other controllers only "all notes off" has an effect. Pan has none, as the chip is mono. A pause silences the melodic voices, while percussion fades out.</p><div class="pager"><a href="10.html">← 10 — Status bar, messages, automap, menus, intermission, finale, screen melt</a><a href="12.html">12 — Recordings and saved games →</a></div></main><footer class="legal"><a href="/imprint/">Imprint</a> · <a href="/privacy/">Privacy</a></footer><script>(()=>{const bs=[...document.querySelectorAll('#theme button')];let t='system';try{t=localStorage.getItem('theme')||'system'}catch(e){}const show=()=>{bs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));if(t==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t};bs.forEach(b=>b.onclick=()=>{t=b.dataset.t;try{t==='system'?localStorage.removeItem('theme'):localStorage.setItem('theme',t)}catch(e){}show()});show()})()</script></body></html>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300" font-family="Latin Modern Roman, Computer Modern Serif, Georgia, serif" font-size="16">
+<rect width="900" height="300" fill="#fff"/>
+<g font-weight="bold"><text x="20" y="34">Seconds for all 8 recordings (38,897 tics), lower is faster</text></g>
+<g font-size="15">
+<text x="20" y="78">Game and pictures</text>
+<text x="40" y="104">Rust, no speed goal</text><rect x="250" y="91" width="574" height="16" fill="#555"/><text x="830" y="104">7.17</text>
+<text x="40" y="126">Rust, speed goal</text><rect x="250" y="113" width="82" height="16" fill="#0b4f8a"/><text x="338" y="126">1.02</text>
+<text x="40" y="148">+ relaxed pictures</text><rect x="250" y="135" width="63" height="16" fill="#8b0000"/><text x="319" y="148">0.79</text>
+<text x="20" y="190">Game only</text>
+<text x="40" y="216">Rust, no speed goal</text><rect x="250" y="203" width="78" height="16" fill="#555"/><text x="334" y="216">0.97</text>
+<text x="40" y="238">Rust, speed goal</text><rect x="250" y="225" width="35" height="16" fill="#0b4f8a"/><text x="291" y="238">0.44</text>
+<text x="40" y="260">+ relaxed pictures</text><rect x="250" y="247" width="38" height="16" fill="#8b0000"/><text x="294" y="260">0.47</text>
+</g>
+<text x="20" y="290" font-size="13" fill="#555">Best of 3 runs, AMD EPYC 9454P, all threads. All builds match all 8 recordings.</text>
+</svg>

@@ -1,0 +1,407 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Variant: Roguelike (one life, a shuffled game, run after run)</title><script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script><style>
+@font-face{font-family:Geist;src:url(../fonts/Geist.woff2?v=19f9c92546) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Geist Mono';src:url(../fonts/GeistMono.woff2?v=684ad5b531) format('woff2');font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--bg:#f8f8f6;--ink:#1b1b1b;--soft:#6b6b6b;--line:#e2e2dd;--accent:#1468c8;--mark:#fff3c4;--code:#efefeb}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1a1a1a;--ink:#d8d8d4;--soft:#8d8d88;--line:#333;--accent:#5aa9ff;--mark:#3a3418;--code:#262626}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1a1a1a;--ink:#d8d8d4;--soft:#8d8d88;--line:#333;--accent:#5aa9ff;--mark:#3a3418;--code:#262626}
+:root[data-theme=light]{color-scheme:light}
+#theme{margin-left:auto;display:inline-flex;gap:2px;padding:2px;border-radius:999px;background:color-mix(in srgb,currentColor 10%,transparent);color:var(--soft)}
+#theme button{display:grid;place-items:center;width:28px;height:24px;border:0;border-radius:999px;background:none;color:inherit;cursor:pointer;padding:0;opacity:.75}
+#theme button:hover{opacity:1}#theme button[aria-pressed=true]{background:var(--bg);color:var(--ink);opacity:1;box-shadow:0 0 0 1px var(--line)}
+nav{align-items:center}nav .site{font-weight:700;color:var(--ink)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 19px/1.65 Geist,system-ui,sans-serif;
+  font-feature-settings:"liga","kern";-webkit-font-smoothing:antialiased}
+nav{max-width:46rem;margin:0 auto;padding:22px 24px 0;font-size:15px;display:flex;gap:22px;flex-wrap:wrap}
+nav a{color:var(--soft);text-decoration:none}nav a.on{color:var(--ink);font-weight:700}
+main{max-width:46rem;margin:0 auto;padding:6vh 24px 16vh}
+.wide,nav.wide{max-width:60rem}
+h1{font-size:2em;line-height:1.2;margin:0 0 .4em;letter-spacing:-.01em}
+.sub{font-size:1.15em;color:var(--soft);margin:0 0 .4em}
+.by{font-size:.85em;color:var(--soft);margin:0 0 3em}
+/* backdrop: a picture behind the headline, across the whole window ("backdrop:" in the front matter); the top bar lies on it */
+body{overflow-x:clip}
+#head.hero{margin:-6vh calc(50% - 50vw) 0;padding:0 max(24px,calc(50vw - 23rem + 24px)) 2.2em;color:#fff;min-height:min(74vh,680px);
+  display:flex;flex-direction:column;justify-content:flex-end;
+  background:linear-gradient(to bottom,rgba(8,8,8,.62) 0,rgba(8,8,8,.12) 16%,rgba(8,8,8,.08) 34%,rgba(8,8,8,.72) 62%,rgba(8,8,8,.93) 82%,#0b0b0b 100%),var(--backdrop) center top/cover #0b0b0b}
+#head.hero>*{flex:none}#head.hero .badge{align-self:flex-start}
+#head.hero h1{font-size:2.3em;letter-spacing:-.02em;text-shadow:0 2px 22px rgba(0,0,0,.75)}
+#head.hero .sub{color:#ececE8;text-shadow:0 1px 12px rgba(0,0,0,.7)}#head.hero .by{color:#bdbdb8;margin-bottom:0}
+body:has(#head.hero) nav{position:absolute;left:0;right:0;z-index:3}
+body:has(#head.hero) nav .site{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+body:has(#head.hero) #theme{color:#fff;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+body:has(#head.hero) #theme button{opacity:.9}
+body:has(#head.hero) #theme button[aria-pressed=true]{background:rgba(255,255,255,.92);color:#111;box-shadow:none}
+body:has(#head.hero) main{padding-top:6vh}
+@media(max-width:600px){#head.hero{min-height:78vh;background:linear-gradient(to bottom,rgba(8,8,8,.6) 0,rgba(8,8,8,.15) 12%,rgba(8,8,8,.2) 22%,rgba(8,8,8,.8) 40%,rgba(8,8,8,.93) 70%,#0b0b0b 100%),var(--backdrop) center top/auto 46% no-repeat #0b0b0b}#head.hero h1{font-size:2em}}
+/* the prompt builder: ```prompt in the Markdown */
+.promptbox{margin:1.6em 0;border-radius:12px;background:#141414;color:#e6e6e1;font-size:14px}
+.promptbox select,.promptbox input{font:inherit;color:#fff;background:#2b2b2b;border:1px solid #3a3a3a;border-radius:7px;padding:.28em .6em;max-width:100%}
+.promptbox .pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:11px 14px;background:#1d1d1d;color:#aaa;border-radius:12px 12px 0 0}
+.promptbox .pick input{display:none;flex:1;min-width:12em;border-color:#c96442}.promptbox .pick input.show{display:block}
+.promptbox .st{margin-left:auto;font-size:12.5px;display:flex;gap:.5em;align-items:center;white-space:nowrap}
+.promptbox .st i{width:8px;height:8px;border-radius:50%;background:#d6a400}.promptbox .st.built i{background:#3fbf62}.promptbox .st a{color:#9cc8ff}
+.promptbox pre{margin:0;padding:13px 14px;background:none;color:inherit;font:13px/1.55 'Geist Mono',ui-monospace,monospace;white-space:pre-wrap;border-radius:0}
+.promptbox pre em{font-style:normal;color:#ffb38a}
+.promptbox .act{display:flex;gap:8px;padding:10px 14px;border-top:1px solid #2a2a2a;align-items:center;flex-wrap:wrap;font-size:13px}
+.promptbox .act button,.promptbox .act a{font:inherit;cursor:pointer;background:none;border:1px solid #3a3a3a;color:#ddd;border-radius:7px;padding:.3em .8em;text-decoration:none}
+.promptbox .open{display:inline-flex;border-radius:7px;overflow:hidden;background:#c96442}
+.promptbox .open a{border:0;border-radius:0;background:none;color:#fff;font-weight:600}.promptbox .open a:hover{background:#d97452}
+.promptbox .open label{position:relative;display:grid;place-items:center;width:2em;color:#fff;border-left:1px solid rgba(255,255,255,.35);cursor:pointer}
+.promptbox .open label:hover{background:#d97452}
+.promptbox .open select{position:absolute;inset:0;opacity:0;cursor:pointer;padding:0;border:0}
+.promptbox .act .say{margin-left:auto;font-size:12px;color:#8a8a85}
+.spark{display:inline-block;width:.95em;height:.95em;vertical-align:-.1em;margin-right:.45em;fill:currentColor}
+.parts a.cta{margin-left:auto;background:#c96442;color:#fff;border-radius:999px;padding:.25em 1em;font-weight:600;text-decoration:none}
+.parts a.cta:hover{background:#d97452}
+footer.legal{max-width:46rem;margin:0 auto;padding:0 24px 6vh;font-size:.8em;color:var(--soft)}footer.legal a{color:var(--soft)}
+/* the parts of this article: the text, the recipe, the builds */
+.parts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:15px;margin:0 0 3em;padding:0 0 .9em;border-bottom:1px solid var(--line)}
+.parts .of{color:var(--soft);margin-right:.6em}.parts .of a{color:var(--ink);font-weight:700}
+.parts a.tab{color:var(--soft);padding:.25em .8em;border-radius:999px;text-decoration:none}
+.parts a.tab:hover{color:var(--ink);background:var(--code)}
+.parts a.tab.on{color:var(--bg);background:var(--ink)}
+.parts a.tab small{font-size:.85em;opacity:.7;margin-left:.35em}
+#head.hero+.parts{margin:0 calc(50% - 50vw) 3.4em;padding:0 max(24px,calc(50vw - 23rem + 24px)) 1.3em;background:#0b0b0b;border:0}
+#head.hero+.parts a.tab{color:#c9c9c4}#head.hero+.parts a.tab:hover{color:#fff;background:rgba(255,255,255,.12)}
+#head.hero+.parts a.tab.on{color:#111;background:#fff}
+.badge{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:#e2382b;color:#fff;
+  padding:2px 8px;border-radius:3px;margin-bottom:18px}
+h2{font-size:1.6em;margin:2.8em 0 .6em;line-height:1.25;letter-spacing:-.01em}h3{font-size:1.15em;margin:2.2em 0 .5em;line-height:1.3}
+h2,h3{scroll-margin-top:1.2em}html{scroll-behavior:smooth}
+h4,h5,h6{font-size:1em;margin:1.4em 0 .3em}
+p,ul,ol,table,pre,blockquote,figure{margin:0 0 1.1em}
+ul,ol{padding-left:1.3em}li{margin:.25em 0}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+strong{font-weight:700}
+code{font:.86em 'Geist Mono',ui-monospace,monospace;background:var(--code);padding:.08em .3em;border-radius:3px}
+pre{background:var(--code);padding:14px 16px;border-radius:5px;overflow-x:auto;font-size:.9em;line-height:1.45}pre code{background:none;padding:0}
+blockquote{margin:1.6em 0;padding-left:1.1em;border-left:3px solid #e2382b;font-style:italic;font-size:1.08em}
+blockquote.note{font-style:normal;font-size:.85em;background:var(--mark);border-left-color:#d6a400;padding:.8em 1em}
+blockquote.note p{margin:0 0 .3em}blockquote.note ol{margin:0}
+figure{margin:2em 0}figure img,figure video{display:block;width:100%;height:auto;border-radius:4px;background:#000}
+figure .gamebar{position:relative;height:1.9em;margin-top:6px;border-radius:4px;background:var(--code);overflow:hidden;font-size:.72em;line-height:1.9em;color:var(--ink)}
+figure .gamebar[hidden]{display:none}
+figure .gamebar i{position:absolute;inset:0 auto 0 0;width:0;background:#c96442;opacity:.55;transition:width .2s}
+figure .gamebar span{position:relative;padding:0 .8em}
+figure iframe{display:block;width:100%;aspect-ratio:4/3;border:0;border-radius:4px;background:#000}
+figcaption{font-size:.8em;color:var(--soft);margin-top:.6em;line-height:1.45}
+.big{margin-left:calc(50% - min(30rem,48vw));margin-right:calc(50% - min(30rem,48vw))}
+table{border-collapse:collapse;width:100%;font-size:.9em;line-height:1.45;display:block;overflow-x:auto}
+th{text-align:left;border-bottom:1.5px solid var(--ink);padding:.4em .6em .4em 0;vertical-align:bottom}
+td{border-bottom:1px solid var(--line);padding:.4em .6em .4em 0;vertical-align:top}
+/* contents: a list in the text on small screens, a minimap at the side on wide ones */
+details.toc{font-size:.88em;margin:0 0 2.2em;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.6em 0}
+details.toc summary{cursor:pointer;color:var(--soft)}details.toc ol{list-style:none;padding:0;margin:.6em 0 .2em}
+details.toc li{margin:.3em 0}details.toc li.s{padding-left:1.2em;font-size:.95em}details.toc a{color:var(--ink)}
+#minimap{display:none}
+@media(min-width:1180px){
+#minimap{display:block;position:fixed;top:50%;transform:translateY(-50%);right:max(10px,calc(50% - 30rem - 232px));z-index:5;
+  max-height:86vh;overflow:hidden;padding:8px 6px 8px 10px;border-radius:6px}
+#minimap a{display:flex;align-items:center;justify-content:flex-end;gap:9px;height:17px;color:var(--soft);font-size:12px;line-height:1;
+  white-space:nowrap;text-decoration:none}
+#minimap a span{opacity:0;max-width:180px;overflow:hidden;text-overflow:ellipsis;transition:opacity .15s}
+#minimap a i{flex:none;display:block;width:18px;height:2px;border-radius:1px;background:var(--line);transition:background .15s,width .15s}
+#minimap a.s{height:12px}#minimap a.s i{width:9px}#minimap a.s span{font-size:11px}
+#minimap a.on i{background:#e2382b;width:26px}#minimap a.s.on i{width:15px}#minimap a.on span{color:var(--ink)}
+#minimap a.read i{background:var(--soft)}#minimap a.on i{background:#e2382b}
+#minimap:hover{background:var(--bg);box-shadow:0 0 0 1px var(--line)}#minimap:hover a span{opacity:1}#minimap a:hover{color:var(--ink)}
+}
+@media(min-width:1180px){details.toc{display:none}}
+.todo{background:var(--mark);padding:.5em .8em;border-radius:4px;font-size:.85em}
+.meta{font-size:.85em;color:var(--soft)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px;margin:1em 0 2.5em}
+.card{display:block;color:inherit}.card:hover{text-decoration:none}.card:hover b{color:var(--accent)}
+.card img,.card video{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:4px;background:#000;display:block}
+.card .ph{width:100%;aspect-ratio:4/3;border-radius:4px;background:var(--code);display:grid;place-items:center;color:var(--soft);font-size:.8em}
+.card b{display:block;margin-top:.5em;font-size:.95em}.card span{display:block;font-size:.78em;color:var(--soft);line-height:1.4}
+.pager{display:flex;justify-content:space-between;gap:20px;margin-top:4em;font-size:.9em;border-top:1px solid var(--line);padding-top:1em}
+.buildmd{margin:3em 0 0;border-top:1px solid var(--line)}
+dl.facts{display:grid;grid-template-columns:max-content 1fr;gap:.3em 1.2em;font-size:.9em;margin:0 0 2em}dl.facts dt{color:var(--soft)}dl.facts dd{margin:0}
+</style></head><body><nav><a class="site" href="/">Dr. Ing. Daniel Hauschildt</a><div id="theme" role="group" aria-label="Theme"><button type="button" data-t="system" title="Follow the system" aria-label="Follow the system"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="8" rx="1.2"/><path d="M6 13.5h4M8 11v2.5"/></svg></button><button type="button" data-t="light" title="Light" aria-label="Light"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg></button><button type="button" data-t="dark" title="Dark" aria-label="Dark"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 9.6A5.6 5.6 0 0 1 6.4 2.8a5.6 5.6 0 1 0 6.8 6.8z"/></svg></button></div></nav><main><div class="parts"><span class="of"><a href="../index.html">Can it <s>run</s> generate DOOM?</a></span><a class="tab" href="../index.html">Article</a><a class="tab on" href="../recipe/index.html">Recipe<small>16</small></a><a class="tab" href="../builds/index.html">Builds<small>30</small></a><a class="cta" href="../index.html#build-it-yourself"><svg class="spark" viewBox="0 0 16 16"><path d="M8 0l1.2 5.1L13.7 2.3 10.9 6.8 16 8l-5.1 1.2 2.8 4.5-4.5-2.8L8 16l-1.2-5.1-4.5 2.8 2.8-4.5L0 8l5.1-1.2L2.3 2.3l4.5 2.8z"/></svg>Build your own</a></div><p class="meta"><a href="../recipe/index.html">The recipe</a> · variant · 201 lines, 2,300 words</p><h1>Variant: Roguelike (one life, a shuffled game, run after run)</h1>
+<p>This variant changes the game. Where it differs from chapters 01–16, <strong>this variant wins</strong>;
+everything it does not mention stays as specified there. It always applies (no option), except in deathmatch and in the playback of
+a recording with version 109 (§7): those run the game of chapters 01–16 unchanged. A § without a chapter means a section of this
+variant.</p>
+<p>A <strong>run</strong> is one game from the first map to the end of the game or to death. There is one life. The game keeps going from map to map
+and from episode to episode, and what is in your pockets comes along. A <strong>seed</strong> decides which monsters and items stand where, so a
+seed can be shared and played again.</p>
+<p><strong>The game state is affected.</strong> The shuffle (§2) uses a sequence of its own and makes no draw of the game sequence or the display
+sequence, but it changes which objects are created.</p>
+<h2>1. The seed</h2>
+<p>The seed is a whole number from 0 to 999999999.</p>
+<ul>
+<li><strong>Command line.</strong> <code>-seed &lt;n&gt;</code> gives the seed of the first run. The value must be 1 to 9 decimal digits and nothing else; anything
+  else is a fatal error with the message <code>bad seed</code>.</li>
+<li><strong>Without <code>-seed</code></strong> the first run takes the number of seconds since the start of 1970 on the computer's clock, remainder by<ol start="1000000000">
+<li>In a network game, and with <code>-record</code>, it is 0 instead.</li>
+</ol>
+</li>
+<li><strong>The next seed</strong> is the seed of the last run plus 1, and 0 after 999999999. Every run started from the summary (§6.1) takes it.
+  The menu (§1.1) suggests it too, or, before the first run of the program, the seed of the first run.</li>
+</ul>
+<h3>1.1 The seed in the menu</h3>
+<p>Choosing a skill in the menu (chapter 10 §4.3), after the question for nightmare if there is one, doesn't start the game at once.
+The <strong>seed prompt</strong> replaces the menu on the screen, drawn like a question (chapter 10 §4.5) with these five lines, in capitals: <code>run seed</code>, an
+empty line, the digits typed so far followed by <code>_</code>, an empty line, <code>enter starts the run</code>. It begins with the digits of the
+suggested seed, without leading zeros (a single 0 for 0).</p>
+<p>While it is open, every key is used up:</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 to 9</td>
+<td>the digit is added, if fewer than 9 are there. A leading 0 is replaced. Sound <code>pstop</code></td>
+</tr>
+<tr>
+<td>Backspace</td>
+<td>the last digit is removed. Sound <code>pstop</code></td>
+</tr>
+<tr>
+<td>Enter</td>
+<td>the menu closes and a new game starts as in chapter 10 §4.3 with this seed. No digits count as 0. Sound <code>pistol</code></td>
+</tr>
+<tr>
+<td>Escape</td>
+<td>the menu closes, nothing starts. Sound <code>swtchx</code></td>
+</tr>
+<tr>
+<td>any other</td>
+<td>nothing</td>
+</tr>
+</tbody>
+</table>
+<p>The left mouse button and the joystick's fire button count as Enter, the right mouse button and the use button as Escape, with
+the waits of chapter 10 §4.2.</p>
+<h2>2. The shuffle</h2>
+<h3>2.1 The run sequence</h3>
+<p>The <strong>run sequence</strong> is a whole number <em>s</em> of 32 bits without a sign. At each level start, right before the things of the map are
+placed (chapter 03 §3 step 7), it is set to</p>
+<p><em>s</em> = (seed + 7919 × <em>L</em>), remainder by 2³²,</p>
+<p>where <em>L</em> is 10 × episode + map in Doom 1 and the map number in Doom II. So a map has the same shuffle for a seed whatever came
+before it.</p>
+<p>A <strong>pick</strong> first sets <em>s</em> to (1103515245 × <em>s</em> + 12345), remainder by 2³², and then gives ⌊<em>s</em> ÷ 65536⌋, remainder by 32768: a number
+from 0 to 32767.</p>
+<h3>2.2 Which thing is replaced</h3>
+<p>In the placing of one thing (chapter 04 §5.2), right after step 5 (the skill fits), and before step 6:</p>
+<ol>
+<li>If its thing number is in the table of §2.3, make one pick. Things of the five monster groups on a <strong>boss map</strong> are the
+   exception: they make no pick and stay. Boss maps are MAP07 in Doom II, and map 8 of every episode and E4M6 in Doom 1 (chapter 06 §7.1).</li>
+<li>Add up the weights of the <strong>available</strong> members of its group. <em>r</em> = pick, remainder by this sum.</li>
+<li>Go through the available members in the order of the table. The first one whose weight is greater than <em>r</em> is chosen.
+   Otherwise subtract its weight from <em>r</em> and go on.</li>
+<li>The thing number becomes that of the chosen member. Placing goes on with it from step 6, and the map entry that the object
+   remembers holds the new number.</li>
+</ol>
+<p>A pick is made also when only one member is available. Things that the earlier steps leave out (other skills, network only,
+deathmatch starts, player starts) make no pick. Things that step 8 leaves out because of <code>-nomonsters</code> do. The check of chapter 04 §5.1 that
+ends the placing in Doom 1 looks at the number before the shuffle.</p>
+<h3>2.3 Groups</h3>
+<p>Each member: thing number, name, weight.</p>
+<table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Members</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>light monsters</td>
+<td>3004 zombieman 3, 9 shotgun guy 3, 3001 imp 3, 65 chaingunner 2, 3006 lost soul 1</td>
+</tr>
+<tr>
+<td>brutes</td>
+<td>3002 demon 1, 58 spectre 1</td>
+</tr>
+<tr>
+<td>floaters</td>
+<td>3005 cacodemon 3, 71 pain elemental 1</td>
+</tr>
+<tr>
+<td>elites</td>
+<td>66 revenant 2, 69 hell knight 3, 3003 baron 2, 64 arch-vile 1</td>
+</tr>
+<tr>
+<td>heavies</td>
+<td>67 mancubus 1, 68 arachnotron 1</td>
+</tr>
+<tr>
+<td>health</td>
+<td>2011 stimpack 1, 2012 medikit 1</td>
+</tr>
+<tr>
+<td>bonuses</td>
+<td>2014 health bonus 1, 2015 armor bonus 1</td>
+</tr>
+<tr>
+<td>armor</td>
+<td>2018 green armor 3, 2019 blue armor 1</td>
+</tr>
+<tr>
+<td>small ammo</td>
+<td>2007 clip 1, 2008 shells 1, 2010 rocket pickup 1, 2047 energy cell 1</td>
+</tr>
+<tr>
+<td>big ammo</td>
+<td>2048 box of bullets 1, 2049 box of shells 1, 2046 box of rockets 1, 17 cell pack 1</td>
+</tr>
+<tr>
+<td>light weapons</td>
+<td>2005 chainsaw 1, 2001 shotgun 3, 82 super shotgun 2, 2002 chaingun 2</td>
+</tr>
+<tr>
+<td>heavy weapons</td>
+<td>2003 rocket launcher 3, 2004 plasma rifle 2, 2006 BFG pickup 1</td>
+</tr>
+<tr>
+<td>powers</td>
+<td>2023 berserk pack 1, 2024 partial invisibility 1, 2026 computer map 1, 2045 light visor 1</td>
+</tr>
+<tr>
+<td>spheres</td>
+<td>2013 soulsphere 2, 83 megasphere 1, 2022 invulnerability 1</td>
+</tr>
+</tbody>
+</table>
+<p>All other things stay as they are: player and deathmatch starts, keys, the backpack, the radiation suit, barrels, teleport
+destinations, decorations, the cyberdemon, the spider mastermind, the SS soldier, Commander Keen and the parts of the Icon of Sin.</p>
+<p><strong>Available</strong> are all members, except:</p>
+<ul>
+<li>in every edition but Doom II: chaingunner, pain elemental, revenant, hell knight, arch-vile, mancubus, arachnotron, super shotgun
+  and megasphere</li>
+<li>in shareware, also: cacodemon, plasma rifle, BFG pickup, energy cell and cell pack</li>
+</ul>
+<h2>3. One life</h2>
+<p><strong>A single player</strong> who is dead and presses use (chapter 04 §9.6 step 7) doesn't wait to be reborn. Instead the <strong>end of the run</strong>
+becomes the pending change. The level isn't loaded again.</p>
+<p><strong>In a cooperative network game</strong> a dead player never waits to be reborn while the level lasts, and use does nothing. At the start of
+the next level the player comes back with the starting values, as chapter 01 §4.2 says for dead players. At the end of every tic of a
+level (chapter 01 §3.1, after step 7 of the level), if no player in the game is alive and no change is pending, the end of the run
+becomes the pending change.</p>
+<p>Health, armor, weapons, ammo and the backpack of a living player carry over from level to level as in chapter 01 §6.4. Keys and
+powers are lost at the end of each level, as before.</p>
+<h2>4. From map to map</h2>
+<p>The run follows the next map of chapter 01 §6.3, so secret exits and secret levels work as usual. In addition:</p>
+<ul>
+<li><strong>End of a Doom 1 episode.</strong> After map 8 the finale text comes as before (chapter 10 §6.1). It ends in the first tic in which, with the finale
+  clock above 50, any player has buttons other than 0 in the command, or when the end picture would follow (step 4 there). If the
+  edition has a next episode (episodes 1 in shareware, 1 to 3 in registered, 1 to 4 in retail), going to the next level then becomes the
+  pending change, with map 1 of the next episode as the next map. Otherwise the run is complete.</li>
+<li><strong>End of Doom II.</strong> After the text that follows MAP30, the run is complete instead of the cast.</li>
+<li><strong>The sky</strong> is chosen at every level start by the rule of chapter 01 §4.1 step 10, with the episode and map of that level.</li>
+</ul>
+<p>When the run is complete, the end of the run becomes the pending change, marked as complete.</p>
+<h2>5. The run's numbers</h2>
+<p>A run keeps these numbers. A new run sets them all to 0 or none:</p>
+<ul>
+<li>maps cleared</li>
+<li>the local player's kills, items and secrets, added up over the levels</li>
+<li>the totals of kills, items and secrets of those levels, added up</li>
+<li>time: the level clocks of those levels, added up</li>
+<li>the map reached: the last level entered</li>
+<li>whether a cheat took effect (chapter 01 §9.4)</li>
+</ul>
+<p>When a level is completed (chapter 01 §6.2, before step 1), maps cleared goes up by 1, and the level's numbers are added. When the end
+of the run is carried out after a death, the numbers of the level in which it happened are added, but not to maps cleared.</p>
+<h2>6. The run summary</h2>
+<h3>6.1 Carrying out the end of the run</h3>
+<ol>
+<li>The automap closes. The phase becomes <strong>summary</strong>, a kind of screen of its own, so the next picture begins with a screen melt.</li>
+<li>The music of the intermission starts (chapter 11 §5.2).</li>
+<li>The summary clock becomes 0, and no change is pending.</li>
+</ol>
+<p><strong>Each tic</strong> of the summary, the summary clock goes up by 1, then the buttons of all players in the game are looked at as in the
+intermission (chapter 10 §5.2 step 2). If someone hurries and the summary clock is above 70, the <strong>next run</strong> becomes the pending change.</p>
+<p><strong>The next run</strong> starts a game (chapter 01 §4.1) with the same skill, the episode in which the run before began (1 in Doom II), map 1,
+and the next seed (§1). Everything of chapter 01 §4.1 holds, so both random sequences go back to their start. A network game stays one.</p>
+<p>The menu works during the summary as in the intermission. Ending the game leads to the title loop.</p>
+<h3>6.2 Drawing</h3>
+<p>Each picture is drawn completely. The flat <code>floor4_8</code> in Doom 1, <code>rrock14</code> in Doom II, covers the picture in tiles of 64 × 64 from the top
+left corner. Then texts in the font of chapter 10 §0.3, which draws small letters as capitals:</p>
+<table>
+<thead>
+<tr>
+<th>y</th>
+<th>Left text at x 64</th>
+<th>Value, right-aligned to end at x 256</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>20</td>
+<td>the title, centered: <code>run complete</code> or <code>run over</code></td>
+<td></td>
+</tr>
+<tr>
+<td>44</td>
+<td><code>seed</code></td>
+<td>the seed, in decimal</td>
+</tr>
+<tr>
+<td>56</td>
+<td><code>reached</code></td>
+<td>the map reached, as <code>E2M4</code> or <code>MAP14</code></td>
+</tr>
+<tr>
+<td>68</td>
+<td><code>maps cleared</code></td>
+<td>the number</td>
+</tr>
+<tr>
+<td>80</td>
+<td><code>kills</code></td>
+<td>kills, <code>/</code>, total of kills</td>
+</tr>
+<tr>
+<td>92</td>
+<td><code>items</code></td>
+<td>the same for items</td>
+</tr>
+<tr>
+<td>104</td>
+<td><code>secrets</code></td>
+<td>the same for secrets</td>
+</tr>
+<tr>
+<td>116</td>
+<td><code>time</code></td>
+<td>hours, <code>:</code>, minutes with two digits, <code>:</code>, seconds with two digits, from the added time ÷ 35 cut off</td>
+</tr>
+<tr>
+<td>140</td>
+<td><code>cheats used</code>, centered, only if a cheat took effect</td>
+<td></td>
+</tr>
+<tr>
+<td>172</td>
+<td><code>press fire for the next run</code>, centered, only when the summary clock is above 70</td>
+<td></td>
+</tr>
+<tr>
+<td>184</td>
+<td><code>next seed</code> and the next seed, as one text with a space between, centered, at the same time</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Centered means x = 160 − width ÷ 2, rounded down. Numbers have no leading zeros, except the two digits of minutes and seconds.</p>
+<h2>7. Saving, cheats and recordings</h2>
+<p><strong>Saving and loading are switched off.</strong> The menu items save and load, quick save and quick load show a new note, also where they
+would show another one. Its text is "you can't save or load during a run!", an empty line, and "press a key.". <code>-loadgame</code> is ignored. A save button in a
+command does nothing (chapter 01 §3.4); for a dead player it still counts as use.</p>
+<p><strong>Cheats</strong> work as usual and mark the run. <code>idclev</code> starts a new run on the chosen map, with the same seed and the mark kept; the next
+run after it starts on map 1 of that map's episode.</p>
+<p><strong><code>-warp</code> and <code>-episode</code></strong> choose where the first run starts. Every later run starts on map 1 of the episode in which the run before
+began.</p>
+<p><strong>Recordings</strong> have the version byte 150 and a header of 17 bytes: the 13 bytes of chapter 12 §1.1, then the seed of the first run in 4
+bytes, lowest byte first. The rest of the format is unchanged. A playback of version 150 uses that seed. A playback of version 109
+runs without this variant. Any other version is a fatal error as before. The next run is started by a button in a command, so a
+recording goes on through it and stays in step.</p>
+<p>Bad input, such as a map that the game file lacks, is a fatal error as before. Anything not covered here is undefined.</p><h2>Built from this variant</h2><div class="cards"><a class="card" href="../builds/roguelike.html"><video src="../videos/roguelike.mp4?v=394744b97c#t=8" muted preload="metadata"></video><b>doom-rs</b><span>roguelike · Rust</span></a></div></main><footer class="legal"><a href="/imprint/">Imprint</a> · <a href="/privacy/">Privacy</a></footer><script>(()=>{const bs=[...document.querySelectorAll('#theme button')];let t='system';try{t=localStorage.getItem('theme')||'system'}catch(e){}const show=()=>{bs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));if(t==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t};bs.forEach(b=>b.onclick=()=>{t=b.dataset.t;try{t==='system'?localStorage.removeItem('theme'):localStorage.setItem('theme',t)}catch(e){}show()});show()})()</script></body></html>

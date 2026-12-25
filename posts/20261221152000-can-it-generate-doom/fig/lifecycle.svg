@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 330" font-family="Latin Modern Roman, Computer Modern Serif, Georgia, serif" font-size="17">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#111"/></marker>
+<marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#8b0000"/></marker></defs>
+<rect width="900" height="330" fill="#fff"/>
+<g stroke="#111" stroke-width="1.4" fill="#fff">
+<rect x="20" y="110" width="170" height="78" rx="4"/><rect x="250" y="110" width="170" height="78" rx="4" stroke-width="2.6"/><rect x="480" y="110" width="170" height="78" rx="4"/><rect x="710" y="110" width="170" height="78" rx="4"/></g>
+<g text-anchor="middle"><text x="105" y="143" font-weight="bold">1 Explore</text><text x="105" y="167" font-size="14">try ideas, throw most away</text>
+<text x="335" y="143" font-weight="bold">2 Recipe</text><text x="335" y="167" font-size="14">behavior, standalone</text>
+<text x="565" y="143" font-weight="bold">3 Master</text><text x="565" y="167" font-size="14">app, game, template</text>
+<text x="795" y="143" font-weight="bold">4 Variations</text><text x="795" y="167" font-size="14">a page of new rules each</text></g>
+<g stroke="#111" stroke-width="1.4" fill="none" marker-end="url(#a)"><path d="M190,149H246"/><path d="M420,149H476"/><path d="M650,149H706"/></g>
+<g stroke="#8b0000" stroke-width="1.4" fill="none" stroke-dasharray="5 4" marker-end="url(#b)">
+<path d="M795,188 C795,265 335,265 335,192"/><path d="M795,110 C795,30 105,30 105,106"/><path d="M335,300 C335,300 335,300 335,300"/></g>
+<g fill="#8b0000" font-size="14" text-anchor="middle"><text x="565" y="258">a good variation feeds the recipe</text><text x="450" y="48">or starts the next exploration</text></g>
+<g font-size="14" fill="#444"><path d="M250,230 v0"/><text x="20" y="305">Entry from the back: existing software → recipe (DOOM: open source code → 16 chapters of behavior)</text></g>
+</svg>

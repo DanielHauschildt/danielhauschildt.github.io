@@ -1,0 +1,468 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Can it generate DOOM?</title><script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script><style>
+@font-face{font-family:Geist;src:url(fonts/Geist.woff2?v=19f9c92546) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Geist Mono';src:url(fonts/GeistMono.woff2?v=684ad5b531) format('woff2');font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--bg:#f8f8f6;--ink:#1b1b1b;--soft:#6b6b6b;--line:#e2e2dd;--accent:#1468c8;--mark:#fff3c4;--code:#efefeb}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1a1a1a;--ink:#d8d8d4;--soft:#8d8d88;--line:#333;--accent:#5aa9ff;--mark:#3a3418;--code:#262626}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1a1a1a;--ink:#d8d8d4;--soft:#8d8d88;--line:#333;--accent:#5aa9ff;--mark:#3a3418;--code:#262626}
+:root[data-theme=light]{color-scheme:light}
+#theme{margin-left:auto;display:inline-flex;gap:2px;padding:2px;border-radius:999px;background:color-mix(in srgb,currentColor 10%,transparent);color:var(--soft)}
+#theme button{display:grid;place-items:center;width:28px;height:24px;border:0;border-radius:999px;background:none;color:inherit;cursor:pointer;padding:0;opacity:.75}
+#theme button:hover{opacity:1}#theme button[aria-pressed=true]{background:var(--bg);color:var(--ink);opacity:1;box-shadow:0 0 0 1px var(--line)}
+nav{align-items:center}nav .site{font-weight:700;color:var(--ink)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 19px/1.65 Geist,system-ui,sans-serif;
+  font-feature-settings:"liga","kern";-webkit-font-smoothing:antialiased}
+nav{max-width:46rem;margin:0 auto;padding:22px 24px 0;font-size:15px;display:flex;gap:22px;flex-wrap:wrap}
+nav a{color:var(--soft);text-decoration:none}nav a.on{color:var(--ink);font-weight:700}
+main{max-width:46rem;margin:0 auto;padding:6vh 24px 16vh}
+.wide,nav.wide{max-width:60rem}
+h1{font-size:2em;line-height:1.2;margin:0 0 .4em;letter-spacing:-.01em}
+.sub{font-size:1.15em;color:var(--soft);margin:0 0 .4em}
+.by{font-size:.85em;color:var(--soft);margin:0 0 3em}
+/* backdrop: a picture behind the headline, across the whole window ("backdrop:" in the front matter); the top bar lies on it */
+body{overflow-x:clip}
+#head.hero{margin:-6vh calc(50% - 50vw) 0;padding:0 max(24px,calc(50vw - 23rem + 24px)) 2.2em;color:#fff;min-height:min(74vh,680px);
+  display:flex;flex-direction:column;justify-content:flex-end;
+  background:linear-gradient(to bottom,rgba(8,8,8,.62) 0,rgba(8,8,8,.12) 16%,rgba(8,8,8,.08) 34%,rgba(8,8,8,.72) 62%,rgba(8,8,8,.93) 82%,#0b0b0b 100%),var(--backdrop) center top/cover #0b0b0b}
+#head.hero>*{flex:none}#head.hero .badge{align-self:flex-start}
+#head.hero h1{font-size:2.3em;letter-spacing:-.02em;text-shadow:0 2px 22px rgba(0,0,0,.75)}
+#head.hero .sub{color:#ececE8;text-shadow:0 1px 12px rgba(0,0,0,.7)}#head.hero .by{color:#bdbdb8;margin-bottom:0}
+body:has(#head.hero) nav{position:absolute;left:0;right:0;z-index:3}
+body:has(#head.hero) nav .site{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+body:has(#head.hero) #theme{color:#fff;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+body:has(#head.hero) #theme button{opacity:.9}
+body:has(#head.hero) #theme button[aria-pressed=true]{background:rgba(255,255,255,.92);color:#111;box-shadow:none}
+body:has(#head.hero) main{padding-top:6vh}
+@media(max-width:600px){#head.hero{min-height:78vh;background:linear-gradient(to bottom,rgba(8,8,8,.6) 0,rgba(8,8,8,.15) 12%,rgba(8,8,8,.2) 22%,rgba(8,8,8,.8) 40%,rgba(8,8,8,.93) 70%,#0b0b0b 100%),var(--backdrop) center top/auto 46% no-repeat #0b0b0b}#head.hero h1{font-size:2em}}
+/* the prompt builder: ```prompt in the Markdown */
+.promptbox{margin:1.6em 0;border-radius:12px;background:#141414;color:#e6e6e1;font-size:14px}
+.promptbox select,.promptbox input{font:inherit;color:#fff;background:#2b2b2b;border:1px solid #3a3a3a;border-radius:7px;padding:.28em .6em;max-width:100%}
+.promptbox .pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:11px 14px;background:#1d1d1d;color:#aaa;border-radius:12px 12px 0 0}
+.promptbox .pick input{display:none;flex:1;min-width:12em;border-color:#c96442}.promptbox .pick input.show{display:block}
+.promptbox .st{margin-left:auto;font-size:12.5px;display:flex;gap:.5em;align-items:center;white-space:nowrap}
+.promptbox .st i{width:8px;height:8px;border-radius:50%;background:#d6a400}.promptbox .st.built i{background:#3fbf62}.promptbox .st a{color:#9cc8ff}
+.promptbox pre{margin:0;padding:13px 14px;background:none;color:inherit;font:13px/1.55 'Geist Mono',ui-monospace,monospace;white-space:pre-wrap;border-radius:0}
+.promptbox pre em{font-style:normal;color:#ffb38a}
+.promptbox .act{display:flex;gap:8px;padding:10px 14px;border-top:1px solid #2a2a2a;align-items:center;flex-wrap:wrap;font-size:13px}
+.promptbox .act button,.promptbox .act a{font:inherit;cursor:pointer;background:none;border:1px solid #3a3a3a;color:#ddd;border-radius:7px;padding:.3em .8em;text-decoration:none}
+.promptbox .open{display:inline-flex;border-radius:7px;overflow:hidden;background:#c96442}
+.promptbox .open a{border:0;border-radius:0;background:none;color:#fff;font-weight:600}.promptbox .open a:hover{background:#d97452}
+.promptbox .open label{position:relative;display:grid;place-items:center;width:2em;color:#fff;border-left:1px solid rgba(255,255,255,.35);cursor:pointer}
+.promptbox .open label:hover{background:#d97452}
+.promptbox .open select{position:absolute;inset:0;opacity:0;cursor:pointer;padding:0;border:0}
+.promptbox .act .say{margin-left:auto;font-size:12px;color:#8a8a85}
+.spark{display:inline-block;width:.95em;height:.95em;vertical-align:-.1em;margin-right:.45em;fill:currentColor}
+.parts a.cta{margin-left:auto;background:#c96442;color:#fff;border-radius:999px;padding:.25em 1em;font-weight:600;text-decoration:none}
+.parts a.cta:hover{background:#d97452}
+footer.legal{max-width:46rem;margin:0 auto;padding:0 24px 6vh;font-size:.8em;color:var(--soft)}footer.legal a{color:var(--soft)}
+/* the parts of this article: the text, the recipe, the builds */
+.parts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:15px;margin:0 0 3em;padding:0 0 .9em;border-bottom:1px solid var(--line)}
+.parts .of{color:var(--soft);margin-right:.6em}.parts .of a{color:var(--ink);font-weight:700}
+.parts a.tab{color:var(--soft);padding:.25em .8em;border-radius:999px;text-decoration:none}
+.parts a.tab:hover{color:var(--ink);background:var(--code)}
+.parts a.tab.on{color:var(--bg);background:var(--ink)}
+.parts a.tab small{font-size:.85em;opacity:.7;margin-left:.35em}
+#head.hero+.parts{margin:0 calc(50% - 50vw) 3.4em;padding:0 max(24px,calc(50vw - 23rem + 24px)) 1.3em;background:#0b0b0b;border:0}
+#head.hero+.parts a.tab{color:#c9c9c4}#head.hero+.parts a.tab:hover{color:#fff;background:rgba(255,255,255,.12)}
+#head.hero+.parts a.tab.on{color:#111;background:#fff}
+.badge{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:#e2382b;color:#fff;
+  padding:2px 8px;border-radius:3px;margin-bottom:18px}
+h2{font-size:1.6em;margin:2.8em 0 .6em;line-height:1.25;letter-spacing:-.01em}h3{font-size:1.15em;margin:2.2em 0 .5em;line-height:1.3}
+h2,h3{scroll-margin-top:1.2em}html{scroll-behavior:smooth}
+h4,h5,h6{font-size:1em;margin:1.4em 0 .3em}
+p,ul,ol,table,pre,blockquote,figure{margin:0 0 1.1em}
+ul,ol{padding-left:1.3em}li{margin:.25em 0}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+strong{font-weight:700}
+code{font:.86em 'Geist Mono',ui-monospace,monospace;background:var(--code);padding:.08em .3em;border-radius:3px}
+pre{background:var(--code);padding:14px 16px;border-radius:5px;overflow-x:auto;font-size:.9em;line-height:1.45}pre code{background:none;padding:0}
+blockquote{margin:1.6em 0;padding-left:1.1em;border-left:3px solid #e2382b;font-style:italic;font-size:1.08em}
+blockquote.note{font-style:normal;font-size:.85em;background:var(--mark);border-left-color:#d6a400;padding:.8em 1em}
+blockquote.note p{margin:0 0 .3em}blockquote.note ol{margin:0}
+figure{margin:2em 0}figure img,figure video{display:block;width:100%;height:auto;border-radius:4px;background:#000}
+figure .gamebar{position:relative;height:1.9em;margin-top:6px;border-radius:4px;background:var(--code);overflow:hidden;font-size:.72em;line-height:1.9em;color:var(--ink)}
+figure .gamebar[hidden]{display:none}
+figure .gamebar i{position:absolute;inset:0 auto 0 0;width:0;background:#c96442;opacity:.55;transition:width .2s}
+figure .gamebar span{position:relative;padding:0 .8em}
+figure iframe{display:block;width:100%;aspect-ratio:4/3;border:0;border-radius:4px;background:#000}
+figcaption{font-size:.8em;color:var(--soft);margin-top:.6em;line-height:1.45}
+.big{margin-left:calc(50% - min(30rem,48vw));margin-right:calc(50% - min(30rem,48vw))}
+table{border-collapse:collapse;width:100%;font-size:.9em;line-height:1.45;display:block;overflow-x:auto}
+th{text-align:left;border-bottom:1.5px solid var(--ink);padding:.4em .6em .4em 0;vertical-align:bottom}
+td{border-bottom:1px solid var(--line);padding:.4em .6em .4em 0;vertical-align:top}
+/* contents: a list in the text on small screens, a minimap at the side on wide ones */
+details.toc{font-size:.88em;margin:0 0 2.2em;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.6em 0}
+details.toc summary{cursor:pointer;color:var(--soft)}details.toc ol{list-style:none;padding:0;margin:.6em 0 .2em}
+details.toc li{margin:.3em 0}details.toc li.s{padding-left:1.2em;font-size:.95em}details.toc a{color:var(--ink)}
+#minimap{display:none}
+@media(min-width:1180px){
+#minimap{display:block;position:fixed;top:50%;transform:translateY(-50%);right:max(10px,calc(50% - 30rem - 232px));z-index:5;
+  max-height:86vh;overflow:hidden;padding:8px 6px 8px 10px;border-radius:6px}
+#minimap a{display:flex;align-items:center;justify-content:flex-end;gap:9px;height:17px;color:var(--soft);font-size:12px;line-height:1;
+  white-space:nowrap;text-decoration:none}
+#minimap a span{opacity:0;max-width:180px;overflow:hidden;text-overflow:ellipsis;transition:opacity .15s}
+#minimap a i{flex:none;display:block;width:18px;height:2px;border-radius:1px;background:var(--line);transition:background .15s,width .15s}
+#minimap a.s{height:12px}#minimap a.s i{width:9px}#minimap a.s span{font-size:11px}
+#minimap a.on i{background:#e2382b;width:26px}#minimap a.s.on i{width:15px}#minimap a.on span{color:var(--ink)}
+#minimap a.read i{background:var(--soft)}#minimap a.on i{background:#e2382b}
+#minimap:hover{background:var(--bg);box-shadow:0 0 0 1px var(--line)}#minimap:hover a span{opacity:1}#minimap a:hover{color:var(--ink)}
+}
+@media(min-width:1180px){details.toc{display:none}}
+.todo{background:var(--mark);padding:.5em .8em;border-radius:4px;font-size:.85em}
+.meta{font-size:.85em;color:var(--soft)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px;margin:1em 0 2.5em}
+.card{display:block;color:inherit}.card:hover{text-decoration:none}.card:hover b{color:var(--accent)}
+.card img,.card video{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:4px;background:#000;display:block}
+.card .ph{width:100%;aspect-ratio:4/3;border-radius:4px;background:var(--code);display:grid;place-items:center;color:var(--soft);font-size:.8em}
+.card b{display:block;margin-top:.5em;font-size:.95em}.card span{display:block;font-size:.78em;color:var(--soft);line-height:1.4}
+.pager{display:flex;justify-content:space-between;gap:20px;margin-top:4em;font-size:.9em;border-top:1px solid var(--line);padding-top:1em}
+.buildmd{margin:3em 0 0;border-top:1px solid var(--line)}
+dl.facts{display:grid;grid-template-columns:max-content 1fr;gap:.3em 1.2em;font-size:.9em;margin:0 0 2em}dl.facts dt{color:var(--soft)}dl.facts dd{margin:0}
+</style><meta name="description" content="I wrote down how DOOM behaves, without any code. Now agents build it for any platform, in any variant I can describe."><link rel="canonical" href="https://danielhauschildt.com/posts/20261221152000-can-it-generate-doom/"><meta property="og:type" content="article"><meta property="og:title" content="Can it generate DOOM?"><meta property="og:description" content="I wrote down how DOOM behaves, without any code. Now agents build it for any platform, in any variant I can describe."><meta property="og:url" content="https://danielhauschildt.com/posts/20261221152000-can-it-generate-doom/"><meta name="author" content="Dr. Ing. Daniel Hauschildt"><meta property="article:published_time" content="2026-12-21"><meta property="og:image" content="https://danielhauschildt.com/posts/20261221152000-can-it-generate-doom/fig/variant-wall.png"><meta name="twitter:card" content="summary_large_image"></head><body><nav><a class="site" href="/">Dr. Ing. Daniel Hauschildt</a><div id="theme" role="group" aria-label="Theme"><button type="button" data-t="system" title="Follow the system" aria-label="Follow the system"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="8" rx="1.2"/><path d="M6 13.5h4M8 11v2.5"/></svg></button><button type="button" data-t="light" title="Light" aria-label="Light"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg></button><button type="button" data-t="dark" title="Dark" aria-label="Dark"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 9.6A5.6 5.6 0 0 1 6.4 2.8a5.6 5.6 0 1 0 6.8 6.8z"/></svg></button></div></nav><main><div id="head" class="hero" style="--backdrop:url(fig/backdrop.jpg?v=a79f2f2d0d)"><h1>Can it <s>run</s> generate DOOM?</h1><p class="sub">I wrote down how DOOM behaves, without any code. Now agents build it for any platform, in any variant I can describe.</p><p class="by">Dr. Ing. Daniel Hauschildt · First published December 21, 2026 · Last edited December 25, 2026</p></div><div class="parts"><a class="tab on" href="index.html">Article</a><a class="tab" href="recipe/index.html">Recipe<small>16</small></a><a class="tab" href="builds/index.html">Builds<small>30</small></a><a class="cta" href="index.html#build-it-yourself"><svg class="spark" viewBox="0 0 16 16"><path d="M8 0l1.2 5.1L13.7 2.3 10.9 6.8 16 8l-5.1 1.2 2.8 4.5-4.5-2.8L8 16l-1.2-5.1-4.5 2.8 2.8-4.5L0 8l5.1-1.2L2.3 2.3l4.5 2.8z"/></svg>Build your own</a></div><div id="post" data-repo="DanielHauschildt/doom-recipe"><p><strong>TL;DR:</strong> I described how DOOM behaves in 16 chapters of plain text, with no code. Fresh agents built the game from that text more than 30 times: without an operating system, on the Commodore 64, in Fortran and in 16 variants. Then I changed 28 rules in the text, like stronger gravity and a tougher imp, and didn't tell the agent. Its build played my rules, not the DOOM the model remembers. So I'd rather keep the recipe than the code.</p>
+<blockquote>
+<p><strong>"I think in the future you don't store source code anymore. You just store the spec and you just generate."</strong></p>
+<p>Me, on <a href="https://www.youtube.com/watch?v=LwOfdlSL9Wc">our podcast</a>, October 26, 2026</p>
+</blockquote>
+<p>That's easy to say, so I wanted to see if it holds up. And I tried it with the game that people try everything with.</p>
+<p>DOOM is only the example here. The idea is about any program whose rules you can write down.</p>
+<p>For decades the question was "can it run DOOM?" There's a whole archive for it, <a href="https://canitrundoom.org">canitrundoom.org</a>, with 229 projects when I looked. Some of them are amazing:</p>
+<ul>
+<li><strong>In a PDF.</strong> <a href="https://github.com/ading2210/doompdf">DoomPDF</a> draws the game with text fields, and you play it in the document.</li>
+<li><strong>In TypeScript types.</strong> Dimitri Mitropoulos worked on it for <a href="https://socket.dev/blog/typescript-types-running-doom">a year and a half</a>. The type checker went through 177 terabytes of types, and the first picture took 12 days.</li>
+<li><strong>On a pregnancy test.</strong> Foone Turing had to <a href="https://gizmodo.com/yes-you-can-run-doom-on-an-electronic-pregnancy-test-b-1844977957">replace the screen and the chip</a> to make it playable, so it's mostly the shell. It still counts for me.</li>
+<li><strong>On a lawnmower.</strong> Husqvarna shipped it in 2024 as <a href="https://www.tomshardware.com/video-games/doom-comes-to-lawnmowers">an official update</a> for its robotic mowers.</li>
+<li><strong>On gut bacteria.</strong> A PhD student at MIT worked out how to use <a href="https://www.popsci.com/science/doom-e-coli-cells/">E. coli cells as the screen</a>. One picture would take almost 9 hours.</li>
+</ul>
+<p>I love these projects. What they share is that the game stays the same, and somebody puts a lot of work into bringing its code to one more place.</p>
+<p>Now agents write the code, so I think there's a new question: <strong>can it generate DOOM from a spec?</strong> If I describe exactly how the game behaves, can an agent generate the whole program from that text specification, for any platform? And if I change the specification, do I get a different DOOM?</p>
+<p>It can, and I do. From one text specification I have more than 30 builds: a side-scroller, a racing game, a turn-based one for the Commodore 64, one that replaces the BIOS of a PC, and one where a neural network computes the game.</p>
+<figure class="big"><img src="fig/variant-wall.png?v=c5e5c01df4" alt=""><figcaption>One recipe, 16 variants. Every picture comes from a build that an agent wrote from the text.</figcaption></figure>
+<h2 id="why-not-just-ask-for-doom">Why not just ask for DOOM?</h2>
+<p>You can, and I tried it. One agent got the game files and no recipe. Its task was to build the engine from what it knows about DOOM. The game it built was good. It played 7 of the 8 recordings in the game files in step with the original. None of its pictures matched the original exactly. With the recipe, at least 99% of them did in every recording.</p>
+<p>That was closer than I expected, so I looked at why. The model knows DOOM almost by heart. I asked Claude Opus 5.5 for the table of all 967 animation steps of the game, with no tools and no files. All but 6 rows matched the original.</p>
+<p>So DOOM is the easy case, and for DOOM's own rules the 16 chapters matter less than I thought. I built two variants again and left the chapters out. The agents got only the text of the variant.</p>
+<ul>
+<li><strong>Top-down:</strong> on six recordings, the player was in the same place, with the same health and the same kills, as in the build from the full recipe. I compared only the player, and positions only in whole map units.</li>
+<li><strong>Hell Rally:</strong> here I compared all eight racers exactly, on one recording. The two builds drove the same race for seven seconds and then drifted apart. I traced that to five causes. Three were things only the chapters hold: a table for one edge case, the exact sine tables and the order of two steps at the start of a level. One was a sentence of mine that can be read in two ways, and one was a bug in the build from the full recipe. With all five removed in test copies, the two races were the same for two minutes, step by step.</li>
+</ul>
+<p>The picture changes with rules the model can't know. Hell Rally is my invention. I gave two agents the game files and the same paragraph about it, with no recipe. Both built a racing game. I compared 40 rules in their reports and code. 7 were the same. 30 followed the same idea with different numbers, and 3 worked in a different way. So one paragraph gave me two different games.</p>
+<p>Then two agents got the full recipe with the Hell Rally variant. Their builds differed in three places: two more sentences I had written unclearly, and the bug from above. With those three fixed in a test copy, all eight racers drove the same race for two minutes, step by step.</p>
+<p>That's what the recipe is for. DOOM is my example here, and it's a friendly one, because the model can fill in most of the base game by itself. It can't fill in the rules I made up. And for a product nobody knows, every rule is made up.</p>
+<p>I see three ways to keep a program today:</p>
+<ul>
+<li><strong>A prompt.</strong> It's quick and fine for a first version. But a prompt is a short recipe that you throw away. Everything it leaves open, the agent decides, and those decisions exist only in the code that came out. Ask again and you get other decisions.</li>
+<li><strong>Code that an agent edits.</strong> Most teams work this way now. The agent is fast, but the behavior still lives in one language, on one platform, with one history.</li>
+<li><strong>A recipe.</strong> The rules are written down in one place. I change them there, and I can check every build against the text and against the other builds. When two builds disagree, I know which sentence to fix.</li>
+</ul>
+<h2 id="i-changed-28-rules-and-never-touched-the-code">I changed 28 rules and never touched the code</h2>
+<p>Here's a small example of what that means. I made gravity stronger. I took one pellet out of the shotgun, gave the imp more health and made the doors close sooner. 28 rules in total, and all of them in the text.</p>
+<p>Then an agent built the game from it. All 28 changes were in there, spread over 21,000 lines of Rust, and I never had to find out where.</p>
+<p>Normally this goes differently. You change one behavior, and somebody has to find every place in the code where the old one lives. They miss one. The old path stays in, just in case. Then you do the same again for web, and again for mobile.</p>
+<h2 id="your-codebase-is-one-instance">Your codebase is one instance</h2>
+<p>A codebase is one language, one platform and one history. The behavior is in there somewhere, mixed with old decisions, workarounds and things nobody dares to delete. If you want to know what the program should do, you read what it does and guess which parts were on purpose.</p>
+<p>Agents write and edit that code much faster now, and for most teams that's the way of working today: the code stays, and an agent changes it. But as long as the code is the truth, every change is still a search through it.</p>
+<p>So I turned it around. For me, a spec is a recipe for a program. I keep the recipe, and the code is one thing you can make from it.</p>
+<p>I mean "recipe" literally. A cooking recipe doesn't tell you which pan to use or how to hold the knife. It says what goes in and what should come out. Follow it exactly, and you get the dish. Write "vegan" in the margin, and you get a variant, but still the same dish. It works on a gas stove, in an oven or over a campfire. And if the cake comes out dry, you don't fix that cake. You fix the recipe, and every cake after it is better. Nobody stores the cake.</p>
+<h2 id="the-recipe">The recipe</h2>
+<p>I picked DOOM because it's unforgiving. The game files contain recorded demos, and a demo is only the player's inputs. Get one rule wrong, and the marine walks into a wall while the recording thinks he's fighting.</p>
+<p>I made the recipe with agents, from <a href="https://github.com/id-Software/DOOM">id Software's GPL release of the source</a>. It has <a href="recipe/index.html">16 chapters, about 87,500 words</a>, plus data tables. It says when a monster wakes up, how a door moves and how much damage a shotgun does. The chapters are the steps, and the tables are the list of ingredients with their amounts: how fast a monster is and how much health it has. There is no code in it. And unlike in cooking, nothing is left "to taste". It's exact down to the random numbers.</p>
+<p>For every build, a fresh agent (Claude Opus 5.5 in Claude Code) gets the recipe, the free <a href="https://freedoom.github.io">Freedoom</a> game files and a short build file that names the language and the platform. It works in a sandbox and doesn't see the original source or any other build.</p>
+<h2 id="fix-it-once">Fix it once</h2>
+<p>My first Rust build came back with 16 points where the recipe was unclear or wrong. One was about stairs. When a staircase rises in DOOM, it hurts whoever gets squeezed, and the recipe had that wrong.</p>
+<p>In a codebase you fix that in one program. Here I fixed the text, and every build since then starts with the right stairs, in Rust, in Fortran and in assembly.</p>
+<p>The builds also check each other. Five engines, written separately in three languages, draw identical pictures at every moment I compared in two demos. If one is the odd one out, either the build is wrong or the text is open. <a href="builds/forth.html">Forth</a> played a different game after about half a minute of one demo, and that's most likely a bug in Forth. But the builds also disagreed about the melting screen between two levels when a demo runs at full speed. Some show it and some skip it, and the recipe allows both. That one is on me, and it's still on my list.</p>
+<p>Old paths go away too. A fresh build doesn't know about the flag for the customer who left or the workaround for a browser nobody uses. If a rule is gone from the text, nobody carries it over. What a build adds on top can even be useful. To prove that the game can never hang, the agent of my Rattle build (more on that below) added limits for broken cases where the original could loop forever. The recipe doesn't have those limits, and none of the recordings reach them.</p>
+<h2 id="is-the-code-right">Is the code right?</h2>
+<p>I wrote before that building is more or less solved for me, and that validation is where my time goes. A recipe helps exactly there, because now there's something to validate against. Without it you can check whether the code works. With it you can check whether it's right.</p>
+<p>In the Rust build, reviewer agents compared the code with the recipe, chapter by chapter and rule by rule. They found mistakes in rules the demos never touch, like a lift in an older version of the game. The demos had played the same before and after, so they would never have shown it.</p>
+<p>You can go further and prove it. <a href="https://github.com/anthropics/rattle">Rattle</a> is a new language, close to Rust, where the compiler checks proofs. I had an agent <a href="https://github.com/DanielHauschildt/doom-builds/tree/main/heldout-rattle-rt">build the whole engine in it</a>, and rules from the recipe became contracts. One of them says that a fixed-point multiplication gives the lowest 32 bits of a × b / 65536, rounded down. We broke that multiplication in a copy to see what happens, and the proof check refused it.</p>
+<p>Today it's proved that the game logic and the drawing can't crash on an overflow or a bad index, and that it can't hang. The math, the random numbers, the geometry and the movement of doors, lifts and floors are proved against the recipe's rules. Monsters, collision and sight are not there yet.</p>
+<p>That build cost about $180, and somebody still has to check that a contract says the same as the text. I wouldn't do it for everything. For money, permissions or anything safety-related, I'd want it.</p>
+<p>A cheaper check sits one level lower. In my <a href="https://github.com/DanielHauschildt/doom-builds/tree/main/heldout-zerolang">zerolang build</a>, a verifier reads the finished machine code before it runs. It shows that the program stays inside its memory and only makes the system calls I allowed. It doesn't say the game is right, though. One of its eight demos still drifts away in a chain of exploding barrels.</p>
+<h2 id="as-many-dooms-as-i-can-describe">As many DOOMs as I can describe</h2>
+<p>If the behavior is text, a new version is a few pages about what's different. I call that a variant. It's the note in the margin of the recipe, and notes can be combined, like vegan and gluten-free. These are the ones I've built so far:</p>
+<h3 id="a-different-game">A different game</h3>
+<ul>
+<li><a href="builds/topdown.html">Top-down shooter</a>: seen straight from above, and you aim separately from where you walk.</li>
+<li><a href="builds/sidescroller.html">Side-scroller</a>: every level is one route, cut open from the side, and you run and jump through it.</li>
+<li><a href="builds/hellrally.html">Hell Rally</a>: a race against seven monsters, with rockets and slicks of gore.</li>
+<li><a href="builds/roguelike.html">Roguelike</a>: one life, and monsters and items are shuffled in every run.</li>
+<li><a href="builds/horde.html">Horde</a>: reach the exit, then hold it against six waves.</li>
+</ul>
+<h3 id="different-rules">Different rules</h3>
+<ul>
+<li><a href="builds/timeloop.html">Time loop</a>: the level starts again and again, and your earlier runs fight beside you.</li>
+<li><a href="builds/turnbased.html">Turn-based</a>: the world waits for your next move.</li>
+<li><a href="builds/superhot.html">Hotfoot</a>: time almost stands still until you move or shoot.</li>
+<li><a href="builds/stealth.html">Stealth</a>: the dark hides you, and noise carries only so far.</li>
+<li><a href="builds/possession.html">Possession</a>: take over a wounded monster and fight as it.</li>
+<li><a href="builds/necromancer.html">Necromancer</a>: dead monsters rise and fight for you.</li>
+<li><a href="builds/colorwar.html">Color War</a>: you shoot color, and nobody dies.</li>
+<li><a href="https://github.com/DanielHauschildt/doom-recipe/blob/main/variants/speedrun.md">Speedrun</a>: race the ghost of your own best run.</li>
+</ul>
+<h3 id="a-different-look">A different look</h3>
+<ul>
+<li><a href="builds/noir.html">Noir</a>: black and white, and only red survives. That one is just 330 words.</li>
+<li><a href="builds/views.html">Views</a>: the same game from behind, at an angle or from above.</li>
+<li><a href="builds/fast-relaxed.html">Relaxed display</a>: the same game with slightly looser pictures, so it can be drawn faster.</li>
+</ul>
+<p>The top-down shooter and the side-scroller are my favorites.</p>
+<figure class="big"><img src="fig/conversions-topdown-sidescroller.png?v=ff62093e93" alt=""><figcaption>The top-down shooter (Overhead) and the side-scroller (Crosscut).</figcaption></figure>
+<p>And they combine. A variant doesn't know about languages or platforms, so stealth exists in Rust and in Fortran, and the turn-based one in Rust, in Fortran and on the Commodore 64. Every new variant can go to every platform, and every new platform can get every variant. I can't think of a point where this list would be finished. The limit is what somebody can describe.</p>
+<p>To be fair, for one program a patch is shorter. But a patch changes one program, and a variant changes every program you build from the recipe.</p>
+<p>It's also a different kind of writing. This is how the text for the top-down shooter starts: "The game is always seen straight down, north up." And a bit later: "The body always faces where it aims, and it shoots where it faces." A game designer can write that sentence, or read it and say it's wrong. For a patch, the same person would first have to find the code for the camera, the movement and the aiming. The finer details, like how fast the marine speeds up, can be worked out with an agent.</p>
+<h2 id="porting-without-a-port">"Porting" without a port</h2>
+<p>This is where the new question meets the old one. Every project at the top of this article started from code, and somebody had to bring that code to a new place. Here nobody ported anything. Each agent got the same recipe and wrote the game for its platform from scratch.</p>
+<p><strong>For me, this is the first proof that you can bring a whole program to almost any platform from its description alone.</strong></p>
+<h3 id="without-an-operating-system">Without an operating system</h3>
+<ul>
+<li><a href="builds/x86.html">x86</a>: the PC boots straight into the game, in hand-written assembly.</li>
+<li><a href="builds/arm64.html">arm64</a> and <a href="builds/riscv.html">RISC-V</a>: the same idea on two other processors, also in assembly.</li>
+<li><a href="builds/firmware.html">PC firmware</a>: the game replaces the BIOS. You turn the computer on, and DOOM is the first thing that runs.</li>
+</ul>
+<h3 id="on-unusual-machines">On unusual machines</h3>
+<ul>
+<li><a href="builds/c64.html">Commodore 64</a>: the turn-based variant in 6502 assembly, with a 16 MB memory expansion.</li>
+<li><a href="builds/neural.html">A neural network</a>: the game logic is one fixed network with 1,178 layers and 8.35 million weights. Nobody trained it, it was built from the rules. DOOM needs 35 steps per second and this one manages about one, so you play in slow motion.</li>
+<li><a href="builds/wgsl.html">The GPU</a>: the game logic runs in compute shaders. It still has a bug: its recorded demo drifts away from the original after about 12 seconds.</li>
+<li><a href="builds/hellforge.html">The browser</a>: about 14,500 lines of hand-written WebAssembly.</li>
+</ul>
+<h3 id="in-languages-nobody-would-pick-for-it">In languages nobody would pick for it</h3>
+<ul>
+<li><a href="builds/fortran.html">Fortran</a>, <a href="builds/forth.html">Forth</a>, <a href="builds/prolog.html">Prolog</a> and <a href="https://github.com/DanielHauschildt/doom-builds/tree/main/heldout-rattle-rt">Rattle</a>, next to the normal one in <a href="builds/rust.html">Rust</a>.</li>
+<li><a href="https://github.com/DanielHauschildt/doom-builds/tree/main/heldout-blood">Blood</a>: a new language that is still in pre-alpha. The agent learned it from the guide that comes with the compiler.</li>
+<li><a href="https://github.com/DanielHauschildt/doom-builds/tree/main/heldout-zerolang">zerolang</a>: not a language at all. The agent typed about 30,000 machine instructions as hex bytes, and a verifier checked every byte before it ran. Seven of the eight demos stay in step. In the eighth, a chain of exploding barrels goes differently.</li>
+</ul>
+<h3 id="on-your-own-graphics-card">On your own graphics card</h3>
+<p>You can try one right here. The whole game runs in WebGPU shaders. The agent named its build Lumen.</p>
+<figure class="big"><iframe src="play/index.html" title="Lumen, a WebGPU engine for the Freedoom files" allow="autoplay; fullscreen" loading="lazy"></iframe><figcaption>Click Play, then click the picture so it gets the keys. Move and turn with the arrow keys, shoot with Ctrl, open doors with Space, open the menu with Esc. It needs a browser with WebGPU and has no music.</figcaption></figure>
+
+<p>To be fair, the machines are emulated so far. I haven't put the firmware on a real PC or the Commodore version on a real Commodore.</p>
+<p>Most rebuilds cost $22 to $43, and the ones for special platforms $42 to $80. These are calculated prices, and I explain them <a href="#how-i-calculated-the-costs">at the end</a>.</p>
+<h2 id="it-works-as-a-circle">It works as a circle</h2>
+<p>DOOM already existed, so I went from code to recipe. When you develop something new, I think it's a circle:</p>
+<ol>
+<li><strong>Start with an idea</strong>, even if it's only a few sentences.</li>
+<li><strong>Draft the recipe</strong> together with an agent. It will have gaps.</li>
+<li><strong>Build an instance</strong> and use it.</li>
+<li><strong>Bring back what you learned.</strong> Fixes, missing rules and things that don't feel right go into the recipe.</li>
+<li><strong>Update the instance or build a new one.</strong> Or build three different ones and compare them.</li>
+</ol>
+<p>The first instance shows you what you forgot to decide, so the text doesn't have to be perfect when you start.</p>
+<p>I've done a small version of this with a <a href="https://github.com/DanielHauschildt/doom-recipe/blob/main/variants/speedrun.md">speedrun mode</a>, where you race the ghost of your own best run. The original game doesn't have that, so there was nothing to copy. Before building it, I let a fresh agent read the draft and list what it would have to guess. It found 17 places and one contradiction: I wanted a gray ghost, but a shadowy figure in DOOM has no color. With that fixed in the text, the build took 69 minutes. And it showed two more places where the text should be clearer, so that's the next round.</p>
+<p>This also changes what you review. The change to the health pack, for example, looks like this:</p>
+<ul>
+<li><strong>Before:</strong> stimpack, 10 health</li>
+<li><strong>After:</strong> stimpack, 15 health</li>
+</ul>
+<p>Everybody on the team can read that and have an opinion. From there an agent builds everything new. So far I've always done it that way. Updating the code you already have from that small diff is one of <a href="#what-i-want-to-try-next">my next steps</a>.</p>
+<p>What I like most is what's left at the end. You have a program, and you also have everything you learned about the idea, written down so that it can be built again. Today most of that sits in people's heads, in old tickets and in code nobody wants to touch.</p>
+<h2 id="doesn-t-the-model-just-remember-doom">Doesn't the model just remember DOOM?</h2>
+<p>Yes, and better than I thought when I started. DOOM is one of the best-known games there is, and its source has been public for decades. That's why the build <a href="#why-not-just-ask-for-doom">without the recipe</a> came out so well.</p>
+<p>You can see it in the code, too. The builds I checked name their functions like id's source does, such as <code>P_TryMove</code> for moving a thing, although the recipe never uses those names. The zerolang build uses 318 of them.</p>
+<p>So DOOM is only the example in this article. It doesn't prove that a model needs a recipe to build DOOM. It shows what happens when the rules live in a text: builds agree with each other, a change is one edit, and the same rules run on any platform. The build with my 28 changes played my rules, not the ones the model remembers.</p>
+<p>The real test is a game or an app the model hardly knows. There the model can't fill in anything. That's one of <a href="#what-i-want-to-try-next">my next steps</a>.</p>
+<h2 id="what-i-haven-t-shown">What I haven't shown</h2>
+<ul>
+<li><strong>One run per test.</strong> Each build is a single run, and builds by the same model differ from run to run. The comparisons between builds are small, too: one build per setup, and for Hell Rally one recording on one level.</li>
+<li><strong>Every build is new code</strong> and can have new bugs. You still have to check what comes out.</li>
+<li><strong>It's a game.</strong> There's no customer data to migrate and nobody is online while you rebuild.</li>
+<li><strong>The big recipe came from existing code.</strong> I've only gone around the circle with variants on top of it. A whole product that starts from an idea is probably harder.</li>
+<li><strong>Agents can say no.</strong> Two of my first eight platform agents stopped because they didn't want to copy an existing game, even a renamed one. I then described it as an engine for the Freedoom files with its own name, and none of the next 23 declined. The law is a separate question. As I understand it, copyright protects code and art, and patents protect function, so check both if you describe somebody else's product.</li>
+</ul>
+<h2 id="what-i-want-to-try-next">What I want to try next</h2>
+<p>None of this is done yet. These are the ideas I find most interesting.</p>
+<p><strong>Code as an artifact.</strong> Nobody edits a compiled file by hand. You change the source and compile again. I want to treat code the same way: nobody touches it, and every change starts in the recipe. Building everything new for one changed number is a waste, though. So the next experiment is a patch that comes from the recipe. The agent gets a finished build and only the diff of the text, and it updates the code. Then I compare the result with a fresh build. If both play the same, small changes become cheap, and a fresh build from time to time clears out what piled up.</p>
+<p><strong>A source map between recipe and code.</strong> In the browser, a source map leads you from the compiled JavaScript back to the line you wrote. I want that for a recipe, in both directions:</p>
+<ul>
+<li><strong>From recipe to code:</strong> click on a rule and see where each build implements it. If you change the rule, you know what has to change.</li>
+<li><strong>From code to recipe:</strong> click on a line and see which rule it comes from. If something behaves wrong, you see if the code or the rule is wrong.</li>
+<li><strong>What's left over:</strong> a rule without code was forgotten. Code without a rule is something the agent made up, or a gap in the recipe.</li>
+</ul>
+<p>Some agents already started with this, and their build file didn't ask for it. The top-down build has almost 200 comments that point to a section of the recipe, like "01 §2.2". The Fortran build has none. So the next step is to ask for it and check it.</p>
+<p><strong>A recipe that finds its own gaps.</strong> Let several agents build the same text, compare the results, and turn every disagreement into a question about the recipe. I did that by hand with the melting screen. It could run after every change.</p>
+<p><strong>Mixing variants.</strong> Stealth and turn-based. Noir and the side-scroller. Today a variant can build on one other variant. I want to combine any two, and have an agent tell me where their rules contradict each other before anything is built.</p>
+<p><strong>Smaller models.</strong> All my builds ran on one big model. If the recipe is precise enough, a smaller and cheaper one should be able to follow it. It would also be a good measure of a recipe: the better the text, the smaller the model that can build from it. A good cooking recipe works for a beginner, too.</p>
+<p><strong>More proofs.</strong> Monsters, collision and sight are still missing. With a source map, you could even see for each rule if it's only written down, tested or proved.</p>
+<p><strong>Real hardware.</strong> I want to start the firmware on a real PC.</p>
+<p><strong>Something the model doesn't know.</strong> DOOM is one of the best known programs in the world, and its source code is surely part of what the model learned. The 28 changes show that it follows the text anyway, but the harder test is a program it can't remember. That could be a small game hardly anybody knows, or a product whose source code was never public. I'd use the same test as with DOOM: one build with the recipe and one from memory. The worse the one from memory is, the more the recipe did.</p>
+<p><strong>Starting from an idea.</strong> This is the one I care about most: a recipe that doesn't come from existing code, and that goes around the whole circle for a product people use every day.</p>
+<p>If this works, I think the recipe becomes the place where a team works together. Designers, product people and engineers change the same text, agents keep every version up to date, and you can always ask why the program does what it does.</p>
+<h2 id="where-i-d-start">Where I'd start</h2>
+<p>Think of one internal tool and five teams. Sales wants another approval step, finance wants different rounding, and one team wants it on a tablet. Today you get one tool with too many settings, or five forks that drift apart. With a recipe, the shared behavior is written down once, and each team adds a page. When the shared part changes, you change it in one place and build again.</p>
+<p>I'd ask two questions. Will there be more than one version or platform over the years? And can you write down how it should behave? If it's yes twice, start with one small tool. If your versions only differ in a few values, just use settings.</p>
+<h2 id="build-it-yourself">Build it yourself</h2>
+<p>The fastest way is one prompt. Pick a game and a machine, or describe your own, and hand the prompt to your agent.</p>
+<pre><code class="language-prompt">Read the recipe at {repo}, version {version}.
+Start with README.md, then spec/00-conventions.md.
+Build a complete, playable engine {platform}.
+{rules}
+Get the Freedoom game files from https://github.com/freedoom/freedoom/releases/download/v0.13.0/freedoom-0.13.0.zip
+Where the recipe differs from what you know about DOOM, follow the recipe.
+Test it with the recordings inside the game files. Then tell me how to start it
+and where the text was unclear.
+</code></pre>
+<p>A green dot means I built that pair, so you can compare yours with mine.</p>
+<p>Or do it by hand. You can make all of this from scratch with the same files I used. The recipe is public: <a href="https://github.com/DanielHauschildt/doom-recipe">github.com/DanielHauschildt/doom-recipe</a>.</p>
+<ol>
+<li><strong>Get the recipe.</strong> That's the <a href="recipe/index.html">16 chapters</a> in <code>spec/</code> and the <a href="recipe/index.html#the-data-tables">tables</a> in <code>data/</code>.</li>
+<li><strong>Pick a <a href="recipe/index.html#the-variants">variant</a></strong>, or write your own. Each one is a Markdown file in <code>variants/</code>. If it says "Builds on" at the top, take that second file too. For the original game, you don't need one.</li>
+<li><strong>Download <a href="https://github.com/freedoom/freedoom/releases/download/v0.13.0/freedoom-0.13.0.zip">Freedoom 0.13</a></strong> for the levels, pictures and sounds. It's free, from the <a href="https://freedoom.github.io">Freedoom project</a>.</li>
+<li><strong>Give it all to your agent</strong> in an empty folder, and say which language and platform you want.</li>
+</ol>
+<p>The task can be short. For the top-down shooter it could look like this:</p>
+<pre><code>Build a complete, playable engine in Rust from the files in this folder.
+Start with spec/00-conventions.md.
+variants/topdown.md holds the new rules and wins over everything else.
+It builds on variants/views.md, which wins over spec/.
+Where the text differs from what you know about DOOM, follow the text.
+Test it with the Freedoom files, then tell me how to start it
+and where the text was unclear.
+</code></pre>
+<p>Every build page also has the build file my agent got, if you want the longer version. Plan one to two hours for a build in a common language. Yours won't have the same code as mine, but it should play the same game.</p>
+<p>If you only want to look around, take the <a href="builds/index.html">ready builds</a>. The code of every build is public too, at <a href="https://github.com/DanielHauschildt/doom-builds">github.com/DanielHauschildt/doom-builds</a>. Each folder has the build file the agent got and the code it wrote, unchanged. Each one has its own page, and most have a video. The <a href="builds/topdown.html">top-down shooter</a> and the <a href="builds/sidescroller.html">side-scroller</a> are good ones to start with.</p>
+<p>A patent discloses to exclude, and an open recipe discloses to include. So change a rule and play what comes out. If it's fun, send me the text. And if your agent found something unclear, send me that too, because then the recipe gets better for everybody.</p>
+<h2 id="how-i-calculated-the-costs">How I calculated the costs</h2>
+<p>All builds ran on Claude Opus 5.5 in Claude Code. In two of them, the agent gave a small part of the work to Claude Sonnet 5.5. I used a subscription, so I didn't pay these amounts. They are what the same tokens would cost through the API at <a href="https://platform.claude.com/docs/en/about-claude/pricing">list price</a> in December 2026, as Claude Code reports it for each build.</p>
+<table>
+<thead>
+<tr>
+<th>Claude Opus 5.5</th>
+<th>Price per million tokens</th>
+<th>The Rust build used</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>New input</td>
+<td>$4</td>
+<td>almost nothing</td>
+</tr>
+<tr>
+<td>Writing to the cache</td>
+<td>$5 or $8, depending on how long it's kept</td>
+<td>1.6 million</td>
+</tr>
+<tr>
+<td>Reading from the cache</td>
+<td>$0.20</td>
+<td>45.8 million</td>
+</tr>
+<tr>
+<td>Output</td>
+<td>$20</td>
+<td>0.7 million</td>
+</tr>
+</tbody>
+</table>
+<p>That adds up to $34 for the Rust build. Most of the tokens are cache reads, because the agent works with the same recipe and code over and over.</p>
+<p>The numbers cover only the builds. Writing the recipe, comparing the pictures and tries that didn't finish are not included.</p></div><h2>Read on</h2><ul><li><a href="recipe/index.html">The recipe</a>: every chapter and every variant, as the agents got them.</li><li><a href="builds/index.html">The builds</a>: a page for each, with its video and its build file.</li></ul><script type="application/json" id="builder-data">{"version": "spec-v9", "variants": [["doom", "DOOM", ""], ["colorwar", "Color War", "views"], ["hellrally", "Hell Rally", "views"], ["horde", "Horde", ""], ["hotfoot", "Hotfoot", ""], ["necromancer", "Necromancer", ""], ["noir", "Noir", ""], ["possession", "Possession", ""], ["relaxed-display", "Relaxed display", ""], ["roguelike", "Roguelike", ""], ["sidescroller", "Side-scroller", ""], ["speedrun", "Speedrun", ""], ["stealth", "Stealth", ""], ["timeloop", "Time loop", ""], ["topdown", "Top-down shooter", "views"], ["turnbased", "Turn-based", ""], ["views", "Views", ""]], "platforms": [["rust", "Rust", "Linux desktop", "in Rust, as a desktop program with a window (SDL2)"], ["fortran", "Fortran", "Linux desktop", "in Fortran 2018, as a desktop program with a window (SDL2)"], ["forth", "Forth", "terminal", "in Forth (gforth), drawn in a terminal"], ["prolog", "Prolog", "terminal", "in SWI-Prolog, drawn in a terminal"], ["rattle", "Rattle", "with proofs", "in Rattle (github.com/anthropics/rattle), as a desktop program with a window (SDL2), with rules of the recipe written as contracts the compiler proves"], ["wgsl", "GPU shaders", "WebGPU", "where all game logic runs in hand-written WGSL compute shaders, with a thin host"], ["wat", "WebAssembly text", "browser", "as a web page in hand-written WebAssembly text (WAT) with thin JavaScript glue"], ["x86", "x86 PC", "no operating system", "in x86 assembly for a bare PC that boots it from the BIOS, with no operating system"], ["firmware", "PC firmware", "replaces the BIOS", "in x86-64 assembly as PC firmware that replaces the BIOS"], ["arm64", "ARM64", "no operating system", "in AArch64 assembly for a bare machine (QEMU virt), with no operating system"], ["riscv", "RISC-V", "no operating system", "in RV64 assembly for a bare machine (QEMU virt), with no operating system"], ["c64", "Commodore 64", "memory expansion", "in 6502 assembly for a Commodore 64 with a 16 MB memory expansion"], ["neural", "Neural network", "one fixed network", "as one fixed neural network compiled from the rules, with a small host program"]], "built": {"arm64|doom": "builds/arm64.html", "c64|turnbased": "builds/c64.html", "rust|colorwar": "builds/colorwar.html", "rust|relaxed-display": "builds/fast-relaxed.html", "rust|doom": "builds/fast.html", "firmware|doom": "builds/firmware.html", "forth|doom": "builds/forth.html", "fortran|doom": "builds/fortran.html", "rust|hellrally": "builds/hellrally.html", "rust|horde": "builds/horde.html", "rust|necromancer": "builds/necromancer.html", "rust|noir": "builds/noir.html", "rust|possession": "builds/possession.html", "prolog|doom": "builds/prolog.html", "riscv|doom": "builds/riscv.html", "rust|roguelike": "builds/roguelike.html", "rust|sidescroller": "builds/sidescroller.html", "fortran|stealth": "builds/stealth-fortran.html", "rust|stealth": "builds/stealth.html", "rust|hotfoot": "builds/superhot.html", "rust|timeloop": "builds/timeloop.html", "rust|topdown": "builds/topdown.html", "fortran|turnbased": "builds/turnbased-fortran.html", "rust|turnbased": "builds/turnbased.html", "rust|views": "builds/views.html", "wgsl|doom": "builds/wgsl.html", "x86|doom": "builds/x86.html", "wat|doom": "builds/hellforge.html", "neural|doom": "builds/neural.html", "rattle|doom": "index.html#is-the-code-right"}, "playBytes": 33903209}</script><script>(() => {
+  // ```prompt blocks become the prompt builder: pick a variant and a machine (or write your own), get the prompt, open it
+  // in a coding agent. Placeholders: {repo} {version} {platform} {rules}. The lists come from #builder-data.
+  const AGENTS = [   // the documented link that pre-fills a prompt (a fourth entry is an app link wrapped inside it); none: copy and paste
+    ['claude-code', 'Claude Code', 'claude-cli://open?q='], ['claude', 'Claude', 'https://claude.ai/code?prompt='],
+    ['claude-app', 'Claude desktop app', 'claude://code/new?q='], ['codex', 'Codex', 'codex://new?prompt='],
+    ['copilot', 'GitHub Copilot app', 'https://github.com/copilot/app/launch?open=', 'ghapp://session/new?mode=interactive&prompt='],
+    ['cursor', 'Cursor', ''], ['gemini', 'Gemini CLI', ''],
+    ['windsurf', 'Windsurf', ''], ['other', 'another agent', '']];
+  function promptBoxes(post) {
+    const e = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    const D = JSON.parse((document.getElementById('builder-data') || {}).textContent || '{"variants":[],"platforms":[],"built":{}}');
+    const url = post.dataset.repo ? 'https://github.com/' + post.dataset.repo : '[the public recipe]';
+    const spark = '<svg class="spark" viewBox="0 0 16 16"><path d="M8 0l1.2 5.1L13.7 2.3 10.9 6.8 16 8l-5.1 1.2 2.8 4.5-4.5-2.8L8 16l-1.2-5.1-4.5 2.8 2.8-4.5L0 8l5.1-1.2L2.3 2.3l4.5 2.8z"/></svg>';
+    const mem = (k, v) => { try { if (v !== undefined) localStorage.setItem(k, v); return localStorage.getItem(k); } catch (x) { return null; } };
+    post.querySelectorAll('pre > code.language-prompt').forEach(code => {
+      const tpl = code.textContent.trim(), box = document.createElement('div'); box.className = 'promptbox';
+      const opt = (list, label) => list.map(x => `<option value="${x[0]}">${e(label(x))}</option>`).join('') + '<option value="custom">Custom …</option>';
+      box.innerHTML = '<div class="pick">Build <select class="v">' + opt(D.variants, x => x[1]) + '</select>'
+        + '<input class="vf" placeholder="your own variant: the level is flooded, and the monsters swim"> in <select class="p">'
+        + opt(D.platforms, x => x[1] + ' · ' + x[2]) + '</select><input class="pf" placeholder="your own: Swift on an iPhone, Lua in a terminal …">'
+        + '<span class="st"><i></i><span></span></span></div><pre></pre><div class="act"><span class="open"><a target="_blank" rel="noopener"></a>'
+        + '<label title="Choose your coding agent">▾<select class="a">' + AGENTS.map(a => `<option value="${a[0]}">${a[1]}${a[2] ? '' : ' (copy)'}</option>`).join('')
+        + '</select></label></span><button type="button" class="copy">Copy</button><span class="say"></span></div>';
+      const $ = q => box.querySelector(q), v = $('.v'), p = $('.p'), vf = $('.vf'), pf = $('.pf'), ag = $('.a'), go = $('.open a'), say = $('.say');
+      if (D.variants.some(x => x[0] === 'topdown')) v.value = 'topdown';
+      if (D.platforms.some(x => x[0] === 'wat')) p.value = 'wat';   // runs in the reader's browser
+      if (AGENTS.some(a => a[0] === mem('agent'))) ag.value = mem('agent');
+      const prompt = () => $('pre').innerText.trim();
+      const draw = () => {
+        vf.classList.toggle('show', v.value === 'custom'); pf.classList.toggle('show', p.value === 'custom');
+        const vi = D.variants.find(x => x[0] === v.value), pi = D.platforms.find(x => x[0] === p.value);
+        const plat = pi ? e(pi[3]) : '<em>' + e(pf.value || '[your language and machine]') + '</em>';
+        const rules = v.value === 'doom' ? 'Build the game as specified in spec/, with no variant.'
+          : !vi ? 'My variant: <em>' + e(vf.value || '[your idea]') + '</em>\nFirst write it as a variant text like the ones in variants/. That text wins over spec/.'
+          : `variants/${vi[0]}.md holds the new rules and wins over everything else.` + (vi[2] ? `\nIt builds on variants/${vi[2]}.md, which wins over spec/.` : '');
+        $('pre').innerHTML = e(tpl).replace(/\{repo\}/g, e(url)).replace(/\{version\}/g, e(D.version || 'main')).replace(/\{platform\}/g, plat).replace(/\{rules\}/g, rules);
+        const page = pi && vi && D.built[p.value + '|' + v.value], st = $('.st');
+        st.classList.toggle('built', !!page); st.lastChild.innerHTML = page ? `<a href="${page}">I built this one →</a>` : 'not tried yet';
+        const a = AGENTS.find(x => x[0] === ag.value);
+        go.innerHTML = spark + (a[2] ? 'Open in ' : 'Copy for ') + a[1];
+        say.textContent = prompt().length.toLocaleString('en-US') + ' / 5,000 characters';
+      };
+      const copy = why => navigator.clipboard.writeText(prompt()).then(() => { say.textContent = why; setTimeout(draw, 2500); });
+      go.addEventListener('click', ev => {
+        const a = AGENTS.find(x => x[0] === ag.value);
+        if (a[2]) go.href = a[2] + encodeURIComponent(a[3] ? a[3] + encodeURIComponent(prompt()) : prompt()); else { ev.preventDefault(); go.removeAttribute('href'); copy('Copied. Paste it into ' + a[1] + '.'); }
+      });
+      $('.copy').onclick = () => copy('Copied.');
+      ag.onchange = () => { mem('agent', ag.value); draw(); };
+      v.onchange = p.onchange = vf.oninput = pf.oninput = draw;
+      code.parentElement.replaceWith(box); draw();
+    });
+  }
+  // A progress bar under the playable game. The game is shipped as it was built, so this watches it from outside:
+  // it counts the bytes the game downloads and reads the shader count from the game's own status line.
+  function gameProgress(post) {
+    const total = JSON.parse((document.getElementById('builder-data') || {}).textContent || '{}').playBytes || 0;
+    post.querySelectorAll('iframe[src*="play/"]').forEach(frame => {
+      if (frame.dataset.bar) return; frame.dataset.bar = 1;
+      const bar = document.createElement('div'); bar.className = 'gamebar'; bar.hidden = true; bar.innerHTML = '<i></i><span></span>';
+      frame.after(bar);
+      const hook = () => {
+        let w, doc; try { w = frame.contentWindow; doc = w.document; } catch (e) { return; }
+        if (!w || w.__bar || !doc.getElementById('status')) return; w.__bar = 1;
+        let got = 0, shaders = 0;
+        const mb = n => (n / 1048576).toFixed(n < 10485760 ? 1 : 0);
+        const draw = () => {
+          const text = doc.getElementById('status').textContent, m = text.match(/(\d+)\/(\d+)/);
+          if (m) shaders = m[1] / m[2];
+          const loading = /^(Loading|Compiling)/.test(text);
+          bar.hidden = !loading; if (!loading) return;
+          const dl = total ? Math.min(1, got / total) : 0;
+          bar.firstChild.style.width = (100 * (0.6 * dl + 0.4 * shaders)).toFixed(1) + '%';
+          bar.lastChild.textContent = m ? `Preparing shaders, ${m[1]} of ${m[2]}` : `Downloading game files, ${mb(got)} of ${mb(total)} MB`;
+        };
+        const plain = w.fetch.bind(w);
+        w.fetch = async (...a) => {   // the same answer, with its bytes counted on the way through
+          const r = await plain(...a); if (!r.body) return r;
+          const rd = r.body.getReader();
+          const body = new w.ReadableStream({ async pull(c) { const { done, value } = await rd.read(); if (done) return c.close(); got += value.length; draw(); c.enqueue(value); } });
+          return new w.Response(body, { status: r.status, statusText: r.statusText, headers: r.headers });
+        };
+        new w.MutationObserver(draw).observe(doc.getElementById('status'), { childList: true, characterData: true, subtree: true });
+      };
+      frame.addEventListener('load', hook); hook();
+    });
+  }
+  function outline() {
+    const post = document.getElementById('post'), hs = [...post.querySelectorAll('h2, h3')];
+    promptBoxes(post); gameProgress(post);
+    const mins = Math.max(1, Math.round(post.textContent.trim().split(/\s+/).length / 230));
+    const by = document.querySelector('#head .by'); if (by && !by.dataset.t) { by.dataset.t = 1; by.append(' · ' + mins + ' min read'); }
+    const items = hs.map(h => `<a class="${h.tagName === 'H3' ? 's' : ''}" href="#${h.id}"><span>${h.textContent}</span><i></i></a>`).join('');
+    let map = document.getElementById('minimap');
+    if (!map) { map = document.createElement('div'); map.id = 'minimap'; map.setAttribute('aria-label', 'Sections'); document.body.append(map); }
+    map.innerHTML = items;
+    const toc = document.createElement('details'); toc.className = 'toc';
+    toc.innerHTML = `<summary>Contents · ${mins} min read</summary><ol>` + hs.map(h => `<li class="${h.tagName === 'H3' ? 's' : ''}"><a href="#${h.id}">${h.textContent}</a></li>`).join('') + '</ol>';
+    const q = post.querySelector('blockquote'); (q || post.firstElementChild).after(toc);
+    const links = [...map.children];
+    const mark = () => {
+      let cur = -1; hs.forEach((h, i) => { if (h.getBoundingClientRect().top < innerHeight * 0.35) cur = i; });
+      links.forEach((a, i) => { a.classList.toggle('on', i === cur); a.classList.toggle('read', i < cur); });
+    };
+    removeEventListener('scroll', outline.mark); outline.mark = mark; addEventListener('scroll', mark, { passive: true }); mark();
+  }
+  outline();
+})();</script></main><footer class="legal"><a href="/imprint/">Imprint</a> · <a href="/privacy/">Privacy</a></footer><script>(()=>{const bs=[...document.querySelectorAll('#theme button')];let t='system';try{t=localStorage.getItem('theme')||'system'}catch(e){}const show=()=>{bs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));if(t==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t};bs.forEach(b=>b.onclick=()=>{t=b.dataset.t;try{t==='system'?localStorage.removeItem('theme'):localStorage.setItem('theme',t)}catch(e){}show()});show()})()</script></body></html>

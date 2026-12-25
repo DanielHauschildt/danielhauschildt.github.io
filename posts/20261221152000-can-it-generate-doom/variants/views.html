@@ -1,0 +1,392 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Variant: Views (the same game seen from behind, at an angle and from above)</title><script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script><style>
+@font-face{font-family:Geist;src:url(../fonts/Geist.woff2?v=19f9c92546) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Geist Mono';src:url(../fonts/GeistMono.woff2?v=684ad5b531) format('woff2');font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--bg:#f8f8f6;--ink:#1b1b1b;--soft:#6b6b6b;--line:#e2e2dd;--accent:#1468c8;--mark:#fff3c4;--code:#efefeb}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1a1a1a;--ink:#d8d8d4;--soft:#8d8d88;--line:#333;--accent:#5aa9ff;--mark:#3a3418;--code:#262626}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1a1a1a;--ink:#d8d8d4;--soft:#8d8d88;--line:#333;--accent:#5aa9ff;--mark:#3a3418;--code:#262626}
+:root[data-theme=light]{color-scheme:light}
+#theme{margin-left:auto;display:inline-flex;gap:2px;padding:2px;border-radius:999px;background:color-mix(in srgb,currentColor 10%,transparent);color:var(--soft)}
+#theme button{display:grid;place-items:center;width:28px;height:24px;border:0;border-radius:999px;background:none;color:inherit;cursor:pointer;padding:0;opacity:.75}
+#theme button:hover{opacity:1}#theme button[aria-pressed=true]{background:var(--bg);color:var(--ink);opacity:1;box-shadow:0 0 0 1px var(--line)}
+nav{align-items:center}nav .site{font-weight:700;color:var(--ink)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 19px/1.65 Geist,system-ui,sans-serif;
+  font-feature-settings:"liga","kern";-webkit-font-smoothing:antialiased}
+nav{max-width:46rem;margin:0 auto;padding:22px 24px 0;font-size:15px;display:flex;gap:22px;flex-wrap:wrap}
+nav a{color:var(--soft);text-decoration:none}nav a.on{color:var(--ink);font-weight:700}
+main{max-width:46rem;margin:0 auto;padding:6vh 24px 16vh}
+.wide,nav.wide{max-width:60rem}
+h1{font-size:2em;line-height:1.2;margin:0 0 .4em;letter-spacing:-.01em}
+.sub{font-size:1.15em;color:var(--soft);margin:0 0 .4em}
+.by{font-size:.85em;color:var(--soft);margin:0 0 3em}
+/* backdrop: a picture behind the headline, across the whole window ("backdrop:" in the front matter); the top bar lies on it */
+body{overflow-x:clip}
+#head.hero{margin:-6vh calc(50% - 50vw) 0;padding:0 max(24px,calc(50vw - 23rem + 24px)) 2.2em;color:#fff;min-height:min(74vh,680px);
+  display:flex;flex-direction:column;justify-content:flex-end;
+  background:linear-gradient(to bottom,rgba(8,8,8,.62) 0,rgba(8,8,8,.12) 16%,rgba(8,8,8,.08) 34%,rgba(8,8,8,.72) 62%,rgba(8,8,8,.93) 82%,#0b0b0b 100%),var(--backdrop) center top/cover #0b0b0b}
+#head.hero>*{flex:none}#head.hero .badge{align-self:flex-start}
+#head.hero h1{font-size:2.3em;letter-spacing:-.02em;text-shadow:0 2px 22px rgba(0,0,0,.75)}
+#head.hero .sub{color:#ececE8;text-shadow:0 1px 12px rgba(0,0,0,.7)}#head.hero .by{color:#bdbdb8;margin-bottom:0}
+body:has(#head.hero) nav{position:absolute;left:0;right:0;z-index:3}
+body:has(#head.hero) nav .site{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+body:has(#head.hero) #theme{color:#fff;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+body:has(#head.hero) #theme button{opacity:.9}
+body:has(#head.hero) #theme button[aria-pressed=true]{background:rgba(255,255,255,.92);color:#111;box-shadow:none}
+body:has(#head.hero) main{padding-top:6vh}
+@media(max-width:600px){#head.hero{min-height:78vh;background:linear-gradient(to bottom,rgba(8,8,8,.6) 0,rgba(8,8,8,.15) 12%,rgba(8,8,8,.2) 22%,rgba(8,8,8,.8) 40%,rgba(8,8,8,.93) 70%,#0b0b0b 100%),var(--backdrop) center top/auto 46% no-repeat #0b0b0b}#head.hero h1{font-size:2em}}
+/* the prompt builder: ```prompt in the Markdown */
+.promptbox{margin:1.6em 0;border-radius:12px;background:#141414;color:#e6e6e1;font-size:14px}
+.promptbox select,.promptbox input{font:inherit;color:#fff;background:#2b2b2b;border:1px solid #3a3a3a;border-radius:7px;padding:.28em .6em;max-width:100%}
+.promptbox .pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:11px 14px;background:#1d1d1d;color:#aaa;border-radius:12px 12px 0 0}
+.promptbox .pick input{display:none;flex:1;min-width:12em;border-color:#c96442}.promptbox .pick input.show{display:block}
+.promptbox .st{margin-left:auto;font-size:12.5px;display:flex;gap:.5em;align-items:center;white-space:nowrap}
+.promptbox .st i{width:8px;height:8px;border-radius:50%;background:#d6a400}.promptbox .st.built i{background:#3fbf62}.promptbox .st a{color:#9cc8ff}
+.promptbox pre{margin:0;padding:13px 14px;background:none;color:inherit;font:13px/1.55 'Geist Mono',ui-monospace,monospace;white-space:pre-wrap;border-radius:0}
+.promptbox pre em{font-style:normal;color:#ffb38a}
+.promptbox .act{display:flex;gap:8px;padding:10px 14px;border-top:1px solid #2a2a2a;align-items:center;flex-wrap:wrap;font-size:13px}
+.promptbox .act button,.promptbox .act a{font:inherit;cursor:pointer;background:none;border:1px solid #3a3a3a;color:#ddd;border-radius:7px;padding:.3em .8em;text-decoration:none}
+.promptbox .open{display:inline-flex;border-radius:7px;overflow:hidden;background:#c96442}
+.promptbox .open a{border:0;border-radius:0;background:none;color:#fff;font-weight:600}.promptbox .open a:hover{background:#d97452}
+.promptbox .open label{position:relative;display:grid;place-items:center;width:2em;color:#fff;border-left:1px solid rgba(255,255,255,.35);cursor:pointer}
+.promptbox .open label:hover{background:#d97452}
+.promptbox .open select{position:absolute;inset:0;opacity:0;cursor:pointer;padding:0;border:0}
+.promptbox .act .say{margin-left:auto;font-size:12px;color:#8a8a85}
+.spark{display:inline-block;width:.95em;height:.95em;vertical-align:-.1em;margin-right:.45em;fill:currentColor}
+.parts a.cta{margin-left:auto;background:#c96442;color:#fff;border-radius:999px;padding:.25em 1em;font-weight:600;text-decoration:none}
+.parts a.cta:hover{background:#d97452}
+footer.legal{max-width:46rem;margin:0 auto;padding:0 24px 6vh;font-size:.8em;color:var(--soft)}footer.legal a{color:var(--soft)}
+/* the parts of this article: the text, the recipe, the builds */
+.parts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:15px;margin:0 0 3em;padding:0 0 .9em;border-bottom:1px solid var(--line)}
+.parts .of{color:var(--soft);margin-right:.6em}.parts .of a{color:var(--ink);font-weight:700}
+.parts a.tab{color:var(--soft);padding:.25em .8em;border-radius:999px;text-decoration:none}
+.parts a.tab:hover{color:var(--ink);background:var(--code)}
+.parts a.tab.on{color:var(--bg);background:var(--ink)}
+.parts a.tab small{font-size:.85em;opacity:.7;margin-left:.35em}
+#head.hero+.parts{margin:0 calc(50% - 50vw) 3.4em;padding:0 max(24px,calc(50vw - 23rem + 24px)) 1.3em;background:#0b0b0b;border:0}
+#head.hero+.parts a.tab{color:#c9c9c4}#head.hero+.parts a.tab:hover{color:#fff;background:rgba(255,255,255,.12)}
+#head.hero+.parts a.tab.on{color:#111;background:#fff}
+.badge{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:#e2382b;color:#fff;
+  padding:2px 8px;border-radius:3px;margin-bottom:18px}
+h2{font-size:1.6em;margin:2.8em 0 .6em;line-height:1.25;letter-spacing:-.01em}h3{font-size:1.15em;margin:2.2em 0 .5em;line-height:1.3}
+h2,h3{scroll-margin-top:1.2em}html{scroll-behavior:smooth}
+h4,h5,h6{font-size:1em;margin:1.4em 0 .3em}
+p,ul,ol,table,pre,blockquote,figure{margin:0 0 1.1em}
+ul,ol{padding-left:1.3em}li{margin:.25em 0}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+strong{font-weight:700}
+code{font:.86em 'Geist Mono',ui-monospace,monospace;background:var(--code);padding:.08em .3em;border-radius:3px}
+pre{background:var(--code);padding:14px 16px;border-radius:5px;overflow-x:auto;font-size:.9em;line-height:1.45}pre code{background:none;padding:0}
+blockquote{margin:1.6em 0;padding-left:1.1em;border-left:3px solid #e2382b;font-style:italic;font-size:1.08em}
+blockquote.note{font-style:normal;font-size:.85em;background:var(--mark);border-left-color:#d6a400;padding:.8em 1em}
+blockquote.note p{margin:0 0 .3em}blockquote.note ol{margin:0}
+figure{margin:2em 0}figure img,figure video{display:block;width:100%;height:auto;border-radius:4px;background:#000}
+figure .gamebar{position:relative;height:1.9em;margin-top:6px;border-radius:4px;background:var(--code);overflow:hidden;font-size:.72em;line-height:1.9em;color:var(--ink)}
+figure .gamebar[hidden]{display:none}
+figure .gamebar i{position:absolute;inset:0 auto 0 0;width:0;background:#c96442;opacity:.55;transition:width .2s}
+figure .gamebar span{position:relative;padding:0 .8em}
+figure iframe{display:block;width:100%;aspect-ratio:4/3;border:0;border-radius:4px;background:#000}
+figcaption{font-size:.8em;color:var(--soft);margin-top:.6em;line-height:1.45}
+.big{margin-left:calc(50% - min(30rem,48vw));margin-right:calc(50% - min(30rem,48vw))}
+table{border-collapse:collapse;width:100%;font-size:.9em;line-height:1.45;display:block;overflow-x:auto}
+th{text-align:left;border-bottom:1.5px solid var(--ink);padding:.4em .6em .4em 0;vertical-align:bottom}
+td{border-bottom:1px solid var(--line);padding:.4em .6em .4em 0;vertical-align:top}
+/* contents: a list in the text on small screens, a minimap at the side on wide ones */
+details.toc{font-size:.88em;margin:0 0 2.2em;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.6em 0}
+details.toc summary{cursor:pointer;color:var(--soft)}details.toc ol{list-style:none;padding:0;margin:.6em 0 .2em}
+details.toc li{margin:.3em 0}details.toc li.s{padding-left:1.2em;font-size:.95em}details.toc a{color:var(--ink)}
+#minimap{display:none}
+@media(min-width:1180px){
+#minimap{display:block;position:fixed;top:50%;transform:translateY(-50%);right:max(10px,calc(50% - 30rem - 232px));z-index:5;
+  max-height:86vh;overflow:hidden;padding:8px 6px 8px 10px;border-radius:6px}
+#minimap a{display:flex;align-items:center;justify-content:flex-end;gap:9px;height:17px;color:var(--soft);font-size:12px;line-height:1;
+  white-space:nowrap;text-decoration:none}
+#minimap a span{opacity:0;max-width:180px;overflow:hidden;text-overflow:ellipsis;transition:opacity .15s}
+#minimap a i{flex:none;display:block;width:18px;height:2px;border-radius:1px;background:var(--line);transition:background .15s,width .15s}
+#minimap a.s{height:12px}#minimap a.s i{width:9px}#minimap a.s span{font-size:11px}
+#minimap a.on i{background:#e2382b;width:26px}#minimap a.s.on i{width:15px}#minimap a.on span{color:var(--ink)}
+#minimap a.read i{background:var(--soft)}#minimap a.on i{background:#e2382b}
+#minimap:hover{background:var(--bg);box-shadow:0 0 0 1px var(--line)}#minimap:hover a span{opacity:1}#minimap a:hover{color:var(--ink)}
+}
+@media(min-width:1180px){details.toc{display:none}}
+.todo{background:var(--mark);padding:.5em .8em;border-radius:4px;font-size:.85em}
+.meta{font-size:.85em;color:var(--soft)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px;margin:1em 0 2.5em}
+.card{display:block;color:inherit}.card:hover{text-decoration:none}.card:hover b{color:var(--accent)}
+.card img,.card video{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:4px;background:#000;display:block}
+.card .ph{width:100%;aspect-ratio:4/3;border-radius:4px;background:var(--code);display:grid;place-items:center;color:var(--soft);font-size:.8em}
+.card b{display:block;margin-top:.5em;font-size:.95em}.card span{display:block;font-size:.78em;color:var(--soft);line-height:1.4}
+.pager{display:flex;justify-content:space-between;gap:20px;margin-top:4em;font-size:.9em;border-top:1px solid var(--line);padding-top:1em}
+.buildmd{margin:3em 0 0;border-top:1px solid var(--line)}
+dl.facts{display:grid;grid-template-columns:max-content 1fr;gap:.3em 1.2em;font-size:.9em;margin:0 0 2em}dl.facts dt{color:var(--soft)}dl.facts dd{margin:0}
+</style></head><body><nav><a class="site" href="/">Dr. Ing. Daniel Hauschildt</a><div id="theme" role="group" aria-label="Theme"><button type="button" data-t="system" title="Follow the system" aria-label="Follow the system"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="8" rx="1.2"/><path d="M6 13.5h4M8 11v2.5"/></svg></button><button type="button" data-t="light" title="Light" aria-label="Light"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg></button><button type="button" data-t="dark" title="Dark" aria-label="Dark"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 9.6A5.6 5.6 0 0 1 6.4 2.8a5.6 5.6 0 1 0 6.8 6.8z"/></svg></button></div></nav><main><div class="parts"><span class="of"><a href="../index.html">Can it <s>run</s> generate DOOM?</a></span><a class="tab" href="../index.html">Article</a><a class="tab on" href="../recipe/index.html">Recipe<small>16</small></a><a class="tab" href="../builds/index.html">Builds<small>30</small></a><a class="cta" href="../index.html#build-it-yourself"><svg class="spark" viewBox="0 0 16 16"><path d="M8 0l1.2 5.1L13.7 2.3 10.9 6.8 16 8l-5.1 1.2 2.8 4.5-4.5-2.8L8 16l-1.2-5.1-4.5 2.8 2.8-4.5L0 8l5.1-1.2L2.3 2.3l4.5 2.8z"/></svg>Build your own</a></div><p class="meta"><a href="../recipe/index.html">The recipe</a> · variant · 226 lines, 3,107 words</p><h1>Variant: Views (the same game seen from behind, at an angle and from above)</h1>
+<p>This variant adds three ways to look at the game. Where it differs from chapters 01–16, <strong>this variant wins</strong>; everything it does
+not mention stays as specified there. It always applies. A § without a chapter means a section of this variant.</p>
+<p><strong>The game state is not affected.</strong> Nothing in this variant makes a draw of
+the game's random sequence, and nothing it looks up changes a result that other rules read later (chapter 05 §0.2). Sounds are
+still heard from the local player's body.</p>
+<h2>1. Choosing a view</h2>
+<table>
+<thead>
+<tr>
+<th>Number</th>
+<th>View</th>
+<th>Camera</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>first person</td>
+<td>the picture of chapter 09, unchanged in every pixel</td>
+</tr>
+<tr>
+<td>1</td>
+<td>third person</td>
+<td>behind the player</td>
+</tr>
+<tr>
+<td>2</td>
+<td>isometric</td>
+<td>high up, looking down at an angle, always from the same direction</td>
+</tr>
+<tr>
+<td>3</td>
+<td>from above</td>
+<td>straight down, north is up</td>
+</tr>
+</tbody>
+</table>
+<p>The Backspace key goes to the next view, and from 3 back to 0, while a level is played and no menu, question or chat line is open.
+The key is in the new setting <code>key_view</code>. The option <code>-view &lt;number&gt;</code> sets the view at the start; without it the view is 0. The view stays when the level changes. It is a
+setting of the display: it isn't in recordings or saved games.</p>
+<p>Backspace is handled together with F12 (chapter 01 §2.2 step 2) and is used up. It also works with the automap open and during
+playback.</p>
+<p>The automap, intermission, finale and title pages are the same in every view. For the automap, each picture in views 1 to 3 marks
+as <em>seen</em> exactly the lines that view 0 would draw at that moment (chapter 09 §5.1). Nothing else of view 0 is drawn.</p>
+<h2>2. The screen in views 1 to 3</h2>
+<p>The screen has 640 × 400 pixels. The level fills rows 0 to 335, whatever view size is set. Below it is the status bar. The status
+bar, messages, menus and everything else from chapter 10 are drawn as on the screen of 320 × 200, and each of their pixels becomes
+2 × 2 pixels. A melt works on the enlarged pictures, with everything doubled.</p>
+<p>Pixels still hold color numbers, and brightness still comes from the light tables. The colors for damage, pickups and powers apply
+to the whole screen as before. Each picture is drawn completely new, starting from black, so nothing of earlier pictures shows
+through. The status bar is drawn completely in every picture, also if the view size is 11, without any extra display draw. There
+is no view border, and the pause sign stands where it does at view size 10. After a return to view 0, the first picture starts
+from black with a complete status bar and border.</p>
+<p>Views 1 to 3 must look as described here. Rounding is free, as long as straight edges look
+straight, textures don't swim, and neighboring surfaces have no gaps between them. Each view must reach at least 35 pictures per
+second.</p>
+<p><strong>In all three views:</strong></p>
+<ul>
+<li>The viewed player's own body is drawn like any other object, with the pictures of its state, in its player color (chapter 09
+  §12.2).</li>
+<li>The weapon in the hand isn't drawn. A muzzle flash shows as the body's own attack picture, and the extra light works as in
+  chapter 09.</li>
+<li><strong>Which of the eight pictures</strong> an object shows follows chapter 09 §8.1. In view 1 the angle is the one from the camera to the
+  object. In views 2 and 3 it is the fixed direction given there. View 1 of an object shows it looking at the camera.</li>
+<li>What is nearer to the camera hides what is farther away, decided <strong>for each pixel</strong>. The mistakes of chapter 09 §9 don't occur
+  here. All pixels of an object have the distance of its center, and the floor it stands on never hides it.</li>
+<li><strong>Shadowed objects</strong> darken the pixels behind them in their shape: each is looked up in light table 6.</li>
+<li><strong>The player is never lost.</strong> Where something hides the viewed player's body, every second pixel of the body is drawn anyway,
+  like a chess board. In view 2 the same holds for every living object that can be shot and whose center is visible (§4).</li>
+</ul>
+<h2>3. View 1: third person</h2>
+<p><strong>Place.</strong> The camera looks in the direction of the player's body, level, neither up nor down. Its wanted place is 112 units
+behind the body's center and 20 units to the right, at 53 units above the body's z.</p>
+<p><strong>Walls in the way.</strong> Follow a straight line from the body's center, at the camera's height, to the wanted place. It stops 8 units
+before the first line of the map that has no back side, or whose opening doesn't contain the camera's height. The camera is at
+that point. Then its height is limited to at least 8 units above the floor and at most 8 units below the ceiling of the sector it
+is in. Where both aren't possible, it is in the middle.</p>
+<p><strong>Smooth movement.</strong> The body's height jumps on stairs. The height above which the camera stands therefore follows the body's z:
+in each tic by a quarter of the difference, but at least 1 unit or the whole rest, and it is never more than 24 units away from
+it. When something gets in the way, the camera moves closer at once. When the way is free again, its distance from the body grows
+by at most 8 units per tic. At the start of a level, after a teleport and when the view or the viewed player changes, the camera
+takes its place at once.</p>
+<p><strong>Picture.</strong> Perspective as in chapter 09: the view covers 90° over the 640 columns, and the middle row is 168. Walls, floors,
+ceilings, sky, textures and objects follow chapter 09, with twice the pixels in each direction. The limits of chapter 09 §15 don't apply.
+Brightness is calculated as for a view 320 columns wide: <em>V</em> is 320, and half the scale of this picture counts. Distances are
+measured from the camera.</p>
+<p>Sky above a wall hides everything behind that wall, as in chapter 09 §5.1 and §5.4. Where a needed texture is missing, the flat
+behind it goes on; what then remains is black. In views 1 to 3, a texture repeats by its own height.</p>
+<p><strong>Close camera.</strong> If the camera is 24 to 48 units from the body's center, only every second pixel of the body is drawn. Below 24
+units the body isn't drawn. This goes before the rule that the player is never lost. These distances are measured on the map,
+without the height.</p>
+<p><strong>Aiming mark.</strong> Shots fly from the body, not from the camera. A mark of 4 × 4 pixels, in the brightest white, shows what would be
+hit. Its line starts at the body, at the height from which it shoots, along its angle, and is at most 1024 units long. It has the
+slope that aiming would give for this angle (chapter 05 §8), worked out without changing any result of chapter 05 §0.2. It ends at
+the first living object that can be shot, or at the first line that a shot with this slope would hit. The mark is drawn over
+everything in the level. If nothing is hit, there is no mark. A dead player has none. There is none either where the shot ends in
+the sky.</p>
+<h2>4. What views 2 and 3 have in common</h2>
+<p><strong>The center</strong> of the picture, column 320 and row 168, is the viewed player's body at its x and y, at a height that follows the
+player's floor: in each tic by a quarter of the difference, but at least 4 units or the whole rest, and it is never more than 64
+units away from the body's z. At the start of a level, after a teleport and when the view or the viewed player changes, it is
+there at once.</p>
+<p><strong>Ceilings and sky</strong> are never drawn. Floors show their flat with chapter 09's alignment to the map, also animated ones. A floor
+with the flat of the sky is black.</p>
+<p><strong>Brightness</strong> doesn't depend on distance. The light table is 31 − 2 × <em>q</em>, where <em>q</em> is the light step of chapter 09 §4 from the
+sector's light and the extra light, limited to 0 to 15, without the correction for walls. Full-bright pictures and fixed light
+tables work as there.</p>
+<p><strong>What the player knows.</strong> Draw a straight line on the map from the viewed player's body to a point. The point is <strong>visible</strong> if
+the line crosses no line of the map that has no back side or whose opening has a height of 0 or less. Direction and height don't
+matter. A point on a wall counts as visible if the point one unit in front of it is. The level is divided into squares of 16 × 16
+units, remembered for each sector by itself: a square is <strong>known</strong> for a sector once its center, or one of 8 points spread evenly
+along its edge, lies in that sector and was visible. A wall belongs to the sector in front of it.</p>
+<p>Known squares are kept for each player and brought up to date after every tic, in every view. They are empty after the start of a
+level and after loading. With the computer map (chapter 07 §4.3), everything counts as known. Where a narrow piece of a sector
+holds none of these 9 points, it is known together with the nearest point of the same sector.</p>
+<table>
+<thead>
+<tr>
+<th>The point is</th>
+<th>It is drawn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>visible</td>
+<td>normally</td>
+</tr>
+<tr>
+<td>not visible, but known</td>
+<td>12 light tables darker, at most 31; with a fixed light table always 31</td>
+</tr>
+<tr>
+<td>neither</td>
+<td>not at all, and it hides nothing</td>
+</tr>
+</tbody>
+</table>
+<p>A point that is only known never hides a visible one: where both fall on a pixel, the nearest visible one is shown. Pixels without
+any point are black. The edges of the visible area follow the walls exactly and not the squares. An object is drawn, always whole,
+if the point at its center is visible; otherwise it isn't.</p>
+<p><strong>Aiming line.</strong> From the body along its angle runs a dotted line on the floor, one pixel in every eight, in a dark red, up to the
+first line of the map that has no back side or an opening of 0 or less, and at most 1024 units. A dead player has none.</p>
+<p><strong>Zoom.</strong> The keys for the view size, <code>-</code> and <code>=</code>, go one size down or up between one half, normal and one and a half, and stop at
+the ends. The size applies to everything in the level except the width of lines. The view size of chapter 09 doesn't change. With
+the automap, a menu or the chat open, the keys keep their meaning from chapter 10. The zoom stays when the level changes. Neither
+zooming nor changing the view makes a sound.</p>
+<p><strong>Moving.</strong> The movement keys mean directions on the screen. W, A, S and D work like the arrow keys, and the keys for strafe left
+and right like left and right. Up is 45° on the map in view 2 and 90° in view 3. Right is 90° less, and two keys together give the
+direction halfway between them on the map. With the automap open, up is 90°.</p>
+<p><strong>Aiming with the mouse.</strong> Moving the mouse or pressing one of its buttons switches to aiming with the mouse. It stays on, also
+while the mouse rests, until the fire key on the keyboard is pressed after at least 2 seconds without mouse movement or button.
+Changing the view doesn't end it.</p>
+<ul>
+<li>The <strong>pointer</strong> is a cross of 9 × 9 pixels in the brightest white. It starts at column 320, row 100, moves with the mouse and
+  stays in rows 0 to 335. Mouse movement adds nothing to forward, sideways or turn in these views. The mouse buttons for fire, use
+  and strafe work as before. Those for moving and turning do nothing, and there is no double click.</li>
+<li>If the pointer is on the picture of a drawn, living object that can be shot, the player looks at that object's center. Otherwise
+  the pointer is a point at the height of the player's floor, and the player looks there. For view 2 at normal zoom, with <em>a</em> =
+  column − 320 and <em>b</em> = 168 − row, that point is <em>e</em> = 0.8 × <em>a</em> + 1.6 × <em>b</em> to the east and <em>n</em> = 1.6 × <em>b</em> − 0.8 × <em>a</em> to the
+  north of the center.</li>
+<li>If the point is closer than 16 units to the body's center, the direction doesn't change.</li>
+</ul>
+<p><strong>Aiming without the mouse.</strong> The player looks in the direction of movement and keeps the last direction when standing. While the
+strafe key is held, the direction stays.</p>
+<p><strong>Commands.</strong> All this becomes ordinary commands (chapter 01 §2), so recordings work as always. The turn is the difference between
+the wanted direction and the one that the body will have after all commands that are still waiting. With <code>-dup</code> <em>n</em> it is divided
+by <em>n</em>. Where turns are rounded (chapter 01 §2.5), the rest isn't carried over but set to 0. The wanted movement is split into
+forward and sideways for the direction after this turn. Its size is 25 for walking and 50 for running, and the sideways part is at
+most 40. Turbo changes these numbers as in chapter 01. The other keys work as before.</p>
+<p>In views 0 and 1 the controls are unchanged. The same holds in views 2 and 3 while the view of another player is shown.</p>
+<h2>5. View 2: isometric</h2>
+<p>The camera looks to the north-east and down. A point that is <em>e</em> units east, <em>n</em> units north and <em>h</em> units above the center
+appears at</p>
+<ul>
+<li>column 320 + (<em>e</em> − <em>n</em>) × 5/8</li>
+<li>row 168 − (<em>e</em> + <em>n</em>) × 5/16 − <em>h</em> × 3/4</li>
+</ul>
+<p>It is nearer to the camera the smaller <em>e</em> + <em>n</em> is. At the same <em>e</em> + <em>n</em>, the higher one is nearer.</p>
+<p><strong>Walls.</strong> Each side of a line is looked at by itself. Here "front" means the sector on this side, and "behind" the one on the
+other side, if there is one. A side <strong>faces the camera</strong> if the direction from the line into its own sector is less than 90° away
+from south-west. Only such sides are drawn. So the near walls of a room are missing, and you look into it.</p>
+<p>A line is <strong>closed</strong> if its opening has a height of 0 or less. For each side, the first row that fits counts, and the last two can
+both apply:</p>
+<table>
+<thead>
+<tr>
+<th>Side</th>
+<th>What is drawn</th>
+<th>From</th>
+<th>To</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>no back side</td>
+<td>middle texture</td>
+<td>floor</td>
+<td>ceiling, at most 96 units above the floor</td>
+</tr>
+<tr>
+<td>closed, such as a shut door</td>
+<td>lower texture up to the floor behind, the upper one from there on</td>
+<td>front floor</td>
+<td>front ceiling, at most 96 units above the front floor</td>
+</tr>
+<tr>
+<td>opening of more than 0 and less than 56 units</td>
+<td>upper texture</td>
+<td>lower one of the two ceilings</td>
+<td>front ceiling, at most 96 units above the front floor</td>
+</tr>
+<tr>
+<td>floor behind is higher</td>
+<td>lower texture</td>
+<td>front floor</td>
+<td>floor behind</td>
+</tr>
+</tbody>
+</table>
+<p>The textures lie in the place that chapter 09 gives them. From an opening of 56 units on, no upper part is drawn. Between two
+skies there never is one. A part without a texture isn't drawn and hides nothing.</p>
+<p><strong>Fences and bars.</strong> If a line with a back side has flag 1 (blocks everything) and a middle texture, that texture is drawn up to
+64 units above the higher floor, with its holes.</p>
+<p><strong>Foot lines.</strong> For a side that isn't drawn because it faces away, a line 2 pixels wide in a dark grey marks its foot on the
+floor, if the line has no back side, is closed, or is such a fence.</p>
+<p><strong>Objects</strong> stand upright on the screen at 3/4 pixel per unit. Their place is their x, y and z. The camera's direction for §2
+is 45°.</p>
+<h2>6. View 3: from above</h2>
+<p>A point that is <em>e</em> units east and <em>n</em> units north of the center appears at column 320 + <em>e</em> × 3/4 and row 168 − <em>n</em> × 3/4. Height
+doesn't move it.</p>
+<p><strong>Lines of the map</strong> are drawn over the floors:</p>
+<table>
+<thead>
+<tr>
+<th>Line</th>
+<th>Look</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>without back side</td>
+<td>3 pixels, light grey</td>
+</tr>
+<tr>
+<td>opening of 0 or less</td>
+<td>3 pixels, brown; a door that needs a key has the color of the key: blue, yellow or red</td>
+</tr>
+<tr>
+<td>floors that differ by more than 24 units</td>
+<td>2 pixels, middle grey</td>
+</tr>
+<tr>
+<td>floors that differ by 1 to 24 units</td>
+<td>1 pixel, dark grey</td>
+</tr>
+<tr>
+<td>others</td>
+<td>not drawn</td>
+</tr>
+</tbody>
+</table>
+<p>The first row that fits counts. Lines follow the table of §4 in their brightness; a line with a back side has the better one of
+its two sides. The colors are meant at full brightness (light table 0). A door needs a key if its line has one of the
+key specials 26, 27, 28, 32, 33, 34, 99 or 133 to 137 (chapter 08). A secret line (chapter 10 §3.5) looks like one without back side.</p>
+<p><strong>Order of drawing:</strong> floors, dark spots, lines, aiming line, then the objects from north to south.</p>
+<p><strong>Objects</strong> stand upright on the screen at 3/4 pixel per unit, seen from the south, as in an old role-playing game: the point of
+the picture that chapter 09 puts at the object's z is at its place on the map. Who stands farther south is nearer to the camera.
+The camera's direction for §2 is 90°.</p>
+<p>An object above its floor is moved up on the screen by half of that height × 3/4, and a dark spot marks the floor below it: an
+ellipse as wide as the object and half as high, in which the floor is 10 light tables darker.</p><h2>Built from this variant</h2><div class="cards"><a class="card" href="../builds/views.html"><video src="../videos/views.mp4?v=952f098823#t=8" muted preload="metadata"></video><b>Gloam</b><span>views · Rust</span></a></div></main><footer class="legal"><a href="/imprint/">Imprint</a> · <a href="/privacy/">Privacy</a></footer><script>(()=>{const bs=[...document.querySelectorAll('#theme button')];let t='system';try{t=localStorage.getItem('theme')||'system'}catch(e){}const show=()=>{bs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));if(t==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t};bs.forEach(b=>b.onclick=()=>{t=b.dataset.t;try{t==='system'?localStorage.removeItem('theme'):localStorage.setItem('theme',t)}catch(e){}show()});show()})()</script></body></html>

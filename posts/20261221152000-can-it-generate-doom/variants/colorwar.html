@@ -1,0 +1,466 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Variant: Color War (shoot color, nobody dies)</title><script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script><style>
+@font-face{font-family:Geist;src:url(../fonts/Geist.woff2?v=19f9c92546) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Geist Mono';src:url(../fonts/GeistMono.woff2?v=684ad5b531) format('woff2');font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--bg:#f8f8f6;--ink:#1b1b1b;--soft:#6b6b6b;--line:#e2e2dd;--accent:#1468c8;--mark:#fff3c4;--code:#efefeb}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1a1a1a;--ink:#d8d8d4;--soft:#8d8d88;--line:#333;--accent:#5aa9ff;--mark:#3a3418;--code:#262626}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1a1a1a;--ink:#d8d8d4;--soft:#8d8d88;--line:#333;--accent:#5aa9ff;--mark:#3a3418;--code:#262626}
+:root[data-theme=light]{color-scheme:light}
+#theme{margin-left:auto;display:inline-flex;gap:2px;padding:2px;border-radius:999px;background:color-mix(in srgb,currentColor 10%,transparent);color:var(--soft)}
+#theme button{display:grid;place-items:center;width:28px;height:24px;border:0;border-radius:999px;background:none;color:inherit;cursor:pointer;padding:0;opacity:.75}
+#theme button:hover{opacity:1}#theme button[aria-pressed=true]{background:var(--bg);color:var(--ink);opacity:1;box-shadow:0 0 0 1px var(--line)}
+nav{align-items:center}nav .site{font-weight:700;color:var(--ink)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 19px/1.65 Geist,system-ui,sans-serif;
+  font-feature-settings:"liga","kern";-webkit-font-smoothing:antialiased}
+nav{max-width:46rem;margin:0 auto;padding:22px 24px 0;font-size:15px;display:flex;gap:22px;flex-wrap:wrap}
+nav a{color:var(--soft);text-decoration:none}nav a.on{color:var(--ink);font-weight:700}
+main{max-width:46rem;margin:0 auto;padding:6vh 24px 16vh}
+.wide,nav.wide{max-width:60rem}
+h1{font-size:2em;line-height:1.2;margin:0 0 .4em;letter-spacing:-.01em}
+.sub{font-size:1.15em;color:var(--soft);margin:0 0 .4em}
+.by{font-size:.85em;color:var(--soft);margin:0 0 3em}
+/* backdrop: a picture behind the headline, across the whole window ("backdrop:" in the front matter); the top bar lies on it */
+body{overflow-x:clip}
+#head.hero{margin:-6vh calc(50% - 50vw) 0;padding:0 max(24px,calc(50vw - 23rem + 24px)) 2.2em;color:#fff;min-height:min(74vh,680px);
+  display:flex;flex-direction:column;justify-content:flex-end;
+  background:linear-gradient(to bottom,rgba(8,8,8,.62) 0,rgba(8,8,8,.12) 16%,rgba(8,8,8,.08) 34%,rgba(8,8,8,.72) 62%,rgba(8,8,8,.93) 82%,#0b0b0b 100%),var(--backdrop) center top/cover #0b0b0b}
+#head.hero>*{flex:none}#head.hero .badge{align-self:flex-start}
+#head.hero h1{font-size:2.3em;letter-spacing:-.02em;text-shadow:0 2px 22px rgba(0,0,0,.75)}
+#head.hero .sub{color:#ececE8;text-shadow:0 1px 12px rgba(0,0,0,.7)}#head.hero .by{color:#bdbdb8;margin-bottom:0}
+body:has(#head.hero) nav{position:absolute;left:0;right:0;z-index:3}
+body:has(#head.hero) nav .site{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+body:has(#head.hero) #theme{color:#fff;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+body:has(#head.hero) #theme button{opacity:.9}
+body:has(#head.hero) #theme button[aria-pressed=true]{background:rgba(255,255,255,.92);color:#111;box-shadow:none}
+body:has(#head.hero) main{padding-top:6vh}
+@media(max-width:600px){#head.hero{min-height:78vh;background:linear-gradient(to bottom,rgba(8,8,8,.6) 0,rgba(8,8,8,.15) 12%,rgba(8,8,8,.2) 22%,rgba(8,8,8,.8) 40%,rgba(8,8,8,.93) 70%,#0b0b0b 100%),var(--backdrop) center top/auto 46% no-repeat #0b0b0b}#head.hero h1{font-size:2em}}
+/* the prompt builder: ```prompt in the Markdown */
+.promptbox{margin:1.6em 0;border-radius:12px;background:#141414;color:#e6e6e1;font-size:14px}
+.promptbox select,.promptbox input{font:inherit;color:#fff;background:#2b2b2b;border:1px solid #3a3a3a;border-radius:7px;padding:.28em .6em;max-width:100%}
+.promptbox .pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:11px 14px;background:#1d1d1d;color:#aaa;border-radius:12px 12px 0 0}
+.promptbox .pick input{display:none;flex:1;min-width:12em;border-color:#c96442}.promptbox .pick input.show{display:block}
+.promptbox .st{margin-left:auto;font-size:12.5px;display:flex;gap:.5em;align-items:center;white-space:nowrap}
+.promptbox .st i{width:8px;height:8px;border-radius:50%;background:#d6a400}.promptbox .st.built i{background:#3fbf62}.promptbox .st a{color:#9cc8ff}
+.promptbox pre{margin:0;padding:13px 14px;background:none;color:inherit;font:13px/1.55 'Geist Mono',ui-monospace,monospace;white-space:pre-wrap;border-radius:0}
+.promptbox pre em{font-style:normal;color:#ffb38a}
+.promptbox .act{display:flex;gap:8px;padding:10px 14px;border-top:1px solid #2a2a2a;align-items:center;flex-wrap:wrap;font-size:13px}
+.promptbox .act button,.promptbox .act a{font:inherit;cursor:pointer;background:none;border:1px solid #3a3a3a;color:#ddd;border-radius:7px;padding:.3em .8em;text-decoration:none}
+.promptbox .open{display:inline-flex;border-radius:7px;overflow:hidden;background:#c96442}
+.promptbox .open a{border:0;border-radius:0;background:none;color:#fff;font-weight:600}.promptbox .open a:hover{background:#d97452}
+.promptbox .open label{position:relative;display:grid;place-items:center;width:2em;color:#fff;border-left:1px solid rgba(255,255,255,.35);cursor:pointer}
+.promptbox .open label:hover{background:#d97452}
+.promptbox .open select{position:absolute;inset:0;opacity:0;cursor:pointer;padding:0;border:0}
+.promptbox .act .say{margin-left:auto;font-size:12px;color:#8a8a85}
+.spark{display:inline-block;width:.95em;height:.95em;vertical-align:-.1em;margin-right:.45em;fill:currentColor}
+.parts a.cta{margin-left:auto;background:#c96442;color:#fff;border-radius:999px;padding:.25em 1em;font-weight:600;text-decoration:none}
+.parts a.cta:hover{background:#d97452}
+footer.legal{max-width:46rem;margin:0 auto;padding:0 24px 6vh;font-size:.8em;color:var(--soft)}footer.legal a{color:var(--soft)}
+/* the parts of this article: the text, the recipe, the builds */
+.parts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:15px;margin:0 0 3em;padding:0 0 .9em;border-bottom:1px solid var(--line)}
+.parts .of{color:var(--soft);margin-right:.6em}.parts .of a{color:var(--ink);font-weight:700}
+.parts a.tab{color:var(--soft);padding:.25em .8em;border-radius:999px;text-decoration:none}
+.parts a.tab:hover{color:var(--ink);background:var(--code)}
+.parts a.tab.on{color:var(--bg);background:var(--ink)}
+.parts a.tab small{font-size:.85em;opacity:.7;margin-left:.35em}
+#head.hero+.parts{margin:0 calc(50% - 50vw) 3.4em;padding:0 max(24px,calc(50vw - 23rem + 24px)) 1.3em;background:#0b0b0b;border:0}
+#head.hero+.parts a.tab{color:#c9c9c4}#head.hero+.parts a.tab:hover{color:#fff;background:rgba(255,255,255,.12)}
+#head.hero+.parts a.tab.on{color:#111;background:#fff}
+.badge{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:#e2382b;color:#fff;
+  padding:2px 8px;border-radius:3px;margin-bottom:18px}
+h2{font-size:1.6em;margin:2.8em 0 .6em;line-height:1.25;letter-spacing:-.01em}h3{font-size:1.15em;margin:2.2em 0 .5em;line-height:1.3}
+h2,h3{scroll-margin-top:1.2em}html{scroll-behavior:smooth}
+h4,h5,h6{font-size:1em;margin:1.4em 0 .3em}
+p,ul,ol,table,pre,blockquote,figure{margin:0 0 1.1em}
+ul,ol{padding-left:1.3em}li{margin:.25em 0}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+strong{font-weight:700}
+code{font:.86em 'Geist Mono',ui-monospace,monospace;background:var(--code);padding:.08em .3em;border-radius:3px}
+pre{background:var(--code);padding:14px 16px;border-radius:5px;overflow-x:auto;font-size:.9em;line-height:1.45}pre code{background:none;padding:0}
+blockquote{margin:1.6em 0;padding-left:1.1em;border-left:3px solid #e2382b;font-style:italic;font-size:1.08em}
+blockquote.note{font-style:normal;font-size:.85em;background:var(--mark);border-left-color:#d6a400;padding:.8em 1em}
+blockquote.note p{margin:0 0 .3em}blockquote.note ol{margin:0}
+figure{margin:2em 0}figure img,figure video{display:block;width:100%;height:auto;border-radius:4px;background:#000}
+figure .gamebar{position:relative;height:1.9em;margin-top:6px;border-radius:4px;background:var(--code);overflow:hidden;font-size:.72em;line-height:1.9em;color:var(--ink)}
+figure .gamebar[hidden]{display:none}
+figure .gamebar i{position:absolute;inset:0 auto 0 0;width:0;background:#c96442;opacity:.55;transition:width .2s}
+figure .gamebar span{position:relative;padding:0 .8em}
+figure iframe{display:block;width:100%;aspect-ratio:4/3;border:0;border-radius:4px;background:#000}
+figcaption{font-size:.8em;color:var(--soft);margin-top:.6em;line-height:1.45}
+.big{margin-left:calc(50% - min(30rem,48vw));margin-right:calc(50% - min(30rem,48vw))}
+table{border-collapse:collapse;width:100%;font-size:.9em;line-height:1.45;display:block;overflow-x:auto}
+th{text-align:left;border-bottom:1.5px solid var(--ink);padding:.4em .6em .4em 0;vertical-align:bottom}
+td{border-bottom:1px solid var(--line);padding:.4em .6em .4em 0;vertical-align:top}
+/* contents: a list in the text on small screens, a minimap at the side on wide ones */
+details.toc{font-size:.88em;margin:0 0 2.2em;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.6em 0}
+details.toc summary{cursor:pointer;color:var(--soft)}details.toc ol{list-style:none;padding:0;margin:.6em 0 .2em}
+details.toc li{margin:.3em 0}details.toc li.s{padding-left:1.2em;font-size:.95em}details.toc a{color:var(--ink)}
+#minimap{display:none}
+@media(min-width:1180px){
+#minimap{display:block;position:fixed;top:50%;transform:translateY(-50%);right:max(10px,calc(50% - 30rem - 232px));z-index:5;
+  max-height:86vh;overflow:hidden;padding:8px 6px 8px 10px;border-radius:6px}
+#minimap a{display:flex;align-items:center;justify-content:flex-end;gap:9px;height:17px;color:var(--soft);font-size:12px;line-height:1;
+  white-space:nowrap;text-decoration:none}
+#minimap a span{opacity:0;max-width:180px;overflow:hidden;text-overflow:ellipsis;transition:opacity .15s}
+#minimap a i{flex:none;display:block;width:18px;height:2px;border-radius:1px;background:var(--line);transition:background .15s,width .15s}
+#minimap a.s{height:12px}#minimap a.s i{width:9px}#minimap a.s span{font-size:11px}
+#minimap a.on i{background:#e2382b;width:26px}#minimap a.s.on i{width:15px}#minimap a.on span{color:var(--ink)}
+#minimap a.read i{background:var(--soft)}#minimap a.on i{background:#e2382b}
+#minimap:hover{background:var(--bg);box-shadow:0 0 0 1px var(--line)}#minimap:hover a span{opacity:1}#minimap a:hover{color:var(--ink)}
+}
+@media(min-width:1180px){details.toc{display:none}}
+.todo{background:var(--mark);padding:.5em .8em;border-radius:4px;font-size:.85em}
+.meta{font-size:.85em;color:var(--soft)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px;margin:1em 0 2.5em}
+.card{display:block;color:inherit}.card:hover{text-decoration:none}.card:hover b{color:var(--accent)}
+.card img,.card video{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:4px;background:#000;display:block}
+.card .ph{width:100%;aspect-ratio:4/3;border-radius:4px;background:var(--code);display:grid;place-items:center;color:var(--soft);font-size:.8em}
+.card b{display:block;margin-top:.5em;font-size:.95em}.card span{display:block;font-size:.78em;color:var(--soft);line-height:1.4}
+.pager{display:flex;justify-content:space-between;gap:20px;margin-top:4em;font-size:.9em;border-top:1px solid var(--line);padding-top:1em}
+.buildmd{margin:3em 0 0;border-top:1px solid var(--line)}
+dl.facts{display:grid;grid-template-columns:max-content 1fr;gap:.3em 1.2em;font-size:.9em;margin:0 0 2em}dl.facts dt{color:var(--soft)}dl.facts dd{margin:0}
+</style></head><body><nav><a class="site" href="/">Dr. Ing. Daniel Hauschildt</a><div id="theme" role="group" aria-label="Theme"><button type="button" data-t="system" title="Follow the system" aria-label="Follow the system"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="8" rx="1.2"/><path d="M6 13.5h4M8 11v2.5"/></svg></button><button type="button" data-t="light" title="Light" aria-label="Light"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg></button><button type="button" data-t="dark" title="Dark" aria-label="Dark"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 9.6A5.6 5.6 0 0 1 6.4 2.8a5.6 5.6 0 1 0 6.8 6.8z"/></svg></button></div></nav><main><div class="parts"><span class="of"><a href="../index.html">Can it <s>run</s> generate DOOM?</a></span><a class="tab" href="../index.html">Article</a><a class="tab on" href="../recipe/index.html">Recipe<small>16</small></a><a class="tab" href="../builds/index.html">Builds<small>30</small></a><a class="cta" href="../index.html#build-it-yourself"><svg class="spark" viewBox="0 0 16 16"><path d="M8 0l1.2 5.1L13.7 2.3 10.9 6.8 16 8l-5.1 1.2 2.8 4.5-4.5-2.8L8 16l-1.2-5.1-4.5 2.8 2.8-4.5L0 8l5.1-1.2L2.3 2.3l4.5 2.8z"/></svg>Build your own</a></div><p class="meta"><a href="../recipe/index.html">The recipe</a> · variant · 300 lines, 3,898 words</p><h1>Variant: Color War (shoot color, nobody dies)</h1>
+<p><strong>Builds on:</strong> <code>variants/views.md</code></p>
+<p>You shoot paint. Floors keep it, monsters surrender when they are covered, and your own paint is where you hide, hurry and refill.</p>
+<p>Everything of the variant Views applies too. Where this variant differs from chapters 01–16 or from Views, <strong>this variant wins</strong>;
+everything it does not mention stays as specified there. It always applies (no option). A § without a chapter means a section of
+this variant. Without the option <code>-view</code>, the game starts in third person.</p>
+<p>There are two sides: <strong>yours</strong>, which is orange and shared by all players, and <strong>theirs</strong>, which is blue and belongs to the
+monsters. Here <em>monster</em> means every object whose type has the flag counts as kill, and lost souls.</p>
+<h2>1. Winning</h2>
+<p>A level is won in one of two ways:</p>
+<ol>
+<li><strong>You reach the end:</strong> an exit, or anything else that completes the level in chapters 06 and 08.</li>
+<li><strong>All monsters have surrendered.</strong> This is checked after everything else in a tic (chapter 04 §1.1), if the level started with
+   at least one monster. If no monster is left that hasn't surrendered, and the level has no Icon of Sin, a countdown starts at
+   1050 tics. The text <code>ALL CLEAR</code> is shown, and below it <code>HOLD USE TO LEAVE</code>. In each later tic the countdown goes down by 1, and for
+   each player the number of tics in a row with use pressed is counted, starting at 0. Both stand still while the level does. At 0, or when one of these numbers is 35, the
+   level is completed as by a normal exit, unless it has already been completed in this tic. If a new monster appears, the
+   countdown stops, the numbers for held use become 0, and it starts again at 1050 once that one has surrendered too. Until the end, every exit works as usual, also
+   the secret one.</li>
+</ol>
+<p><strong>Giving up.</strong> A player who is stuck can start the level again. In a game that isn't a network game, a counter goes up by 1 in
+each of the player's turns in which use and the button for diving (§5) are both pressed and the command isn't a special one.
+Otherwise it becomes 0. This happens right before the list of §5. At 70 the player's life becomes "waiting to be reborn", so the
+level starts again in the next tic, with the starting values (chapter 01 §5.1). The rest of the tic goes on as usual.</p>
+<p><strong>At the start of every level</strong> nobody dives, and the protection counter (§6), the counter for giving up and the numbers for held
+use are 0.</p>
+<h2>2. Paint on the floor</h2>
+<h3>2.1 Squares</h3>
+<p>The map is divided into squares of 16 × 16 units, with corners at multiples of 16. Each square is bare, yours or theirs. At the
+start of a level all are bare. A square has one color, whatever the heights in it are, and keeps it when its floor moves.</p>
+<p>Only squares <strong>inside</strong> the level can be painted. Take the point in the middle of the square, moved half a unit to the north. Go
+east from it to the first line of the map. If two are equally near, take the one with the lower number. The square is inside if
+this line has a side that faces the point. If there is no line, it isn't inside. Lines that run exactly east to west don't count.
+A line through the point is at distance 0 and counts, and the point then lies to the west of it. This is worked out once, at the
+start of the level, without rounding.</p>
+<h3>2.2 Splats</h3>
+<p>A <strong>splat</strong> has a place, a radius and a side. The place isn't rounded. A splat gives its color to every square that is inside the
+level and</p>
+<ul>
+<li>whose middle is near enough: the square of the x difference plus the square of the y difference is at most the square of the
+  radius, and</li>
+<li>whose middle can be reached: the straight way from the place to it crosses no line without a back side, and no line whose
+  opening has a height of 0 or less.</li>
+</ul>
+<p>A way crosses a line if the two ends of the line are on different sides of the way, and the two ends of the way are on different
+sides of the line. A point exactly on it counts as on the right side. This is worked out without rounding. Other heights don't
+matter: paint also runs down a ledge, and up.</p>
+<p>Splats make no draws.</p>
+<p><strong>When.</strong> Every splat of an attack comes right <strong>before</strong> its damage: of bullets, blows, claws, charges, the arch-vile's blast and
+BFG rays before the rule of damage, with the victim's place at that moment. The splat of an explosion comes right before step 1 of
+chapter 04 §6.1, so before the blast, and that of a barrel right before its blast. The drips of a bullet come before the splat of
+its hit, nearest first.</p>
+<h2>3. Your weapons</h2>
+<h3>3.1 The tank</h3>
+<p>All weapons use one <strong>tank</strong> of paint. It is what chapter 07 calls bullets: at most 200, or 400 with a backpack. The other three
+kinds of ammo stay at 0 and have no use. The starting values (chapter 04 §7.4) are a full tank of 200 instead of 50 bullets, the
+BFG owned, and 0 for the storm meter, its points and the times covered (§6). All of these carry over to the next level, like the
+weapons.</p>
+<table>
+<thead>
+<tr>
+<th>Weapon</th>
+<th>Paint per shot</th>
+<th>Its splats</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>fist</td>
+<td>0</td>
+<td>radius 24, at the place 40 units in front of the player, at each blow</td>
+</tr>
+<tr>
+<td>chainsaw, the <strong>roller</strong></td>
+<td>1</td>
+<td>radius 48, at the place 40 units in front of the player, at each attack</td>
+</tr>
+<tr>
+<td>pistol</td>
+<td>2</td>
+<td>radius 32 where the bullet hits</td>
+</tr>
+<tr>
+<td>chaingun</td>
+<td>2</td>
+<td>radius 32 where the bullet hits</td>
+</tr>
+<tr>
+<td>shotgun</td>
+<td>12</td>
+<td>radius 24 where each pellet hits</td>
+</tr>
+<tr>
+<td>super shotgun</td>
+<td>24</td>
+<td>radius 24 where each pellet hits</td>
+</tr>
+<tr>
+<td>rocket launcher</td>
+<td>20</td>
+<td>radius 128 where the rocket explodes</td>
+</tr>
+<tr>
+<td>plasma rifle</td>
+<td>2</td>
+<td>radius 16 under the shot in each of its turns, radius 40 where it explodes</td>
+</tr>
+<tr>
+<td>BFG, the <strong>storm</strong></td>
+<td>none, see §3.3</td>
+<td>radius 48 under the shot in each of its turns, radius 192 where it explodes, and radius 96 under each object hit by a ray</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Bullets drip.</strong> A bullet or pellet from the pistol, shotguns and chaingun also makes splats of radius 16 on its way, at 64,
+  128, 192 and 256 units from the middle of the player's body along the angle of the shot. Each is made only if its distance is
+  at most the fraction of the hit point (chapter 05 §9) times the range. They come before the splat where it hits. A bullet that hits nothing
+  makes only these.</li>
+<li><strong>Where it hits</strong> is the hit point of chapter 05 §9, also if there is no puff because of the sky.</li>
+<li>In front of the player means along the body's angle, at the moment of the blow, before the body turns. If a line without back
+  side or with an opening of 0 or less is in between, the place is the player's own.</li>
+<li>A missile that disappears in the sky (chapter 04 §4.1) doesn't explode and makes no splat there.</li>
+<li>A shot of the plasma rifle or the BFG without an owner still paints for you, but gives no points.</li>
+<li>The splats under a flying shot come once per turn, after step 1 of chapter 04 §4, if it still has the flag missile. Its launch
+  makes none.</li>
+<li>The second attack of the chaingun and of the chainsaw needs paint too. With less than the weapon needs it does nothing: no draw,
+  no sound, no splat. The chainsaw uses its paint at the start of chapter 07 §3.5.</li>
+<li>A barrel explodes with a splat of radius 128, yours if the attacker of its blast belongs to a
+  player, else theirs.</li>
+</ul>
+<h3>3.2 An empty tank</h3>
+<p>If there isn't enough paint for a shot, the weapon doesn't fire, and no other weapon is chosen. Chapter 07 §2.5 applies only in
+§3.3. Instead:</p>
+<ul>
+<li><strong>In the ready state</strong> (chapter 07 §2.3 step 4): if fire wasn't marked as held, mark it and play <code>noway</code> from the body. Then go
+  on with step 6. A held button fires as soon as there is enough paint, except with the rocket launcher.</li>
+<li><strong>When an attack is over</strong> (chapter 07 §2.6): the count of shots without a pause becomes 0, and nothing else happens.</li>
+<li>Where chapter 07 checks the ammo without a shot, such as while reloading, nothing happens.</li>
+</ul>
+<p>In none of these cases does the body's state change, and monsters hear nothing.</p>
+<p>The tank fills up:</p>
+<ul>
+<li>by itself: by 1 in every tic in which the level clock is divisible by 16, and by 2 in every tic in which the player dives (§5)</li>
+<li>by small pickups (clip, shells, rocket pickup, energy cell): 20, and 10 if dropped. By boxes and the cell pack: 80. They are
+  refused if the tank is full.</li>
+<li>by every weapon pickup except the BFG, also the chainsaw and also in network games: 40, and 20 if dropped. It is a success if
+  the weapon was new or the tank wasn't full. In a cooperative game the rest of chapter 07 §4.2 still applies, so the weapon stays
+  there.</li>
+<li>by every backpack: to the maximum.</li>
+</ul>
+<p>The easiest skill and nightmare don't double anything. Getting paint never changes the weapon.</p>
+<h3>3.3 The storm</h3>
+<p>Every player has a <strong>storm meter</strong> from 0 to 100. Every time a splat turns a square into yours that wasn't, a player gets a point.
+40 points make 1 on the meter, and the rest is kept. At 100 no more points are counted, and the text <code>STORM READY</code> appears once.
+The point goes to the player who fired the shot or made the blow, and for barrels and surrenders (§4.1) to the attacker. The
+splats of a BFG shot, of its rays, of surrenders caused by them, and those of §6 give none.</p>
+<p>With less than 100 on the meter, the BFG counts as not owned wherever a weapon is chosen (chapter 01 §2.6, chapter 04 §9.5).
+Firing it sets the meter and the points to 0, at the moment when the paint would be used. Right after its shot is launched, the
+next weapon becomes the first one of the table of chapter 07 §2.5 that the player owns, without the BFG and without looking at
+ammo. This replaces any other choice. The check of chapter 07 §2.6 then doesn't look at the ammo. If a player carries the BFG in
+its ready state with less than 100 on the meter and no next weapon, the same choice is made
+right before step 3 of chapter 07 §2.3.</p>
+<p>A BFG pickup gives no paint. It is refused if the meter is 100. Otherwise the meter becomes 100 and the pickup is removed, also in
+network games. In the shareware game nobody owns the BFG, a BFG pickup is refused, and the meter and its points stay 0.</p>
+<h2>4. Monsters</h2>
+<h3>4.1 Surrender</h3>
+<p>Paint counts as damage, with all rules and numbers of chapter 07 §6, until the health of a monster is 0 or less. Then, <strong>instead
+of dying</strong>, it surrenders:</p>
+<ol>
+<li>Its health becomes 0. It loses the flags solid, shootable, floats, charging, no gravity and shadowed, and gets crosses ledges
+   and the flag <em>surrendered</em>, <code>0x10000000</code>. Its height stays. Its momentum x and y become 0. Its target becomes none.</li>
+<li>Credit as in chapter 07 §7 step 2. A lost soul doesn't count, as before.</li>
+<li>It enters the pain state of its type, without that state's action, and stays in it: its remaining duration becomes −1. It plays
+   its pain sound.</li>
+<li>If a player is to blame: a splat of radius 64 at its place, yours.</li>
+<li>It drops its item as in chapter 07 §7 step 6.</li>
+<li>The rules for the last boss and for Commander Keen (chapter 06 §7.1) apply now. All with health 0 count as beaten.</li>
+</ol>
+<p>From then on it stands there until the level ends. It falls to the floor if it was in the air, and moves along with floors.
+Everything passes through it. It isn't a corpse, so no arch-vile raises it, step 4 of chapter 04 §4 is left out for it, also on
+nightmare, and of the squeeze check (chapter 05 §12) only steps 1 and 2 apply to it.</p>
+<p>A lost soul that has surrendered still counts for the pain elemental's limit of lost souls (chapter 06).</p>
+<p>This holds whatever took the last health, also a crusher, an arriving teleport or another monster. The Icon of Sin, its cubes and
+barrels stay as in the original.</p>
+<p>A monster can surrender in the middle of its own attack, because a player who is covered (§6) pushes out what stands at the
+start. It then stays in the pain state. The attack goes on, except for the rest of an arch-vile's blast after its 20 damage.</p>
+<h3>4.2 They paint back</h3>
+<table>
+<thead>
+<tr>
+<th>Attack</th>
+<th>Splat, theirs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>bullet or pellet</td>
+<td>radius 24 where it hits</td>
+</tr>
+<tr>
+<td>claw or bite that hits, charge of a lost soul that hits anything</td>
+<td>radius 32 under the victim, or under what the charge hit</td>
+</tr>
+<tr>
+<td>shot of an imp or cacodemon</td>
+<td>radius 32 where it explodes</td>
+</tr>
+<tr>
+<td>shot of a baron or hell knight, missile of a revenant</td>
+<td>radius 40 where it explodes</td>
+</tr>
+<tr>
+<td>shot of an arachnotron</td>
+<td>radius 24 where it explodes</td>
+</tr>
+<tr>
+<td>shot of a mancubus</td>
+<td>radius 56 where it explodes</td>
+</tr>
+<tr>
+<td>rocket of a cyberdemon</td>
+<td>radius 128 where it explodes. A rocket without an owner makes none</td>
+</tr>
+<tr>
+<td>blast of an arch-vile</td>
+<td>radius 96 under the victim</td>
+</tr>
+</tbody>
+</table>
+<h3>4.3 On your paint</h3>
+<p>A monster that doesn't float, and the middle of whose body is over a square of yours, is slow: where it takes a step (chapter 06
+§4.1), its speed is half, rounded down, but at least 1. Charging and missiles don't change.</p>
+<h2>5. Moving on paint</h2>
+<p>Right before step 4 of the player's tic (chapter 04 §9.2), this happens in order:</p>
+<ol>
+<li>The protection counter (§6) goes down by 1 if it isn't 0.</li>
+<li>The square under the middle of the player's body is looked up. It counts as bare if the body's z is above its floor below.</li>
+<li>It is decided whether the player dives. This holds until the player's next turn.</li>
+<li>On theirs, the loss of health. When diving, the healing.</li>
+<li>The tank gets 1 if the level clock is divisible by 16, then 2 if the player dives, up to the maximum.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Square</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>bare</td>
+<td>none</td>
+</tr>
+<tr>
+<td>yours</td>
+<td>the pushes of walking are 5/4 as strong</td>
+</tr>
+<tr>
+<td>yours, diving</td>
+<td>the pushes of walking are 7/4 as strong</td>
+</tr>
+<tr>
+<td>theirs</td>
+<td>the pushes of walking are half as strong. In every 16th tic of the level clock the health of player and body goes down by 1, if the player's health is above 50. This is no damage: no flash, no pain, no draw. A radiation suit prevents both</td>
+</tr>
+</tbody>
+</table>
+<p>Multiply the push before it is split into x and y, and round down.</p>
+<p><strong>Fast movement.</strong> For an object that belongs to a player, chapter 04 §4.1 also makes two steps if its x or y movement is less
+than −15 units, with the same halves. Otherwise a fast player could jump over lines to the west and south without setting them
+off.</p>
+<p><strong>Diving.</strong> A player dives in a tic if the button for diving is pressed, the square is yours, and the command isn't a special one.
+The button is the value 64 of a command's buttons. Its key is <code>c</code>, in the new setting <code>key_dive</code>, and the right mouse button, in
+the new setting <code>mouseb_dive</code>, which is 1. <code>mouseb_strafe</code> is −1 by default. Diving has no double click. This holds in all views.
+While diving:</p>
+<ul>
+<li><strong>You can't shoot.</strong> The fire button counts as not pressed. An attack that has already started goes on.</li>
+<li><strong>You heal.</strong> In every tic in which the level clock is divisible by 8, the health of player and body goes up by 1 if it is below
+  100.</li>
+<li><strong>You are hidden.</strong> A monster that is 128 units or more away can't see you: wherever chapter 06 asks whether it sees you, the
+  answer is no, without a check of the line of sight. If it has you as target, it also doesn't decide to shoot. It goes on walking
+  toward you.</li>
+<li>You can still be hit.</li>
+</ul>
+<h2>6. When you are covered</h2>
+<p>A player never dies. If the player's health is 0 after step 4 of chapter 07 §6.2, steps 5 and 6 there still follow. Then comes the
+list below, and steps 6 to 9 of chapter 07 §6 are left out. The frag counts as in chapter 07 §7, steps 2 and 3, in every kind of
+game.</p>
+<ol>
+<li>The protection counter becomes 105. While it isn't 0, the player can't be hurt: the rule of damage ends at chapter 07 §6.2 step
+   2, whatever the amount.</li>
+<li>A splat of radius 96 at the player's place, theirs.</li>
+<li>The player gets 100 health and a full tank. Weapons, keys, armor, powers and the storm meter stay. The body gets 100 health and
+   no target.</li>
+<li>The body goes back to the player's own start by steps 2 to 7 of chapter 08 §9, with the start as the destination. The body's
+   state and the weapon pictures don't change. Afterwards the checked object, the found heights, the ceiling line and the count of
+   touched lines (chapter 05 §0.2) have the values from before.</li>
+<li>A splat of radius 64 at the new place, yours.</li>
+<li>The number of times the player was covered goes up by 1.</li>
+</ol>
+<p>The level goes on, with its paint and its monsters. Sector special 11 ends the level as before.</p>
+<p><strong>Deathmatch.</strong> The place is a deathmatch start. Up to 20 times: one draw, and its remainder by the number of deathmatch starts
+chooses one, then the position check for the body there. The first free one is taken, and after 20 failures the last one drawn.
+Without any deathmatch start it is the player's own start.</p>
+<p><strong>Several players.</strong> Two bodies of players don't block each other while they overlap at the start of a move.</p>
+<p><strong>Extra bodies</strong> that some maps have for a player can't be hurt: for them the rule of damage ends before its step 1, without a
+push or a draw.</p>
+<h2>7. Look</h2>
+<p>The colors, sizes, numbers and times named here are exact. Patterns are free: the waves of edges,
+spots, blotches, drops, the flag and the splashes on the screen.</p>
+<p>Paint never hides what is there: the texture below stays visible. The numbers of colors here are those of <code>PLAYPAL</code>. Orange is 208
+to 223 and blue is 192 to 207, both from light to dark.</p>
+<ul>
+<li><strong>Floors.</strong> In a painted square, each pixel of the flat gets a color of the side instead: the lighter the color of the flat, the
+  lighter the paint. The middle of the flat's range lands on 214 or 198. Then it goes through the light table as usual. The edges
+  of painted areas are wavy, not square: look the color up at a place moved by up to 6 units, by a fixed pattern that depends only
+  on the place in the map. A few small lighter spots make it look wet. Paint lies still on the floor when the view moves. This
+  holds in all four views, and on floors with liquid too.</li>
+<li><strong>Walls.</strong> Where a shot hits a wall, it leaves a round splat with a ragged edge, as wide as the one on the floor but at most 64
+  units, with two or three drops running down. It covers only the part of the wall that was hit, and moves along when that part
+  moves, such as a door. The newest 512 are kept. They are only for the eye and have no effect.</li>
+<li><strong>Monsters</strong> show how much is missing: the share of their pixels that is orange is the share of health that is gone, in blotches
+  that stay in place on the body. A monster that has surrendered is completely orange, with its shading, and holds up a small
+  white flag on a stick above its head, 14 pixels wide, that waves slowly.</li>
+<li><strong>Shots and splashes.</strong> Your shots, puffs and all blood from monsters are orange. The shots of monsters, and blood from players,
+  are blue. The explosion of a rocket is a burst of the side's color. The states and draws of all these objects stay the same. No
+  object shows blood or flesh: items of decoration that do are left out of the picture.</li>
+<li><strong>Diving.</strong> The body isn't drawn. A flat round bulge in the paint, 32 units wide, shows where you are, with a wake when you
+  move. In first person the eye sinks to 12 units above the floor within 8 tics, and the weapon isn't drawn. This is only for the
+  eye; the eye height of chapter 04 doesn't change.</li>
+<li><strong>Covered.</strong> When you are covered, blue splats cover the screen and run off it within 35 tics. The red flash becomes a blue one:
+  where chapter 10 would show a red palette, the picture gets the same strength of blue.</li>
+<li><strong>Automap.</strong> The painted squares that the player knows (Views §4) are filled in their color, below the lines.</li>
+</ul>
+<p><strong>On the screen.</strong> At the upper right, in the small font, three lines: <code>PAINT</code> with the share that is yours in percent, <code>LEFT</code>
+with the number of monsters that haven't surrendered, and <code>STORM</code> with the meter. In the status bar the tank stands where the ammo
+was, with every weapon, also with the fist.</p>
+<p><strong>Share.</strong> It is the number of squares of yours × 100 ÷ the number of squares inside the level, rounded down.</p>
+<p><strong>Intermission.</strong> The row for kills counts surrenders. Below the secrets comes one more row, <code>PAINTED</code> in the small font and the
+share in percent, which counts up like the others, after the secrets. This row is only on the page for a single player.</p>
+<p><strong>Sound.</strong> All sounds stay as they are, except that <code>slop</code> and the death sounds of monsters are never played.</p>
+<h2>8. Recordings and saved games</h2>
+<p>Recordings keep their format, because diving is part of a command. Saved games also hold all squares and all numbers of this
+variant. Wall splats aren't saved.</p><h2>Built from this variant</h2><div class="cards"><a class="card" href="../builds/colorwar.html"><video src="../videos/colorwar.mp4?v=800ca96108#t=8" muted preload="metadata"></video><b>Color War Recipe</b><span>colorwar · Rust</span></a></div></main><footer class="legal"><a href="/imprint/">Imprint</a> · <a href="/privacy/">Privacy</a></footer><script>(()=>{const bs=[...document.querySelectorAll('#theme button')];let t='system';try{t=localStorage.getItem('theme')||'system'}catch(e){}const show=()=>{bs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));if(t==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t};bs.forEach(b=>b.onclick=()=>{t=b.dataset.t;try{t==='system'?localStorage.removeItem('theme'):localStorage.setItem('theme',t)}catch(e){}show()});show()})()</script></body></html>

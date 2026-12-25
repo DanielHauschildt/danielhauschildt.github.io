@@ -1,0 +1,822 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>16 — Game versions</title><script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script><style>
+@font-face{font-family:Geist;src:url(../fonts/Geist.woff2?v=19f9c92546) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Geist Mono';src:url(../fonts/GeistMono.woff2?v=684ad5b531) format('woff2');font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--bg:#f8f8f6;--ink:#1b1b1b;--soft:#6b6b6b;--line:#e2e2dd;--accent:#1468c8;--mark:#fff3c4;--code:#efefeb}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1a1a1a;--ink:#d8d8d4;--soft:#8d8d88;--line:#333;--accent:#5aa9ff;--mark:#3a3418;--code:#262626}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1a1a1a;--ink:#d8d8d4;--soft:#8d8d88;--line:#333;--accent:#5aa9ff;--mark:#3a3418;--code:#262626}
+:root[data-theme=light]{color-scheme:light}
+#theme{margin-left:auto;display:inline-flex;gap:2px;padding:2px;border-radius:999px;background:color-mix(in srgb,currentColor 10%,transparent);color:var(--soft)}
+#theme button{display:grid;place-items:center;width:28px;height:24px;border:0;border-radius:999px;background:none;color:inherit;cursor:pointer;padding:0;opacity:.75}
+#theme button:hover{opacity:1}#theme button[aria-pressed=true]{background:var(--bg);color:var(--ink);opacity:1;box-shadow:0 0 0 1px var(--line)}
+nav{align-items:center}nav .site{font-weight:700;color:var(--ink)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 19px/1.65 Geist,system-ui,sans-serif;
+  font-feature-settings:"liga","kern";-webkit-font-smoothing:antialiased}
+nav{max-width:46rem;margin:0 auto;padding:22px 24px 0;font-size:15px;display:flex;gap:22px;flex-wrap:wrap}
+nav a{color:var(--soft);text-decoration:none}nav a.on{color:var(--ink);font-weight:700}
+main{max-width:46rem;margin:0 auto;padding:6vh 24px 16vh}
+.wide,nav.wide{max-width:60rem}
+h1{font-size:2em;line-height:1.2;margin:0 0 .4em;letter-spacing:-.01em}
+.sub{font-size:1.15em;color:var(--soft);margin:0 0 .4em}
+.by{font-size:.85em;color:var(--soft);margin:0 0 3em}
+/* backdrop: a picture behind the headline, across the whole window ("backdrop:" in the front matter); the top bar lies on it */
+body{overflow-x:clip}
+#head.hero{margin:-6vh calc(50% - 50vw) 0;padding:0 max(24px,calc(50vw - 23rem + 24px)) 2.2em;color:#fff;min-height:min(74vh,680px);
+  display:flex;flex-direction:column;justify-content:flex-end;
+  background:linear-gradient(to bottom,rgba(8,8,8,.62) 0,rgba(8,8,8,.12) 16%,rgba(8,8,8,.08) 34%,rgba(8,8,8,.72) 62%,rgba(8,8,8,.93) 82%,#0b0b0b 100%),var(--backdrop) center top/cover #0b0b0b}
+#head.hero>*{flex:none}#head.hero .badge{align-self:flex-start}
+#head.hero h1{font-size:2.3em;letter-spacing:-.02em;text-shadow:0 2px 22px rgba(0,0,0,.75)}
+#head.hero .sub{color:#ececE8;text-shadow:0 1px 12px rgba(0,0,0,.7)}#head.hero .by{color:#bdbdb8;margin-bottom:0}
+body:has(#head.hero) nav{position:absolute;left:0;right:0;z-index:3}
+body:has(#head.hero) nav .site{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+body:has(#head.hero) #theme{color:#fff;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+body:has(#head.hero) #theme button{opacity:.9}
+body:has(#head.hero) #theme button[aria-pressed=true]{background:rgba(255,255,255,.92);color:#111;box-shadow:none}
+body:has(#head.hero) main{padding-top:6vh}
+@media(max-width:600px){#head.hero{min-height:78vh;background:linear-gradient(to bottom,rgba(8,8,8,.6) 0,rgba(8,8,8,.15) 12%,rgba(8,8,8,.2) 22%,rgba(8,8,8,.8) 40%,rgba(8,8,8,.93) 70%,#0b0b0b 100%),var(--backdrop) center top/auto 46% no-repeat #0b0b0b}#head.hero h1{font-size:2em}}
+/* the prompt builder: ```prompt in the Markdown */
+.promptbox{margin:1.6em 0;border-radius:12px;background:#141414;color:#e6e6e1;font-size:14px}
+.promptbox select,.promptbox input{font:inherit;color:#fff;background:#2b2b2b;border:1px solid #3a3a3a;border-radius:7px;padding:.28em .6em;max-width:100%}
+.promptbox .pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:11px 14px;background:#1d1d1d;color:#aaa;border-radius:12px 12px 0 0}
+.promptbox .pick input{display:none;flex:1;min-width:12em;border-color:#c96442}.promptbox .pick input.show{display:block}
+.promptbox .st{margin-left:auto;font-size:12.5px;display:flex;gap:.5em;align-items:center;white-space:nowrap}
+.promptbox .st i{width:8px;height:8px;border-radius:50%;background:#d6a400}.promptbox .st.built i{background:#3fbf62}.promptbox .st a{color:#9cc8ff}
+.promptbox pre{margin:0;padding:13px 14px;background:none;color:inherit;font:13px/1.55 'Geist Mono',ui-monospace,monospace;white-space:pre-wrap;border-radius:0}
+.promptbox pre em{font-style:normal;color:#ffb38a}
+.promptbox .act{display:flex;gap:8px;padding:10px 14px;border-top:1px solid #2a2a2a;align-items:center;flex-wrap:wrap;font-size:13px}
+.promptbox .act button,.promptbox .act a{font:inherit;cursor:pointer;background:none;border:1px solid #3a3a3a;color:#ddd;border-radius:7px;padding:.3em .8em;text-decoration:none}
+.promptbox .open{display:inline-flex;border-radius:7px;overflow:hidden;background:#c96442}
+.promptbox .open a{border:0;border-radius:0;background:none;color:#fff;font-weight:600}.promptbox .open a:hover{background:#d97452}
+.promptbox .open label{position:relative;display:grid;place-items:center;width:2em;color:#fff;border-left:1px solid rgba(255,255,255,.35);cursor:pointer}
+.promptbox .open label:hover{background:#d97452}
+.promptbox .open select{position:absolute;inset:0;opacity:0;cursor:pointer;padding:0;border:0}
+.promptbox .act .say{margin-left:auto;font-size:12px;color:#8a8a85}
+.spark{display:inline-block;width:.95em;height:.95em;vertical-align:-.1em;margin-right:.45em;fill:currentColor}
+.parts a.cta{margin-left:auto;background:#c96442;color:#fff;border-radius:999px;padding:.25em 1em;font-weight:600;text-decoration:none}
+.parts a.cta:hover{background:#d97452}
+footer.legal{max-width:46rem;margin:0 auto;padding:0 24px 6vh;font-size:.8em;color:var(--soft)}footer.legal a{color:var(--soft)}
+/* the parts of this article: the text, the recipe, the builds */
+.parts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:15px;margin:0 0 3em;padding:0 0 .9em;border-bottom:1px solid var(--line)}
+.parts .of{color:var(--soft);margin-right:.6em}.parts .of a{color:var(--ink);font-weight:700}
+.parts a.tab{color:var(--soft);padding:.25em .8em;border-radius:999px;text-decoration:none}
+.parts a.tab:hover{color:var(--ink);background:var(--code)}
+.parts a.tab.on{color:var(--bg);background:var(--ink)}
+.parts a.tab small{font-size:.85em;opacity:.7;margin-left:.35em}
+#head.hero+.parts{margin:0 calc(50% - 50vw) 3.4em;padding:0 max(24px,calc(50vw - 23rem + 24px)) 1.3em;background:#0b0b0b;border:0}
+#head.hero+.parts a.tab{color:#c9c9c4}#head.hero+.parts a.tab:hover{color:#fff;background:rgba(255,255,255,.12)}
+#head.hero+.parts a.tab.on{color:#111;background:#fff}
+.badge{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:#e2382b;color:#fff;
+  padding:2px 8px;border-radius:3px;margin-bottom:18px}
+h2{font-size:1.6em;margin:2.8em 0 .6em;line-height:1.25;letter-spacing:-.01em}h3{font-size:1.15em;margin:2.2em 0 .5em;line-height:1.3}
+h2,h3{scroll-margin-top:1.2em}html{scroll-behavior:smooth}
+h4,h5,h6{font-size:1em;margin:1.4em 0 .3em}
+p,ul,ol,table,pre,blockquote,figure{margin:0 0 1.1em}
+ul,ol{padding-left:1.3em}li{margin:.25em 0}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+strong{font-weight:700}
+code{font:.86em 'Geist Mono',ui-monospace,monospace;background:var(--code);padding:.08em .3em;border-radius:3px}
+pre{background:var(--code);padding:14px 16px;border-radius:5px;overflow-x:auto;font-size:.9em;line-height:1.45}pre code{background:none;padding:0}
+blockquote{margin:1.6em 0;padding-left:1.1em;border-left:3px solid #e2382b;font-style:italic;font-size:1.08em}
+blockquote.note{font-style:normal;font-size:.85em;background:var(--mark);border-left-color:#d6a400;padding:.8em 1em}
+blockquote.note p{margin:0 0 .3em}blockquote.note ol{margin:0}
+figure{margin:2em 0}figure img,figure video{display:block;width:100%;height:auto;border-radius:4px;background:#000}
+figure .gamebar{position:relative;height:1.9em;margin-top:6px;border-radius:4px;background:var(--code);overflow:hidden;font-size:.72em;line-height:1.9em;color:var(--ink)}
+figure .gamebar[hidden]{display:none}
+figure .gamebar i{position:absolute;inset:0 auto 0 0;width:0;background:#c96442;opacity:.55;transition:width .2s}
+figure .gamebar span{position:relative;padding:0 .8em}
+figure iframe{display:block;width:100%;aspect-ratio:4/3;border:0;border-radius:4px;background:#000}
+figcaption{font-size:.8em;color:var(--soft);margin-top:.6em;line-height:1.45}
+.big{margin-left:calc(50% - min(30rem,48vw));margin-right:calc(50% - min(30rem,48vw))}
+table{border-collapse:collapse;width:100%;font-size:.9em;line-height:1.45;display:block;overflow-x:auto}
+th{text-align:left;border-bottom:1.5px solid var(--ink);padding:.4em .6em .4em 0;vertical-align:bottom}
+td{border-bottom:1px solid var(--line);padding:.4em .6em .4em 0;vertical-align:top}
+/* contents: a list in the text on small screens, a minimap at the side on wide ones */
+details.toc{font-size:.88em;margin:0 0 2.2em;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.6em 0}
+details.toc summary{cursor:pointer;color:var(--soft)}details.toc ol{list-style:none;padding:0;margin:.6em 0 .2em}
+details.toc li{margin:.3em 0}details.toc li.s{padding-left:1.2em;font-size:.95em}details.toc a{color:var(--ink)}
+#minimap{display:none}
+@media(min-width:1180px){
+#minimap{display:block;position:fixed;top:50%;transform:translateY(-50%);right:max(10px,calc(50% - 30rem - 232px));z-index:5;
+  max-height:86vh;overflow:hidden;padding:8px 6px 8px 10px;border-radius:6px}
+#minimap a{display:flex;align-items:center;justify-content:flex-end;gap:9px;height:17px;color:var(--soft);font-size:12px;line-height:1;
+  white-space:nowrap;text-decoration:none}
+#minimap a span{opacity:0;max-width:180px;overflow:hidden;text-overflow:ellipsis;transition:opacity .15s}
+#minimap a i{flex:none;display:block;width:18px;height:2px;border-radius:1px;background:var(--line);transition:background .15s,width .15s}
+#minimap a.s{height:12px}#minimap a.s i{width:9px}#minimap a.s span{font-size:11px}
+#minimap a.on i{background:#e2382b;width:26px}#minimap a.s.on i{width:15px}#minimap a.on span{color:var(--ink)}
+#minimap a.read i{background:var(--soft)}#minimap a.on i{background:#e2382b}
+#minimap:hover{background:var(--bg);box-shadow:0 0 0 1px var(--line)}#minimap:hover a span{opacity:1}#minimap a:hover{color:var(--ink)}
+}
+@media(min-width:1180px){details.toc{display:none}}
+.todo{background:var(--mark);padding:.5em .8em;border-radius:4px;font-size:.85em}
+.meta{font-size:.85em;color:var(--soft)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px;margin:1em 0 2.5em}
+.card{display:block;color:inherit}.card:hover{text-decoration:none}.card:hover b{color:var(--accent)}
+.card img,.card video{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:4px;background:#000;display:block}
+.card .ph{width:100%;aspect-ratio:4/3;border-radius:4px;background:var(--code);display:grid;place-items:center;color:var(--soft);font-size:.8em}
+.card b{display:block;margin-top:.5em;font-size:.95em}.card span{display:block;font-size:.78em;color:var(--soft);line-height:1.4}
+.pager{display:flex;justify-content:space-between;gap:20px;margin-top:4em;font-size:.9em;border-top:1px solid var(--line);padding-top:1em}
+.buildmd{margin:3em 0 0;border-top:1px solid var(--line)}
+dl.facts{display:grid;grid-template-columns:max-content 1fr;gap:.3em 1.2em;font-size:.9em;margin:0 0 2em}dl.facts dt{color:var(--soft)}dl.facts dd{margin:0}
+</style></head><body><nav><a class="site" href="/">Dr. Ing. Daniel Hauschildt</a><div id="theme" role="group" aria-label="Theme"><button type="button" data-t="system" title="Follow the system" aria-label="Follow the system"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="8" rx="1.2"/><path d="M6 13.5h4M8 11v2.5"/></svg></button><button type="button" data-t="light" title="Light" aria-label="Light"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg></button><button type="button" data-t="dark" title="Dark" aria-label="Dark"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 9.6A5.6 5.6 0 0 1 6.4 2.8a5.6 5.6 0 1 0 6.8 6.8z"/></svg></button></div></nav><main><div class="parts"><span class="of"><a href="../index.html">Can it <s>run</s> generate DOOM?</a></span><a class="tab" href="../index.html">Article</a><a class="tab on" href="../recipe/index.html">Recipe<small>16</small></a><a class="tab" href="../builds/index.html">Builds<small>30</small></a><a class="cta" href="../index.html#build-it-yourself"><svg class="spark" viewBox="0 0 16 16"><path d="M8 0l1.2 5.1L13.7 2.3 10.9 6.8 16 8l-5.1 1.2 2.8 4.5-4.5-2.8L8 16l-1.2-5.1-4.5 2.8 2.8-4.5L0 8l5.1-1.2L2.3 2.3l4.5 2.8z"/></svg>Build your own</a></div><p class="meta"><a href="index.html">The recipe</a> · spec chapter 16 · commit <code>c8753c2</code></p><h1>16 — Game versions</h1>
+<p>The original program exists in several versions that differ in small rules. This chapter says which version is
+emulated for which game file, and what each version does differently. The other chapters describe version 1.9 of Doom II and
+registered Doom, and The Ultimate Doom where that differs. These two are all that the Freedoom files need (§16.3).</p>
+<h2>16.1 The versions</h2>
+<p>In order of age. "Before", "from … on" and "up to" in all chapters mean the order in this table, not the release date of the game.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Version</th>
+<th><code>-gameversion</code></th>
+<th>Version number in recordings</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Doom 1.2</td>
+<td><code>1.2</code></td>
+<td>none (§16.5.18); 109 is accepted too</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Doom 1.5</td>
+<td><code>1.5</code></td>
+<td>109</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Doom and Doom II 1.666</td>
+<td><code>1.666</code></td>
+<td>106</td>
+</tr>
+<tr>
+<td>4</td>
+<td>1.7 and 1.7a</td>
+<td><code>1.7</code></td>
+<td>107</td>
+</tr>
+<tr>
+<td>5</td>
+<td>1.8</td>
+<td><code>1.8</code></td>
+<td>108</td>
+</tr>
+<tr>
+<td>6</td>
+<td>1.9: registered Doom, Doom II</td>
+<td><code>1.9</code></td>
+<td>109</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Hacx</td>
+<td><code>hacx</code></td>
+<td>109</td>
+</tr>
+<tr>
+<td>8</td>
+<td>The Ultimate Doom</td>
+<td><code>ultimate</code></td>
+<td>109</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Final Doom, first release</td>
+<td><code>final</code></td>
+<td>109</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Final Doom, later release</td>
+<td><code>final2</code></td>
+<td>109</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Chex Quest</td>
+<td><code>chex</code></td>
+<td>109</td>
+</tr>
+</tbody>
+</table>
+<p>So Hacx has none of the changes that came with Ultimate Doom, and both Final Doom versions and Chex Quest have all of them,
+unless a rule names a single version. "Before 1.5" means only version 1.2.</p>
+<p>Three things are kept apart:</p>
+<ul>
+<li>The <strong>version</strong>: which program is emulated.</li>
+<li>The <strong>edition</strong>: how much the game file contains. It is <em>shareware</em> (1 episode), <em>registered</em> (3 episodes), <em>retail</em> (4
+  episodes, The Ultimate Doom) or <em>Doom II</em> (numbered maps without episodes; also Final Doom and Hacx).</li>
+<li>The <strong>game</strong>: Doom, Doom II, TNT, Plutonia, Chex Quest or Hacx. It selects names, texts and music. Chex Quest
+  counts as Doom and Hacx as Doom II, unless a rule names them.</li>
+</ul>
+<h2>16.2 How the version is chosen</h2>
+<p>This happens once at the start, after the game file is loaded and before any added file (<code>-file</code>) is. The steps follow in this order.</p>
+<h3>16.2.1 Game, by file name</h3>
+<p>The name of the game file without its folder, ignoring upper and lower case, decides:</p>
+<table>
+<thead>
+<tr>
+<th>File name</th>
+<th>Game</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>doom2.wad</code>, <code>doom2f.wad</code>, <code>freedoom2.wad</code>, <code>freedm.wad</code></td>
+<td>Doom II</td>
+</tr>
+<tr>
+<td><code>plutonia.wad</code></td>
+<td>Plutonia</td>
+</tr>
+<tr>
+<td><code>tnt.wad</code></td>
+<td>TNT</td>
+</tr>
+<tr>
+<td><code>doom.wad</code>, <code>doom1.wad</code>, <code>freedoom1.wad</code></td>
+<td>Doom</td>
+</tr>
+<tr>
+<td><code>chex.wad</code></td>
+<td>Chex Quest</td>
+</tr>
+<tr>
+<td><code>hacx.wad</code></td>
+<td>Hacx</td>
+</tr>
+</tbody>
+</table>
+<p>With any other name, go through the lumps in the order of the file. The first that is called <code>MAP01</code> makes it Doom II, the first that is called <code>E1M1</code>
+makes it Doom, whichever comes first. If there is neither, it is a fatal error ("Unknown or invalid IWAD file.").</p>
+<h3>16.2.2 Edition, by contents</h3>
+<ul>
+<li><strong>Doom and Chex Quest:</strong> retail if there is a lump <code>E4M1</code>, otherwise registered if there is a lump <code>E3M1</code>, otherwise
+  shareware. A lump that is the very first in the file doesn't count here.</li>
+<li><strong>All others:</strong> Doom II. Here the option <code>-pack</code> with <code>doom2</code>, <code>tnt</code> or <code>plutonia</code> (upper or lower case) replaces the game by Doom II, TNT or Plutonia.
+  Another word is a fatal error.</li>
+</ul>
+<h3>16.2.3 Version</h3>
+<p>With <code>-gameversion</code>, the version is the one with exactly this name in §16.1. An unknown name prints the list and is a fatal error
+("Unknown game version", with the name). Without the option:</p>
+<table>
+<thead>
+<tr>
+<th>Game and edition</th>
+<th>Version</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chex Quest</td>
+<td>Chex Quest</td>
+</tr>
+<tr>
+<td>Hacx</td>
+<td>Hacx</td>
+</tr>
+<tr>
+<td>shareware, registered, or the game Doom II</td>
+<td>by the recordings in the file, see below</td>
+</tr>
+<tr>
+<td>the game Doom, edition retail</td>
+<td>Ultimate Doom</td>
+</tr>
+<tr>
+<td>TNT, Plutonia</td>
+<td>Final Doom, first release</td>
+</tr>
+</tbody>
+</table>
+<p><strong>By the recordings.</strong> Look at the lumps <code>DEMO1</code>, <code>DEMO2</code> and <code>DEMO3</code> in this order. Skip one that is missing or is the very first lump of the file.
+The first byte decides: 0 to 4 means version 1.2, 106 means 1.666, 107 means 1.7, 108 means 1.8 and 109 means 1.9. With any other
+byte, look at the next one. If none decides, it is version 1.9.</p>
+<p><strong>Afterwards</strong>, in both cases:</p>
+<ol>
+<li>Version 1.2 doesn't know the second kind of deathmatch (<code>-altdeath</code>). It becomes ordinary deathmatch.</li>
+<li>Before the version Ultimate Doom, the edition retail becomes registered. So the fourth episode isn't offered.</li>
+<li>Before Final Doom, the games TNT and Plutonia become Doom II.</li>
+</ol>
+<p>Nothing else has an influence. In particular, <code>DEMO4</code>, added files and the recording that is being played don't change the version. A
+recording of another version is a fatal error (§16.5.18).</p>
+<h3>16.2.4 Patches that belong to a version</h3>
+<p>After the version is chosen, unless <code>-nodeh</code> is given, these patches are applied in this order:</p>
+<ul>
+<li>If the game file has a lump <code>FREEDOOM</code>, its <code>DEHACKED</code> lump (chapter 15). If it is missing, nothing happens.</li>
+<li>Hacx: the <code>DEHACKED</code> lump of the game file.</li>
+<li>Chex Quest: the file <code>chex.deh</code>. Version 1.2: the file <code>doom12.deh</code>. They are looked for next to the game file, then where
+  game files are looked for.</li>
+</ul>
+<p>For the last two points a missing patch is a fatal error. These patches change object types, states and more, and without them these three versions can't be
+emulated correctly. An engine may refuse them.</p>
+<h2>16.3 The Freedoom files</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Game</th>
+<th>Edition</th>
+<th>Version</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>freedoom1.wad</code></td>
+<td>Doom</td>
+<td>retail, because it has <code>E4M1</code></td>
+<td><strong>Ultimate Doom</strong></td>
+</tr>
+<tr>
+<td><code>freedoom2.wad</code></td>
+<td>Doom II</td>
+<td>Doom II</td>
+<td><strong>1.9</strong>, because its <code>DEMO1</code> begins with 109</td>
+</tr>
+</tbody>
+</table>
+<p>Renamed files give the same result. Every engine must choose these two by itself and emulate them exactly. <code>-gameversion</code> should
+be accepted with all names of §16.1.</p>
+<p>In the rules for the game state these two versions differ only in the following points:</p>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Ultimate Doom</th>
+<th>1.9</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Charging object hits the floor (§16.5.1)</td>
+<td>bounces</td>
+<td>doesn't bounce</td>
+</tr>
+<tr>
+<td>Last boss outside Doom II (§16.5.2)</td>
+<td>by episode</td>
+<td>any boss on map 8</td>
+</tr>
+<tr>
+<td>Episode of a new game (§16.5.17)</td>
+<td>0 becomes 4</td>
+<td>limited to 1 to 3</td>
+</tr>
+<tr>
+<td>Title sequence (§16.5.19)</td>
+<td>7 steps</td>
+<td>6 steps</td>
+</tr>
+</tbody>
+</table>
+<h2>16.4 Overview</h2>
+<p>Differences that can change the game state. "Otherwise" describes version 1.9, unless the row says something else.</p>
+<table>
+<thead>
+<tr>
+<th>§</th>
+<th>Subject</th>
+<th>Versions</th>
+<th>What they do</th>
+<th>Otherwise</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>16.5.1</td>
+<td>charging object hits the floor</td>
+<td>from Ultimate on</td>
+<td>reverse the vertical momentum before landing</td>
+<td>after landing</td>
+</tr>
+<tr>
+<td>16.5.2</td>
+<td>last boss outside Doom II</td>
+<td>from Ultimate on</td>
+<td>a fixed boss per episode</td>
+<td>any boss on map 8</td>
+</tr>
+<tr>
+<td>16.5.3</td>
+<td>melee reach</td>
+<td>1.2</td>
+<td>64 units</td>
+<td>44 units + radius of the victim's type</td>
+</tr>
+<tr>
+<td>16.5.4</td>
+<td>loyalty</td>
+<td>1.2</td>
+<td>always goes down by 1</td>
+<td>ends at once when the target is gone</td>
+</tr>
+<tr>
+<td>16.5.5</td>
+<td>demon's bite</td>
+<td>1.2</td>
+<td>no reach check, hits like a bullet</td>
+<td>reach check, direct damage</td>
+</tr>
+<tr>
+<td>16.5.6</td>
+<td>revenge</td>
+<td>1.2</td>
+<td>a monster can turn on itself</td>
+<td>not on itself</td>
+</tr>
+<tr>
+<td>16.5.7</td>
+<td>dropped items</td>
+<td>Chex Quest</td>
+<td>none</td>
+<td>by type</td>
+</tr>
+<tr>
+<td>16.5.8</td>
+<td>crushed corpse</td>
+<td>1.2</td>
+<td>stays solid</td>
+<td>becomes passable</td>
+</tr>
+<tr>
+<td>16.5.9</td>
+<td>sight</td>
+<td>1.2</td>
+<td>through the blocks</td>
+<td>through the map's tree of areas</td>
+</tr>
+<tr>
+<td>16.5.10</td>
+<td>next higher floor, if there is none</td>
+<td>1.2</td>
+<td>height 0</td>
+<td>the sector's own height</td>
+</tr>
+<tr>
+<td>16.5.11</td>
+<td>crossing special lines</td>
+<td>1.2</td>
+<td>no specials above 98 except 104; missiles count</td>
+<td>six kinds of missile don't count</td>
+</tr>
+<tr>
+<td>16.5.12</td>
+<td>sector special 17</td>
+<td>1.2</td>
+<td>does nothing at the start</td>
+<td>flickers like fire</td>
+</tr>
+<tr>
+<td>16.5.13</td>
+<td>two kinds of lowering floor</td>
+<td>1.2</td>
+<td>other goal, other neighbor</td>
+<td>chapter 08</td>
+</tr>
+<tr>
+<td>16.5.14</td>
+<td>lift that changes its flat</td>
+<td>1.2</td>
+<td>never ends</td>
+<td>ends at the top</td>
+</tr>
+<tr>
+<td>16.5.15</td>
+<td>teleport</td>
+<td>Final Doom, first release</td>
+<td>keeps the height</td>
+<td>placed on the floor</td>
+</tr>
+<tr>
+<td>16.5.16</td>
+<td>end of an episode</td>
+<td>Chex Quest</td>
+<td>also after map 5</td>
+<td>after map 8</td>
+</tr>
+<tr>
+<td>16.5.17</td>
+<td>episode of a new game</td>
+<td>from Ultimate on</td>
+<td>0 becomes 4</td>
+<td>limited to 1 to 3</td>
+</tr>
+<tr>
+<td>16.5.18</td>
+<td>recordings</td>
+<td>1.2</td>
+<td>short header</td>
+<td>13-byte header with version number</td>
+</tr>
+<tr>
+<td>16.5.19</td>
+<td>title sequence</td>
+<td>Ultimate; Final Doom, first release</td>
+<td>7 steps</td>
+<td>6 steps</td>
+</tr>
+</tbody>
+</table>
+<p>Differences in picture and sound only are in §16.6.</p>
+<h2>16.5 Rules that affect the game state</h2>
+<h3>16.5.1 Charging object hits the floor (chapter 04)</h3>
+<p>This applies to any object with the flag charging that, in its vertical movement, ends at or below its floor below.</p>
+<ul>
+<li><strong>From Ultimate Doom on</strong>, its vertical momentum is reversed first, and the ordinary landing follows. So a falling lost soul bounces: its momentum
+  now points up, and landing leaves it alone. If the momentum pointed up before, it now points down, and landing sets it to 0.</li>
+<li><strong>Before</strong>, the ordinary landing comes first, and the momentum is reversed afterwards. So a falling lost soul ends with momentum 0. If the momentum
+  pointed up, for example because a rising floor caught up with it, it now points <strong>down</strong>. An original mistake that must be kept.</li>
+</ul>
+<p>"Ordinary landing" is everything chapter 04 says about an object with downward momentum that reaches the floor, and placing it on the floor. The explosion of a
+missile comes after both. Hitting the ceiling is the same in every version.</p>
+<h3>16.5.2 Last boss outside Doom II (chapter 06 §7.1)</h3>
+<p>Only the choice of which boss counts depends on the version. The other conditions and what happens
+afterwards are as in chapter 06, and so is all of Doom II.</p>
+<ul>
+<li>From Ultimate Doom on: the table in chapter 06 §7.1.</li>
+<li>Before: any boss type counts on map 8 of any episode, except that a baron counts only in episode 1.
+  On other maps nothing happens.</li>
+</ul>
+<p>"Boss" here means any type whose death states have the action <code>last boss</code>: mancubus, baron,
+spider mastermind, arachnotron and cyberdemon. Before Ultimate Doom, a cyberdemon dying on E1M8 lowers the floors with tag 666 like a
+baron, and a mancubus dying on E3M8 ends the level. Both need all others of their kind to be dead.</p>
+<h3>16.5.3 Melee reach (chapter 06 §3.1)</h3>
+<p>Before version 1.5 the limit is 64 units for every victim. From 1.5 on it is 44 units plus the radius of the
+victim's type. Everything else in the rule is the same.</p>
+<h3>16.5.4 Loyalty to a target (chapter 06 §5 step 2)</h3>
+<p>In version 1.2 a loyalty that is not 0 always goes down by 1. Later versions set it to 0 when the target is
+missing or has no health.</p>
+<h3>16.5.5 Bite of the demon and spectre (chapter 06 §6.3)</h3>
+<ul>
+<li>Before version 1.5 there is no reach check: the damage roll (roll 10 × 4) always makes its draw.</li>
+<li>In version 1.2 the bite is then fired like a bullet (chapter 05) along the demon's angle, with slope 0, a range of
+  64 units and the rolled damage. Later versions deal the damage to the target directly.</li>
+</ul>
+<h3>16.5.6 Revenge on oneself (chapter 07)</h3>
+<p>A hurt monster that survives can take its attacker as its target. From version 1.5 on it never does so if it is itself the attacker, for example
+when a barrel that it shot hurts it. In version 1.2 it does, under the same conditions as for any other attacker, with everything that follows from it.</p>
+<h3>16.5.7 Dropped items (chapter 07)</h3>
+<p>In Chex Quest a dying monster leaves no item. Its death rule ends just before that, so the draw for creating the item doesn't happen either.</p>
+<h3>16.5.8 Crushed corpses (chapter 05)</h3>
+<p>When a corpse is crushed to remains, it normally stops being solid. In version 1.2 it stays as solid as it was. Its radius
+and height become 0 in every version.</p>
+<h3>16.5.9 Sight in version 1.2 (chapter 05)</h3>
+<p>The check against the sight table, the eye height of the viewer (three quarters of its height) and the two slopes to the top and bottom of the other object are the
+same as in later versions. What follows is different. The line of sight goes through the blocks by the rule for traces in chapter 05, from the center of the
+viewer to the center of the other object, with all details of that rule: the start moved off a block border, at most 64 blocks, every line once.</p>
+<p><strong>Collecting.</strong> For each line in a block, in order:</p>
+<ol>
+<li>The line is crossed only if its two points lie on different sides of the trace, <strong>and</strong> the two ends of the trace lie on different sides of the
+   line. Both tests use the side of a trace of chapter 05 §1.2, also for short traces; in the second, the line from its first to its second point takes the place of the trace. A line that isn't crossed is skipped.</li>
+<li>If the line has no second sector, the view is blocked, and the check ends at once with "can't see". The two-sided flag doesn't matter.</li>
+<li>Otherwise the crossing is noted with its position along the trace (0 at the start, 1 at the end). Positions below 0 are noted too. The rule for too many crossings
+   applies (chapter 05).</li>
+</ol>
+<p><strong>Checking.</strong> When all blocks are done, take the crossings with positions up to 1 in order of position, the lowest first, and of equal ones
+the one noted first. For each:</p>
+<ol>
+<li>If the line's opening is not higher than 0, the view is blocked.</li>
+<li>If the two floors differ in height: the slope from the viewer's eye to the bottom of the opening is (bottom − eye height) divided by the position, in
+   fixed-point. If it is above the lower slope, it replaces it.</li>
+<li>If the two ceilings differ in height: the slope to the top of the opening, calculated in the same way, replaces the upper slope if it is below it.</li>
+<li>If the upper slope is now not above the lower one, the view is blocked.</li>
+</ol>
+<p>If nothing blocks, the viewer sees the other object. Unlike in later versions, each opening looked at here becomes the last opening (chapter 05 §0.2).</p>
+<h3>16.5.10 Next higher floor (chapter 08)</h3>
+<p>If no neighbor has a higher floor, version 1.2 uses height 0 as the next higher floor. Later versions use the sector's own floor height.</p>
+<h3>16.5.11 Crossing special lines (chapter 08)</h3>
+<ul>
+<li><strong>Version 1.2:</strong> a line whose special is above 98 does nothing when crossed, whoever crosses it, except special 104.</li>
+<li><strong>Later versions:</strong> nothing happens if what crosses isn't a player's body and is of one of these types: rocket, plasma shot, BFG shot,
+  imp shot, cacodemon shot, baron shot. Other missiles count like monsters.</li>
+</ul>
+<p>Then, in all versions, objects that aren't players' bodies trigger only the specials that chapter 08 allows for them (4, 10, 39, 88, 97, 125, 126). So in version 1.2
+any missile opens the door of special 4 and lowers the lifts of 10 and 88. Teleports never move missiles, but a missile uses up the
+teleport that works only once (39).</p>
+<h3>16.5.12 Sector special 17 (chapter 08)</h3>
+<p>In version 1.2 a sector with special 17 doesn't flicker: no mover is created, and the sector keeps the number. A player who
+stands on its floor then causes the fatal error for an unknown sector special.</p>
+<h3>16.5.13 Two kinds of lowering floor (chapter 08)</h3>
+<ul>
+<li><strong>Fast lowering to just above the highest neighbor floor</strong> (line specials 36, 70, 71 and 98). Version 1.2 always adds 8 units to the height of the highest
+  neighbor floor. Later versions add them only if that height differs from the sector's own floor height.</li>
+<li><strong>Lowering that takes over a neighbor's flat and special</strong> (37 and 84). Later versions take both from the first neighbor, in the order of the
+  sector's lines, whose floor is at the goal height. Version 1.2 takes them from the neighbor at the first two-sided line, whatever its height.</li>
+</ul>
+<h3>16.5.14 Lift that rises to the next floor and changes its flat (chapter 08)</h3>
+<p>This is the lift of line specials 20, 22, 47, 68 and 95. From version 1.5 on it ends when it has reached the top.</p>
+<p>In version 1.2 it doesn't end. At the top it plays its stop sound once and waits, with a wait of 0. The remaining wait goes down by 1 in each following tic, to −1, −2 and so on,
+and the lift would start again only when it is exactly 0 after that, which takes 2³² tics. So it stays in the list of lifts forever,
+and the sector counts as moving: no other floor, ceiling, door or lift can start there.</p>
+<h3>16.5.15 Teleport (chapter 08)</h3>
+<p>After a successful teleport, the object is placed on its new floor below. Only the first release of Final Doom leaves its height unchanged. A
+player's eye height and the height of the fog at the destination are then taken from this unchanged height. Everything else is the same.</p>
+<h3>16.5.16 End of an episode (chapter 01)</h3>
+<p>Outside Doom II, finishing map 8 ends the episode and starts the finale, and finishing map 9 marks the secret level as visited for all four player numbers. In Chex
+Quest, map 5 ends the episode too.</p>
+<h3>16.5.17 Episode and map of a new game (chapter 01)</h3>
+<p>Every new game corrects the wanted numbers in this order, also when a recording, a cheat or <code>-warp</code> starts it:</p>
+<ol>
+<li>A skill above nightmare becomes nightmare.</li>
+<li>From Ultimate Doom on, episode 0 becomes 4, and no other episode is changed. Before, an episode below 1 becomes 1 and one above 3 becomes 3.</li>
+<li>In the shareware edition an episode above 1 becomes 1.</li>
+<li>A map below 1 becomes 1. Outside Doom II a map above 9 becomes 9.</li>
+</ol>
+<p>So from Ultimate Doom on, an episode of 5 or more stays, and the game looks for a map such as <code>E5M1</code>. A missing map is a fatal error.</p>
+<h3>16.5.18 Recordings (chapter 12)</h3>
+<p><strong>Playing.</strong> The first byte of a recording is its version number, if it is above 4. A first byte from 0 to 4 is the skill, and the recording
+has the <strong>short header</strong> of version 1.2.</p>
+<ul>
+<li>A recording with a version number plays only if the number is the one of the emulated version (§16.1).</li>
+<li>A recording with a short header plays only in version 1.2.</li>
+<li>Anything else is a fatal error that names the number read and the one expected ("Demo is from a different game version!"). That includes 110,
+  the number of the published source, and 111, an unofficial format with finer turning.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Header</th>
+<th>Bytes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>normal, 13 bytes</td>
+<td>version number, skill, episode, map, deathmatch, respawning monsters, fast monsters, no monsters, number of the local player, then for players 0 to 3 whether they are in the game</td>
+</tr>
+<tr>
+<td>short, 7 bytes</td>
+<td>skill, episode, map, then for players 0 to 3 whether they are in the game</td>
+</tr>
+</tbody>
+</table>
+<p>With a short header the five missing values are 0.</p>
+<p><strong>Recording.</strong> Version 1.2 writes the short header. All others write the normal one with their version number.</p>
+<p><strong>Saved games</strong> carry the number of §16.1 in their version text, for example <code>version 106</code> for 1.666 and <code>version 109</code> for 1.2. Only the text of the emulated
+version is accepted (chapter 12 §6.1).</p>
+<h3>16.5.19 Title sequence (chapter 01)</h3>
+<p>The sequence of title pages and recordings has 7 steps in Ultimate Doom and in the first release of Final Doom, where the last step plays <code>DEMO4</code>. In all other
+versions it has 6 steps and never plays <code>DEMO4</code>. This depends on the version, not on the edition. TNT and Plutonia have no <code>DEMO4</code>, so the first release of Final
+Doom stops there with a fatal error.</p>
+<h2>16.6 Differences in picture and sound</h2>
+<p>None of these changes the game state. "Otherwise" means all other versions.</p>
+<table>
+<thead>
+<tr>
+<th>Subject</th>
+<th>Versions</th>
+<th>What they do</th>
+<th>Otherwise</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Floor that reaches its goal</td>
+<td>1.2</td>
+<td>no stop sound</td>
+<td><code>pstop</code>. Lifts play it in every version</td>
+</tr>
+<tr>
+<td>Picking up a soul sphere, megasphere, invulnerability, berserk, partial invisibility, radiation suit, computer map or light visor</td>
+<td>1.2</td>
+<td><code>itemup</code></td>
+<td><code>getpow</code></td>
+</tr>
+<tr>
+<td>More scrolling walls than the limit</td>
+<td>1.2</td>
+<td>fatal error above 66</td>
+<td>fatal error above 64</td>
+</tr>
+<tr>
+<td>Sky in Doom II</td>
+<td>Final Doom, later release; Chex Quest</td>
+<td>chosen again at the start of every level: sky 1 below MAP12, sky 2 below MAP21, otherwise sky 3</td>
+<td>chosen only when a new game starts or a saved one is loaded</td>
+</tr>
+<tr>
+<td>Par times</td>
+<td>Chex Quest</td>
+<td>120, 360, 480, 200 and 360 seconds for maps 1 to 5 of episode 1</td>
+<td>chapter 01 §6.5</td>
+</tr>
+<tr>
+<td>Automap cheat <code>iddt</code> in deathmatch</td>
+<td>up to 1.8</td>
+<td>works</td>
+<td>doesn't work</td>
+</tr>
+<tr>
+<td>Level name in the automap, game Doom II, from MAP33 on</td>
+<td>up to 1.9</td>
+<td>empty</td>
+<td>goes on with the names of Plutonia, then TNT</td>
+</tr>
+<tr>
+<td>Level name in the automap</td>
+<td>Chex Quest</td>
+<td>from its own list</td>
+<td>by game</td>
+</tr>
+<tr>
+<td>Arrival of a chat message outside Doom II</td>
+<td>1.2</td>
+<td>no sound</td>
+<td><code>tink</code>. Doom II plays <code>radio</code> in every version</td>
+</tr>
+<tr>
+<td>Music cheat <code>idmus</code> outside Doom II</td>
+<td>before Ultimate</td>
+<td>counts through the songs of Doom II: the two digits are read as a number from 1, starting at <code>runnin</code>. An original mistake that must be kept</td>
+<td>the digits are episode and map</td>
+</tr>
+<tr>
+<td>Music cheat with the numbering of Doom II</td>
+<td>before 1.8</td>
+<td>no check for numbers that are too high</td>
+<td>above 35: the message that it is impossible, and no change</td>
+</tr>
+<tr>
+<td>Level cheat <code>idclev</code></td>
+<td>Chex Quest</td>
+<td>an episode above 1 becomes 1, a map above 5 becomes 5</td>
+<td>chapter 01</td>
+</tr>
+<tr>
+<td>Level cheat to episode 4</td>
+<td>before Ultimate</td>
+<td>ignored</td>
+<td>accepted</td>
+</tr>
+<tr>
+<td>Red tint when hurt or berserk</td>
+<td>Chex Quest</td>
+<td>the green palette of the radiation suit instead</td>
+<td>red palettes</td>
+</tr>
+<tr>
+<td>Numbers in the status bar</td>
+<td>1.2</td>
+<td>a number below 0 isn't drawn; 1994 is drawn</td>
+<td>drawn with a minus sign; 1994 isn't drawn</td>
+</tr>
+<tr>
+<td>New game in the menu</td>
+<td>Chex Quest</td>
+<td>skips the choice of the episode, as Doom II does</td>
+<td>the choice appears outside Doom II</td>
+</tr>
+<tr>
+<td>Choice of the episode</td>
+<td>before Ultimate</td>
+<td>3 episodes</td>
+<td>4 episodes</td>
+</tr>
+<tr>
+<td>Help key, and "Read This" in the main menu</td>
+<td>from Ultimate on</td>
+<td>open the last help page directly. It is <code>HELP1</code>, in both releases of Final Doom <code>HELP</code></td>
+<td>two pages, <code>HELP2</code> then <code>HELP1</code>. In Doom II the help key shows <code>HELP</code> only</td>
+</tr>
+<tr>
+<td>Intermission after a level of episode 4</td>
+<td>from Ultimate on</td>
+<td>background <code>INTERPIC</code></td>
+<td>an episode number above 3 counts as 3 less, for the background, the map and the level names</td>
+</tr>
+<tr>
+<td>Text at the end of an episode</td>
+<td>Chex Quest</td>
+<td>appears after map 5</td>
+<td>after map 8</td>
+</tr>
+<tr>
+<td>Last picture of episode 1</td>
+<td>from Ultimate on</td>
+<td><code>CREDIT</code></td>
+<td><code>HELP2</code></td>
+</tr>
+<tr>
+<td>Step 4 of the title sequence outside Doom II, counted from 0</td>
+<td>from Ultimate on</td>
+<td><code>CREDIT</code></td>
+<td><code>HELP2</code></td>
+</tr>
+<tr>
+<td>Sprites, if files were added</td>
+<td>1.2</td>
+<td>every sprite lump is used as it is found</td>
+<td>for the first picture named in a lump's name, the last lump with the same name counts. The second, mirrored one uses the lump as found (chapter 03 §4.5)</td>
+</tr>
+<tr>
+<td>Music chip</td>
+<td>1.666</td>
+<td>an older way of driving it, which differs between Doom and Doom II</td>
+<td>that of version 1.9 (chapter 11)</td>
+</tr>
+</tbody>
+</table><div class="pager"><a href="15.html">← 15 — Patches inside game files</a><span></span></div></main><footer class="legal"><a href="/imprint/">Imprint</a> · <a href="/privacy/">Privacy</a></footer><script>(()=>{const bs=[...document.querySelectorAll('#theme button')];let t='system';try{t=localStorage.getItem('theme')||'system'}catch(e){}const show=()=>{bs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));if(t==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t};bs.forEach(b=>b.onclick=()=>{t=b.dataset.t;try{t==='system'?localStorage.removeItem('theme'):localStorage.setItem('theme',t)}catch(e){}show()});show()})()</script></body></html>

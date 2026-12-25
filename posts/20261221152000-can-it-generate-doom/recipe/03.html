@@ -1,0 +1,1117 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>03 — Game files, maps, textures, sprites, colors</title><script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script><style>
+@font-face{font-family:Geist;src:url(../fonts/Geist.woff2?v=19f9c92546) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Geist Mono';src:url(../fonts/GeistMono.woff2?v=684ad5b531) format('woff2');font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--bg:#f8f8f6;--ink:#1b1b1b;--soft:#6b6b6b;--line:#e2e2dd;--accent:#1468c8;--mark:#fff3c4;--code:#efefeb}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1a1a1a;--ink:#d8d8d4;--soft:#8d8d88;--line:#333;--accent:#5aa9ff;--mark:#3a3418;--code:#262626}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1a1a1a;--ink:#d8d8d4;--soft:#8d8d88;--line:#333;--accent:#5aa9ff;--mark:#3a3418;--code:#262626}
+:root[data-theme=light]{color-scheme:light}
+#theme{margin-left:auto;display:inline-flex;gap:2px;padding:2px;border-radius:999px;background:color-mix(in srgb,currentColor 10%,transparent);color:var(--soft)}
+#theme button{display:grid;place-items:center;width:28px;height:24px;border:0;border-radius:999px;background:none;color:inherit;cursor:pointer;padding:0;opacity:.75}
+#theme button:hover{opacity:1}#theme button[aria-pressed=true]{background:var(--bg);color:var(--ink);opacity:1;box-shadow:0 0 0 1px var(--line)}
+nav{align-items:center}nav .site{font-weight:700;color:var(--ink)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 19px/1.65 Geist,system-ui,sans-serif;
+  font-feature-settings:"liga","kern";-webkit-font-smoothing:antialiased}
+nav{max-width:46rem;margin:0 auto;padding:22px 24px 0;font-size:15px;display:flex;gap:22px;flex-wrap:wrap}
+nav a{color:var(--soft);text-decoration:none}nav a.on{color:var(--ink);font-weight:700}
+main{max-width:46rem;margin:0 auto;padding:6vh 24px 16vh}
+.wide,nav.wide{max-width:60rem}
+h1{font-size:2em;line-height:1.2;margin:0 0 .4em;letter-spacing:-.01em}
+.sub{font-size:1.15em;color:var(--soft);margin:0 0 .4em}
+.by{font-size:.85em;color:var(--soft);margin:0 0 3em}
+/* backdrop: a picture behind the headline, across the whole window ("backdrop:" in the front matter); the top bar lies on it */
+body{overflow-x:clip}
+#head.hero{margin:-6vh calc(50% - 50vw) 0;padding:0 max(24px,calc(50vw - 23rem + 24px)) 2.2em;color:#fff;min-height:min(74vh,680px);
+  display:flex;flex-direction:column;justify-content:flex-end;
+  background:linear-gradient(to bottom,rgba(8,8,8,.62) 0,rgba(8,8,8,.12) 16%,rgba(8,8,8,.08) 34%,rgba(8,8,8,.72) 62%,rgba(8,8,8,.93) 82%,#0b0b0b 100%),var(--backdrop) center top/cover #0b0b0b}
+#head.hero>*{flex:none}#head.hero .badge{align-self:flex-start}
+#head.hero h1{font-size:2.3em;letter-spacing:-.02em;text-shadow:0 2px 22px rgba(0,0,0,.75)}
+#head.hero .sub{color:#ececE8;text-shadow:0 1px 12px rgba(0,0,0,.7)}#head.hero .by{color:#bdbdb8;margin-bottom:0}
+body:has(#head.hero) nav{position:absolute;left:0;right:0;z-index:3}
+body:has(#head.hero) nav .site{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+body:has(#head.hero) #theme{color:#fff;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+body:has(#head.hero) #theme button{opacity:.9}
+body:has(#head.hero) #theme button[aria-pressed=true]{background:rgba(255,255,255,.92);color:#111;box-shadow:none}
+body:has(#head.hero) main{padding-top:6vh}
+@media(max-width:600px){#head.hero{min-height:78vh;background:linear-gradient(to bottom,rgba(8,8,8,.6) 0,rgba(8,8,8,.15) 12%,rgba(8,8,8,.2) 22%,rgba(8,8,8,.8) 40%,rgba(8,8,8,.93) 70%,#0b0b0b 100%),var(--backdrop) center top/auto 46% no-repeat #0b0b0b}#head.hero h1{font-size:2em}}
+/* the prompt builder: ```prompt in the Markdown */
+.promptbox{margin:1.6em 0;border-radius:12px;background:#141414;color:#e6e6e1;font-size:14px}
+.promptbox select,.promptbox input{font:inherit;color:#fff;background:#2b2b2b;border:1px solid #3a3a3a;border-radius:7px;padding:.28em .6em;max-width:100%}
+.promptbox .pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:11px 14px;background:#1d1d1d;color:#aaa;border-radius:12px 12px 0 0}
+.promptbox .pick input{display:none;flex:1;min-width:12em;border-color:#c96442}.promptbox .pick input.show{display:block}
+.promptbox .st{margin-left:auto;font-size:12.5px;display:flex;gap:.5em;align-items:center;white-space:nowrap}
+.promptbox .st i{width:8px;height:8px;border-radius:50%;background:#d6a400}.promptbox .st.built i{background:#3fbf62}.promptbox .st a{color:#9cc8ff}
+.promptbox pre{margin:0;padding:13px 14px;background:none;color:inherit;font:13px/1.55 'Geist Mono',ui-monospace,monospace;white-space:pre-wrap;border-radius:0}
+.promptbox pre em{font-style:normal;color:#ffb38a}
+.promptbox .act{display:flex;gap:8px;padding:10px 14px;border-top:1px solid #2a2a2a;align-items:center;flex-wrap:wrap;font-size:13px}
+.promptbox .act button,.promptbox .act a{font:inherit;cursor:pointer;background:none;border:1px solid #3a3a3a;color:#ddd;border-radius:7px;padding:.3em .8em;text-decoration:none}
+.promptbox .open{display:inline-flex;border-radius:7px;overflow:hidden;background:#c96442}
+.promptbox .open a{border:0;border-radius:0;background:none;color:#fff;font-weight:600}.promptbox .open a:hover{background:#d97452}
+.promptbox .open label{position:relative;display:grid;place-items:center;width:2em;color:#fff;border-left:1px solid rgba(255,255,255,.35);cursor:pointer}
+.promptbox .open label:hover{background:#d97452}
+.promptbox .open select{position:absolute;inset:0;opacity:0;cursor:pointer;padding:0;border:0}
+.promptbox .act .say{margin-left:auto;font-size:12px;color:#8a8a85}
+.spark{display:inline-block;width:.95em;height:.95em;vertical-align:-.1em;margin-right:.45em;fill:currentColor}
+.parts a.cta{margin-left:auto;background:#c96442;color:#fff;border-radius:999px;padding:.25em 1em;font-weight:600;text-decoration:none}
+.parts a.cta:hover{background:#d97452}
+footer.legal{max-width:46rem;margin:0 auto;padding:0 24px 6vh;font-size:.8em;color:var(--soft)}footer.legal a{color:var(--soft)}
+/* the parts of this article: the text, the recipe, the builds */
+.parts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:15px;margin:0 0 3em;padding:0 0 .9em;border-bottom:1px solid var(--line)}
+.parts .of{color:var(--soft);margin-right:.6em}.parts .of a{color:var(--ink);font-weight:700}
+.parts a.tab{color:var(--soft);padding:.25em .8em;border-radius:999px;text-decoration:none}
+.parts a.tab:hover{color:var(--ink);background:var(--code)}
+.parts a.tab.on{color:var(--bg);background:var(--ink)}
+.parts a.tab small{font-size:.85em;opacity:.7;margin-left:.35em}
+#head.hero+.parts{margin:0 calc(50% - 50vw) 3.4em;padding:0 max(24px,calc(50vw - 23rem + 24px)) 1.3em;background:#0b0b0b;border:0}
+#head.hero+.parts a.tab{color:#c9c9c4}#head.hero+.parts a.tab:hover{color:#fff;background:rgba(255,255,255,.12)}
+#head.hero+.parts a.tab.on{color:#111;background:#fff}
+.badge{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:#e2382b;color:#fff;
+  padding:2px 8px;border-radius:3px;margin-bottom:18px}
+h2{font-size:1.6em;margin:2.8em 0 .6em;line-height:1.25;letter-spacing:-.01em}h3{font-size:1.15em;margin:2.2em 0 .5em;line-height:1.3}
+h2,h3{scroll-margin-top:1.2em}html{scroll-behavior:smooth}
+h4,h5,h6{font-size:1em;margin:1.4em 0 .3em}
+p,ul,ol,table,pre,blockquote,figure{margin:0 0 1.1em}
+ul,ol{padding-left:1.3em}li{margin:.25em 0}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+strong{font-weight:700}
+code{font:.86em 'Geist Mono',ui-monospace,monospace;background:var(--code);padding:.08em .3em;border-radius:3px}
+pre{background:var(--code);padding:14px 16px;border-radius:5px;overflow-x:auto;font-size:.9em;line-height:1.45}pre code{background:none;padding:0}
+blockquote{margin:1.6em 0;padding-left:1.1em;border-left:3px solid #e2382b;font-style:italic;font-size:1.08em}
+blockquote.note{font-style:normal;font-size:.85em;background:var(--mark);border-left-color:#d6a400;padding:.8em 1em}
+blockquote.note p{margin:0 0 .3em}blockquote.note ol{margin:0}
+figure{margin:2em 0}figure img,figure video{display:block;width:100%;height:auto;border-radius:4px;background:#000}
+figure .gamebar{position:relative;height:1.9em;margin-top:6px;border-radius:4px;background:var(--code);overflow:hidden;font-size:.72em;line-height:1.9em;color:var(--ink)}
+figure .gamebar[hidden]{display:none}
+figure .gamebar i{position:absolute;inset:0 auto 0 0;width:0;background:#c96442;opacity:.55;transition:width .2s}
+figure .gamebar span{position:relative;padding:0 .8em}
+figure iframe{display:block;width:100%;aspect-ratio:4/3;border:0;border-radius:4px;background:#000}
+figcaption{font-size:.8em;color:var(--soft);margin-top:.6em;line-height:1.45}
+.big{margin-left:calc(50% - min(30rem,48vw));margin-right:calc(50% - min(30rem,48vw))}
+table{border-collapse:collapse;width:100%;font-size:.9em;line-height:1.45;display:block;overflow-x:auto}
+th{text-align:left;border-bottom:1.5px solid var(--ink);padding:.4em .6em .4em 0;vertical-align:bottom}
+td{border-bottom:1px solid var(--line);padding:.4em .6em .4em 0;vertical-align:top}
+/* contents: a list in the text on small screens, a minimap at the side on wide ones */
+details.toc{font-size:.88em;margin:0 0 2.2em;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.6em 0}
+details.toc summary{cursor:pointer;color:var(--soft)}details.toc ol{list-style:none;padding:0;margin:.6em 0 .2em}
+details.toc li{margin:.3em 0}details.toc li.s{padding-left:1.2em;font-size:.95em}details.toc a{color:var(--ink)}
+#minimap{display:none}
+@media(min-width:1180px){
+#minimap{display:block;position:fixed;top:50%;transform:translateY(-50%);right:max(10px,calc(50% - 30rem - 232px));z-index:5;
+  max-height:86vh;overflow:hidden;padding:8px 6px 8px 10px;border-radius:6px}
+#minimap a{display:flex;align-items:center;justify-content:flex-end;gap:9px;height:17px;color:var(--soft);font-size:12px;line-height:1;
+  white-space:nowrap;text-decoration:none}
+#minimap a span{opacity:0;max-width:180px;overflow:hidden;text-overflow:ellipsis;transition:opacity .15s}
+#minimap a i{flex:none;display:block;width:18px;height:2px;border-radius:1px;background:var(--line);transition:background .15s,width .15s}
+#minimap a.s{height:12px}#minimap a.s i{width:9px}#minimap a.s span{font-size:11px}
+#minimap a.on i{background:#e2382b;width:26px}#minimap a.s.on i{width:15px}#minimap a.on span{color:var(--ink)}
+#minimap a.read i{background:var(--soft)}#minimap a.on i{background:#e2382b}
+#minimap:hover{background:var(--bg);box-shadow:0 0 0 1px var(--line)}#minimap:hover a span{opacity:1}#minimap a:hover{color:var(--ink)}
+}
+@media(min-width:1180px){details.toc{display:none}}
+.todo{background:var(--mark);padding:.5em .8em;border-radius:4px;font-size:.85em}
+.meta{font-size:.85em;color:var(--soft)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px;margin:1em 0 2.5em}
+.card{display:block;color:inherit}.card:hover{text-decoration:none}.card:hover b{color:var(--accent)}
+.card img,.card video{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:4px;background:#000;display:block}
+.card .ph{width:100%;aspect-ratio:4/3;border-radius:4px;background:var(--code);display:grid;place-items:center;color:var(--soft);font-size:.8em}
+.card b{display:block;margin-top:.5em;font-size:.95em}.card span{display:block;font-size:.78em;color:var(--soft);line-height:1.4}
+.pager{display:flex;justify-content:space-between;gap:20px;margin-top:4em;font-size:.9em;border-top:1px solid var(--line);padding-top:1em}
+.buildmd{margin:3em 0 0;border-top:1px solid var(--line)}
+dl.facts{display:grid;grid-template-columns:max-content 1fr;gap:.3em 1.2em;font-size:.9em;margin:0 0 2em}dl.facts dt{color:var(--soft)}dl.facts dd{margin:0}
+</style></head><body><nav><a class="site" href="/">Dr. Ing. Daniel Hauschildt</a><div id="theme" role="group" aria-label="Theme"><button type="button" data-t="system" title="Follow the system" aria-label="Follow the system"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="8" rx="1.2"/><path d="M6 13.5h4M8 11v2.5"/></svg></button><button type="button" data-t="light" title="Light" aria-label="Light"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg></button><button type="button" data-t="dark" title="Dark" aria-label="Dark"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 9.6A5.6 5.6 0 0 1 6.4 2.8a5.6 5.6 0 1 0 6.8 6.8z"/></svg></button></div></nav><main><div class="parts"><span class="of"><a href="../index.html">Can it <s>run</s> generate DOOM?</a></span><a class="tab" href="../index.html">Article</a><a class="tab on" href="../recipe/index.html">Recipe<small>16</small></a><a class="tab" href="../builds/index.html">Builds<small>30</small></a><a class="cta" href="../index.html#build-it-yourself"><svg class="spark" viewBox="0 0 16 16"><path d="M8 0l1.2 5.1L13.7 2.3 10.9 6.8 16 8l-5.1 1.2 2.8 4.5-4.5-2.8L8 16l-1.2-5.1-4.5 2.8 2.8-4.5L0 8l5.1-1.2L2.3 2.3l4.5 2.8z"/></svg>Build your own</a></div><p class="meta"><a href="index.html">The recipe</a> · spec chapter 03 · commit <code>c8753c2</code></p><h1>03 — Game files, maps, textures, sprites, colors</h1>
+<p>This chapter describes what is in a game file and how a level comes out of it. Numbers in files have their lowest byte
+first. "Signed" and "unsigned" in the tables say how to read them. Offsets count bytes from 0.</p>
+<p>When a lump consists of records of equal size, the number of records is its length divided by the record size, rounded
+down. Bytes left over at the end are ignored. Unless this chapter says otherwise, numbers that point to something that
+doesn't exist are not checked. What happens then is undefined.</p>
+<h2>1. Game files</h2>
+<p>A game file (WAD) is a collection of named pieces of data, the <strong>lumps</strong>. An IWAD is a complete game. A PWAD adds to it
+or replaces parts of it.</p>
+<h3>1.1 Layout</h3>
+<table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Size</th>
+<th>Type</th>
+<th>Header</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>4</td>
+<td>text</td>
+<td><code>IWAD</code> or <code>PWAD</code>. Anything else is a fatal error</td>
+</tr>
+<tr>
+<td>4</td>
+<td>4</td>
+<td>signed</td>
+<td>number of lumps</td>
+</tr>
+<tr>
+<td>8</td>
+<td>4</td>
+<td>signed</td>
+<td>offset of the directory in the file</td>
+</tr>
+</tbody>
+</table>
+<p>The directory has one entry of 16 bytes for each lump:</p>
+<table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Size</th>
+<th>Type</th>
+<th>Directory entry</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>4</td>
+<td>signed</td>
+<td>offset of the data in the file</td>
+</tr>
+<tr>
+<td>4</td>
+<td>4</td>
+<td>signed</td>
+<td>length of the data in bytes</td>
+</tr>
+<tr>
+<td>8</td>
+<td>8</td>
+<td>text</td>
+<td>name, filled up with zero bytes. A name of 8 letters has no zero byte</td>
+</tr>
+</tbody>
+</table>
+<p>The two kinds of file are read in the same way, with one difference: a PWAD with more than 4046 lumps is a fatal error.
+If the file ends before the data of a lump does, using that lump is a fatal error.</p>
+<h3>1.2 Several files</h3>
+<p>The IWAD comes first, then the files named after <code>-file</code>, in that order. All lumps together form <strong>one list</strong>: file
+after file, and within a file in the order of its directory. A lump's <strong>number</strong> is its place in this list, starting at
+0.</p>
+<ul>
+<li>A file whose name doesn't end in the three letters <code>wad</code> (capitals or not) is a single lump: its data is the whole
+  file. Its name is the file name without folders, up to the first dot, in capitals, and cut off after 8 letters.</li>
+<li>A file that can't be opened is left out, with a message.</li>
+<li>A <code>~</code> before a file name marks a file that the author is still working on. It is read again at each level start. Only
+  one such file is allowed, and it must be the last.</li>
+</ul>
+<h3>1.3 Finding a lump</h3>
+<p><strong>By name.</strong> Capitals and small letters count as the same. At most 8 letters are compared, and a zero byte ends a name.
+If several lumps have the name, the <strong>last one in the list</strong> wins. So a PWAD replaces lumps of the IWAD. Whether a
+missing lump is a fatal error depends on the rule that needs it; where nothing else is said, it is.</p>
+<p><strong>By place.</strong> Floor pictures and sprites are the lumps between two marker lumps. Each marker is found by name, so the
+last one with that name counts:</p>
+<pre><code class="language-text">flats:    after F_START, before F_END
+sprites:  after S_START, before S_END
+</code></pre>
+<p>Everything in between counts, also empty lumps that are markers for a part of the range. An original mistake that must
+be kept: if a PWAD brings its own pair of markers, the range lies only in the PWAD, and the lumps in the IWAD are no
+longer part of it.</p>
+<h3>1.4 Other lumps</h3>
+<table>
+<thead>
+<tr>
+<th>Lump</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ENDOOM</code></td>
+<td>text screen shown on exit: 4000 bytes, 80 × 25 pairs of character and color</td>
+</tr>
+<tr>
+<td><code>GENMIDI</code>, <code>DMXGUS</code></td>
+<td>instruments for music on sound cards (chapter 11)</td>
+</tr>
+<tr>
+<td>names starting with <code>DS</code>, <code>DP</code>, <code>D_</code></td>
+<td>sounds, sounds for the PC speaker, music (chapter 11)</td>
+</tr>
+<tr>
+<td><code>DEMO1</code> to <code>DEMO4</code></td>
+<td>recordings (chapter 12)</td>
+</tr>
+<tr>
+<td><code>DEHACKED</code></td>
+<td>changes to the game's tables (chapter 15)</td>
+</tr>
+</tbody>
+</table>
+<p>Pictures for the status bar, menus, intermission and finale are in chapter 10.</p>
+<h2>2. Maps</h2>
+<p>A map is a lump with the map's name, followed by ten lumps. In Doom II the name is <code>MAP01</code> to <code>MAP32</code>, with a zero
+before a single digit. In the other games it is <code>E</code>, the episode digit, <code>M</code> and the map digit, such as <code>E1M1</code>. Only this
+first lump is found by name. The ten others are taken <strong>by their place after it</strong>; their own names are never checked.</p>
+<table>
+<thead>
+<tr>
+<th>Place after the name</th>
+<th>Contents</th>
+<th>Usual lump name, in capitals</th>
+<th>Record size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>things (§2.1)</td>
+<td>things</td>
+<td>10</td>
+</tr>
+<tr>
+<td>2</td>
+<td>lines (§2.2)</td>
+<td>linedefs</td>
+<td>14</td>
+</tr>
+<tr>
+<td>3</td>
+<td>sides (§2.3)</td>
+<td>sidedefs</td>
+<td>30</td>
+</tr>
+<tr>
+<td>4</td>
+<td>points (§2.4)</td>
+<td>vertexes</td>
+<td>4</td>
+</tr>
+<tr>
+<td>5</td>
+<td>wall pieces (§2.5)</td>
+<td>segs</td>
+<td>12</td>
+</tr>
+<tr>
+<td>6</td>
+<td>subsectors (§2.6)</td>
+<td>ssectors</td>
+<td>4</td>
+</tr>
+<tr>
+<td>7</td>
+<td>splits (§2.7)</td>
+<td>nodes</td>
+<td>28</td>
+</tr>
+<tr>
+<td>8</td>
+<td>sectors (§2.8)</td>
+<td>sectors</td>
+<td>26</td>
+</tr>
+<tr>
+<td>9</td>
+<td>sight table (§2.9)</td>
+<td>reject</td>
+<td>–</td>
+</tr>
+<tr>
+<td>10</td>
+<td>blockmap (§2.10)</td>
+<td>blockmap</td>
+<td>–</td>
+</tr>
+</tbody>
+</table>
+<p>Records are numbered from 0 in the order of the lump. All numbers in maps are signed 16-bit numbers, except where a
+table says otherwise. Positions, heights and offsets are in whole units and are stored as fixed-point numbers.</p>
+<h3>2.1 Things</h3>
+<table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Field</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>x</td>
+</tr>
+<tr>
+<td>2</td>
+<td>y</td>
+</tr>
+<tr>
+<td>4</td>
+<td>angle in degrees</td>
+</tr>
+<tr>
+<td>6</td>
+<td>thing number, as in <a href="../recipe/data/things.html"><code>things.json</code></a></td>
+</tr>
+<tr>
+<td>8</td>
+<td>options</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>appears on skill values 0 and 1 (chapter 01 §0.2)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>appears on skill value 2</td>
+</tr>
+<tr>
+<td>4</td>
+<td>appears on skill values 3 and 4</td>
+</tr>
+<tr>
+<td>8</td>
+<td>ambush: the object gets the flag ambush</td>
+</tr>
+<tr>
+<td>16</td>
+<td>appears only in a network game</td>
+</tr>
+</tbody>
+</table>
+<p>Several options add up. Other bits have no meaning. Chapter 04 says which things appear and how they are placed.</p>
+<h3>2.2 Lines</h3>
+<table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Field</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>first point</td>
+</tr>
+<tr>
+<td>2</td>
+<td>second point</td>
+</tr>
+<tr>
+<td>4</td>
+<td>line flags</td>
+</tr>
+<tr>
+<td>6</td>
+<td>line special</td>
+</tr>
+<tr>
+<td>8</td>
+<td>tag</td>
+</tr>
+<tr>
+<td>10</td>
+<td>front side</td>
+</tr>
+<tr>
+<td>12</td>
+<td>back side, or −1 for none</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Line flag</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>blocks all objects except missiles (chapter 05)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>blocks monsters</td>
+</tr>
+<tr>
+<td>4</td>
+<td>two-sided</td>
+</tr>
+<tr>
+<td>8</td>
+<td>the upper texture starts at the top edge (chapter 09)</td>
+</tr>
+<tr>
+<td>16</td>
+<td>the lower or middle texture starts at the bottom edge (chapter 09)</td>
+</tr>
+<tr>
+<td>32</td>
+<td>secret: the automap shows it as an ordinary wall, and monsters can't use it</td>
+</tr>
+<tr>
+<td>64</td>
+<td>blocks sound (chapter 06)</td>
+</tr>
+<tr>
+<td>128</td>
+<td>never shown on the automap</td>
+</tr>
+<tr>
+<td>256</td>
+<td>seen: shown on the automap. The game sets it when the line is drawn</td>
+</tr>
+</tbody>
+</table>
+<p>When the level is loaded, each line also gets:</p>
+<ul>
+<li>its <strong>length in x and y</strong>: second point minus first point, with wraparound.</li>
+<li>its <strong>bounding box</strong>: the smaller and larger x, and the smaller and larger y, of its two points.</li>
+<li>its <strong>slope</strong>: <em>vertical</em> if its x length is 0. Otherwise <em>horizontal</em> if its y length is 0. Otherwise <em>rising</em> if its
+  y length divided by its x length (chapter 02 §3) is above 0, and <em>falling</em> if not.</li>
+<li>its <strong>front sector</strong> and <strong>back sector</strong>: the sectors of its front and back side. A side number of −1 means that there
+  is none. A line must have a front sector; one without is a fatal error.</li>
+</ul>
+<p>The back sector depends only on the back side, and <strong>not</strong> on the flag two-sided.</p>
+<h3>2.3 Sides</h3>
+<table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Size</th>
+<th>Field</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>2</td>
+<td>x offset of the textures</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2</td>
+<td>y offset of the textures</td>
+</tr>
+<tr>
+<td>4</td>
+<td>8</td>
+<td>name of the upper texture</td>
+</tr>
+<tr>
+<td>12</td>
+<td>8</td>
+<td>name of the lower texture</td>
+</tr>
+<tr>
+<td>20</td>
+<td>8</td>
+<td>name of the middle texture</td>
+</tr>
+<tr>
+<td>28</td>
+<td>2</td>
+<td>sector</td>
+</tr>
+</tbody>
+</table>
+<p>The names become texture numbers (§4.3). An unknown name is a fatal error.</p>
+<h3>2.4 Points</h3>
+<p>x at offset 0 and y at offset 2.</p>
+<h3>2.5 Wall pieces</h3>
+<p>A wall piece is the part of one side of a line that borders one subsector.</p>
+<table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Field</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>start point</td>
+</tr>
+<tr>
+<td>2</td>
+<td>end point</td>
+</tr>
+<tr>
+<td>4</td>
+<td>angle: the upper 16 bits of an angle; the lower 16 bits are 0</td>
+</tr>
+<tr>
+<td>6</td>
+<td>line</td>
+</tr>
+<tr>
+<td>8</td>
+<td>which side of the line it belongs to: 0 front, 1 back</td>
+</tr>
+<tr>
+<td>10</td>
+<td>offset: distance along the line from the start of the side to the start of the piece</td>
+</tr>
+</tbody>
+</table>
+<p>A piece uses the textures of its side. Its <strong>front sector</strong> is the sector of that side. If that side doesn't exist, it
+is a fatal error.</p>
+<p>Its <strong>back sector</strong> depends on the line's flag two-sided, unlike the back sector of a line:</p>
+<ul>
+<li>Without the flag, it has none, even if the line has a side there.</li>
+<li>With the flag, it is the sector of the line's other side.</li>
+<li>With the flag, but without an existing other side, it is a made-up sector with its floor at raw 1675863, its ceiling
+  at raw 7341812, and 0 for its light, special, tag, floor flat and ceiling flat. An original mistake that must be kept.</li>
+</ul>
+<h3>2.6 Subsectors</h3>
+<p>The number of wall pieces at offset 0, and the first wall piece at offset 2. The pieces of a subsector follow each
+other. A subsector belongs to the front sector of its first wall piece.</p>
+<h3>2.7 Splits</h3>
+<p>A split divides an area by a straight line into a right and a left part. Together the splits form a tree that leads to
+the subsectors.</p>
+<table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Field</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0, 2</td>
+<td>x, y of a point on the dividing line</td>
+</tr>
+<tr>
+<td>4, 6</td>
+<td>direction of the dividing line, in x and y</td>
+</tr>
+<tr>
+<td>8 to 14</td>
+<td>box around the right part: top, bottom, left, right</td>
+</tr>
+<tr>
+<td>16 to 22</td>
+<td>box around the left part, in the same order</td>
+</tr>
+<tr>
+<td>24</td>
+<td>right part, unsigned</td>
+</tr>
+<tr>
+<td>26</td>
+<td>left part, unsigned</td>
+</tr>
+</tbody>
+</table>
+<p>A part with its highest bit (32768) set is a subsector; the remaining 15 bits are its number. Otherwise it is the number
+of another split. The tree starts at the <strong>last</strong> split. A map without splits has only subsector 0.</p>
+<p>To find the subsector of a point, start at the last split and go on to the part that the point lies in, until that part
+is a subsector. The test for the side, with its roundings, is in chapter 05. The <strong>sector of an object</strong> is the one that
+its subsector belongs to.</p>
+<h3>2.8 Sectors</h3>
+<table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Size</th>
+<th>Field</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>2</td>
+<td>floor height</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2</td>
+<td>ceiling height</td>
+</tr>
+<tr>
+<td>4</td>
+<td>8</td>
+<td>name of the floor flat</td>
+</tr>
+<tr>
+<td>12</td>
+<td>8</td>
+<td>name of the ceiling flat</td>
+</tr>
+<tr>
+<td>20</td>
+<td>2</td>
+<td>light</td>
+</tr>
+<tr>
+<td>22</td>
+<td>2</td>
+<td>sector special</td>
+</tr>
+<tr>
+<td>24</td>
+<td>2</td>
+<td>tag</td>
+</tr>
+</tbody>
+</table>
+<p>The names become flat numbers (§4.4). At the start of a level no sector has a mover, an object that it heard, or a noise
+value (chapter 06).</p>
+<p>When everything is loaded, each sector also gets three things:</p>
+<p><strong>Its list of lines</strong>: every line whose front or back sector it is, in the order of the line numbers. A line with the
+same sector on both sides is in the list once. Many rules of chapters 06 and 08 go through this list, and its order
+matters. Placed one after the other in sector order, the lists of all sectors form one long list. A rule in chapter 08
+reads on into the next sector's part.</p>
+<p><strong>Its center</strong>, from which its sounds come. It is the middle of a box around its lines:</p>
+<ol>
+<li>The west and south edges start at the highest number, the east and north edges at the lowest.</li>
+<li>Go through the lines in the order of the list, and for each line through its first and then its second point. If the
+   point's x is less than the west edge, it becomes the new west edge. <strong>Only otherwise</strong>, if it is greater than the
+   east edge, it becomes the new east edge. Treat y in the same way with the south and the north edge.</li>
+<li>The center's x is the sum of the west and east edges, with wraparound, divided by 2 and cut off toward zero. The
+   center's y is found the same way from south and north. Its z is 0.</li>
+</ol>
+<p>"Only otherwise" is an original mistake that must be kept: a point that moves the west edge never moves the east edge.
+If each point is further west than the one before, the east edge keeps its start value. The center of a sector without
+lines is at (0, 0).</p>
+<p><strong>Its block range</strong>: the blocks in which objects are checked when the sector moves (chapter 05). It comes from the edges
+of the same box, as found in step 2. The column or row of an edge is (edge − origin of the blockmap ± 32 units) ÷ 128
+units, with wraparound, rounded down. The 32 units are added for east and north, and subtracted for west and south. East
+is at most the last column and north at most the last row. West and south are at least 0. The opposite limits are not
+checked.</p>
+<h3>2.9 Sight table</h3>
+<p>One bit for each pair of sectors. If the bit is set, there is no line of sight between them (chapter 05).</p>
+<p>For an object in sector <em>a</em> that looks at one in sector <em>b</em>, the bit has the number <em>a</em> × number of sectors + <em>b</em>. Bit
+number <em>n</em> is in byte <em>n</em> ÷ 8, rounded down. Within the byte it is the bit with the value 2 to the power of the
+remainder of <em>n</em> ÷ 8, so the lowest bit comes first.</p>
+<p>A full table has (number of sectors)² ÷ 8 bytes, rounded up. If the lump is shorter, the bytes after its end are the
+following 16, and after those 0. An original mistake that must be kept.</p>
+<table>
+<thead>
+<tr>
+<th>Missing bytes</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>first to fourth</td>
+<td>4 × <em>n</em> + 24 as a 32-bit number, where <em>n</em> is the length of the lists of lines (§2.8) of all sectors together</td>
+</tr>
+<tr>
+<td>fifth to eighth</td>
+<td>0</td>
+</tr>
+<tr>
+<td>ninth to twelfth</td>
+<td>50, 0, 0, 0</td>
+</tr>
+<tr>
+<td>thirteenth to sixteenth</td>
+<td><code>0x11</code>, <code>0x4A</code>, <code>0x1D</code>, 0</td>
+</tr>
+</tbody>
+</table>
+<h3>2.10 Blockmap</h3>
+<p>A list of signed 16-bit numbers. The map lies under a grid of blocks of 128 × 128 units.</p>
+<table>
+<thead>
+<tr>
+<th>Place in the list</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0, 1</td>
+<td>x and y of the origin, the southwest corner of the grid</td>
+</tr>
+<tr>
+<td>2</td>
+<td>number of columns</td>
+</tr>
+<tr>
+<td>3</td>
+<td>number of rows</td>
+</tr>
+<tr>
+<td>from 4 on</td>
+<td>for each block, the place in this list where its line list starts. The blocks go row by row from the south, and in a row from west to east</td>
+</tr>
+<tr>
+<td>after that</td>
+<td>the line lists: line numbers, ended by −1</td>
+</tr>
+</tbody>
+</table>
+<p>The column of a position is (x − x of the origin) ÷ 128 units, rounded down, with wraparound in the subtraction. The row
+is found the same way from y. Positions west or south of the origin give negative numbers.</p>
+<p><strong>An original mistake that must be kept:</strong> it is usual to start each line list with a 0 that isn't meant as a line. The
+game doesn't skip it. So line 0 counts as present in every block whose list starts that way (chapter 05).</p>
+<p>The game never creates a blockmap itself. At the start of a level there are no objects in any block.</p>
+<h2>3. Level start</h2>
+<p>A level start happens in this order. Draws are made only in steps 7, 8 and 10.</p>
+<ol>
+<li>The totals of kills, items and secrets in the level become 0, and so do the kills, items and secrets of all four
+   players. The highest frag count for the intermission is 0 and the par time is 180 seconds until chapter 01 replaces
+   it.</li>
+<li>The eye height in the level becomes raw 1 for the local player, even if another player's view is shown.
+   This is the sign that no tic of the level has run yet (chapter 04).</li>
+<li>All sounds stop and the level's music is chosen (chapter 11).</li>
+<li>All objects and movers of the previous level are gone.</li>
+<li>The map is found by its name. If it is missing, it is a fatal error. The level clock becomes 0.</li>
+<li>The map is loaded, with everything from §2. The queue of dead players' bodies and the list of deathmatch starts
+   (chapter 04) are emptied.</li>
+<li>The things of the map are placed, in the order of the lump (chapter 04). This includes the players' bodies, except in
+   deathmatch.</li>
+<li>In deathmatch, each player in the game gets a body at a random start, in the order of the player numbers (chapter
+   04).</li>
+<li>The list of items to come back (chapter 04) is emptied.</li>
+<li>The sector specials and line specials start (chapter 08).</li>
+</ol>
+<p>The position of the random sequence is not reset here (chapter 02 §9).</p>
+<h2>4. Pictures</h2>
+<h3>4.1 Picture format</h3>
+<p>Walls, sprites and the pictures of menus and status bar share one format. Only the pixels that are visible are stored.</p>
+<table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Type</th>
+<th>Field</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>signed 16-bit</td>
+<td>width</td>
+</tr>
+<tr>
+<td>2</td>
+<td>signed 16-bit</td>
+<td>height</td>
+</tr>
+<tr>
+<td>4</td>
+<td>signed 16-bit</td>
+<td>left offset: how far the picture's left edge is to the left of its anchor point</td>
+</tr>
+<tr>
+<td>6</td>
+<td>signed 16-bit</td>
+<td>top offset: how far its top edge is above the anchor point</td>
+</tr>
+<tr>
+<td>8</td>
+<td>signed 32-bit, one per column</td>
+<td>offset of each column from the start of the lump</td>
+</tr>
+</tbody>
+</table>
+<p>A column is a series of <strong>strips</strong>, each a vertical run of pixels:</p>
+<table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Size</th>
+<th>Field</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>row of the first pixel, 0 to 254. 255 ends the column, with no further fields</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>number of pixels <em>n</em></td>
+</tr>
+<tr>
+<td>2</td>
+<td>1</td>
+<td>unused</td>
+</tr>
+<tr>
+<td>3</td>
+<td><em>n</em></td>
+<td>the pixels, as color numbers</td>
+</tr>
+<tr>
+<td>3 + <em>n</em></td>
+<td>1</td>
+<td>unused</td>
+</tr>
+</tbody>
+</table>
+<p>The next strip follows directly. Rows always count from the top of the picture. Rows that no strip covers are
+transparent.</p>
+<h3>4.2 Wall textures</h3>
+<p>A wall texture is put together from one or more pictures (<strong>patches</strong>).</p>
+<p><strong><code>PNAMES</code></strong> lists the patches: their number as a signed 32-bit number, then a name of 8 bytes for each. Each name is
+found like any other lump (§1.3). A missing patch is a fatal error only if a texture uses it.</p>
+<p><strong><code>TEXTURE1</code></strong> and <strong><code>TEXTURE2</code></strong> define the textures. <code>TEXTURE2</code> may be missing. Each starts with the number of
+textures, a signed 32-bit number. Then follows for each texture its offset from the start of the lump, also signed
+32-bit. An offset greater than the length of the lump is a fatal error.</p>
+<table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Type</th>
+<th>Texture</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>8 bytes</td>
+<td>name</td>
+</tr>
+<tr>
+<td>8</td>
+<td>4 bytes</td>
+<td>unused</td>
+</tr>
+<tr>
+<td>12</td>
+<td>signed 16-bit</td>
+<td>width</td>
+</tr>
+<tr>
+<td>14</td>
+<td>signed 16-bit</td>
+<td>height</td>
+</tr>
+<tr>
+<td>16</td>
+<td>4 bytes</td>
+<td>unused</td>
+</tr>
+<tr>
+<td>20</td>
+<td>signed 16-bit</td>
+<td>number of patches</td>
+</tr>
+<tr>
+<td>22</td>
+<td>10 bytes each</td>
+<td>the patches</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Type</th>
+<th>Patch in a texture</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>signed 16-bit</td>
+<td>column of the texture where the patch's left edge lies. It can be negative</td>
+</tr>
+<tr>
+<td>2</td>
+<td>signed 16-bit</td>
+<td>row of the texture where its top edge lies. It can be negative</td>
+</tr>
+<tr>
+<td>4</td>
+<td>signed 16-bit</td>
+<td>number of the patch in <code>PNAMES</code>, from 0</td>
+</tr>
+<tr>
+<td>6</td>
+<td>4 bytes</td>
+<td>unused</td>
+</tr>
+</tbody>
+</table>
+<p>The left and top offsets in the patch's own picture are ignored.</p>
+<p><strong>Width.</strong> A texture repeats after the largest power of two that isn't greater than its width. A texture with a width of
+72 repeats after 64 columns, and its last 8 columns are never shown. An original mistake that must be kept.</p>
+<p><strong>How columns are made.</strong> For each column, count the patches that cover it. What lies outside the texture's width
+doesn't count.</p>
+<ul>
+<li><strong>One patch:</strong> the texture uses the column of the patch as it is in the file, starting at the first pixel of its first
+  strip. It ignores the row of the patch in the texture and the row of the strip. An original mistake that must be kept.</li>
+<li><strong>Several patches:</strong> the column is put together. Each patch, in the order of the texture, writes the pixels of its
+  strips at its row plus the strip's row, and later patches cover earlier ones. Pixels below the texture are cut off.
+  Pixels above it are cut off in number, but <strong>an original mistake that must be kept</strong>: the pixels that remain are the
+  first of the strip and not the last.</li>
+<li>The columns put together this way are stored one after the other from left to right, each with the height of the
+  texture. If a texture's stored columns before the current one already take more than 65536 bytes minus the height, it
+  is a fatal error.</li>
+<li><strong>No patch:</strong> a message is written, and for this texture the steps after it stop: columns further right with several
+  patches are not put together, and use the column of their last patch like a column with one patch. Chapter 09
+  §7 says what the empty column shows.</li>
+</ul>
+<p>Only the lowest 16 bits of a column's position in its patch or in the stored columns are kept. The number of patches on
+a column is kept as 8 bits, so 256 patches count as none.</p>
+<p>Walls read 128 rows from the start of a column, whatever the texture's height is. What appears when that goes past the
+column's end, and when a column that was put together is used for a wall with holes, is in chapter 09.</p>
+<h3>4.3 Texture numbers</h3>
+<p>Textures are numbered from 0, first those of <code>TEXTURE1</code>, then those of <code>TEXTURE2</code>.</p>
+<ul>
+<li>A name that starts with <code>-</code> means no texture, number 0.</li>
+<li>Otherwise the <strong>first</strong> texture with the name counts, unlike for lumps. Capitals and small letters are the same, and
+  at most 8 letters are compared.</li>
+</ul>
+<p>Number 0 always means "no texture". So the first texture in <code>TEXTURE1</code> can never be seen on a wall.</p>
+<p>Animated textures and switches are in chapter 08.</p>
+<h3>4.4 Flats</h3>
+<p>A <strong>flat</strong> is the picture of a floor or ceiling. It is a lump of 4096 bytes: 64 rows of 64 color numbers, from the top
+row on, without a header.</p>
+<p>The number of a flat is the number of its lump minus the number of the first lump after the start marker (§1.3). Empty
+lumps in the range also take up a number. A name is looked up among <strong>all</strong> lumps, so the last lump with that name
+counts, even if it isn't a flat. Its number can then be negative or beyond the last flat. An unknown name is a fatal
+error.</p>
+<p>Animated flats are in chapter 08. The flat that stands for the sky is in chapter 09.</p>
+<h3>4.5 Sprites</h3>
+<p>A <strong>sprite</strong> is a set of pictures that belong together. Each has a letter, and can have one view from all sides or eight
+views. <a href="../recipe/data/sprites.html"><code>sprites.json</code></a> lists the four-letter names. A state names the sprite and the picture (chapter 00).</p>
+<p>The lumps in the sprite range are named like this:</p>
+<table>
+<thead>
+<tr>
+<th>Place in the name</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 to 4</td>
+<td>the sprite's name, capitals or not</td>
+</tr>
+<tr>
+<td>5</td>
+<td>the picture: <code>A</code> is picture 0, <code>B</code> is 1 and so on. After <code>Z</code> come <code>[</code>, <code>\</code> and <code>]</code> for 26 to 28</td>
+</tr>
+<tr>
+<td>6</td>
+<td>the view: 0 for all directions, 1 to 8 for one of them. 1 is from the front</td>
+</tr>
+<tr>
+<td>7 and 8</td>
+<td>optional: another picture and view that use the same lump <strong>mirrored</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The views 2 to 8 go around the object in steps of 45°. Chapter 09 says which one is shown.</p>
+<p>For each sprite name, all lumps in the range are used in their order. Lumps that don't belong to any name in the list
+are ignored. If any <code>-file</code> was given, the picture and view from places 5 and 6 use the last lump with the same <strong>full
+name</strong> in the whole list (§1.3), so that a PWAD can replace it. The mirrored picture still uses the lump from the range.
+An original mistake that must be kept. Width and offsets of a lump outside the range are undefined.</p>
+<p>These are fatal errors:</p>
+<ul>
+<li>any other character in places 5 to 8, also a small letter for the picture</li>
+<li>a picture with a view 0 and also another lump, whether view 0 or one of 1 to 8</li>
+<li>two lumps for the same view of a picture</li>
+<li>a picture with some of the views 1 to 8, but not all</li>
+<li>a gap: a picture is missing although a later one exists</li>
+</ul>
+<p>A sprite without any lump is allowed. It has no pictures.</p>
+<h3>4.6 Colors</h3>
+<p><strong><code>PLAYPAL</code></strong> holds 14 palettes. Each has 256 colors of three bytes: red, green, blue, 0 to 255. That makes 10752 bytes.</p>
+<table>
+<thead>
+<tr>
+<th>Palette</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>normal view</td>
+</tr>
+<tr>
+<td>1 to 8</td>
+<td>red: damage and the berserk pack, from weak to strong</td>
+</tr>
+<tr>
+<td>9 to 12</td>
+<td>yellow: items picked up, from weak to strong</td>
+</tr>
+<tr>
+<td>13</td>
+<td>green: radiation suit</td>
+</tr>
+</tbody>
+</table>
+<p>Chapter 10 says when each one is shown. The brightness curve of <a href="../recipe/data/gamma.html"><code>gamma.json</code></a> is applied on the way to the display.</p>
+<p><strong><code>COLORMAP</code></strong> holds 34 <strong>light tables</strong> of 256 bytes, 8704 bytes in all. Each gives the color number that replaces
+another one.</p>
+<table>
+<thead>
+<tr>
+<th>Light table</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 to 31</td>
+<td>brightness, from 0, full brightness, to 31, darkest (chapter 09)</td>
+</tr>
+<tr>
+<td>32</td>
+<td>invulnerability: shades of gray, with light and dark swapped</td>
+</tr>
+<tr>
+<td>33</td>
+<td>all black, never used</td>
+</tr>
+</tbody>
+</table>
+<p>The light visor uses light table 1 for everything.</p>
+<h3>4.7 Player colors</h3>
+<p>The bodies of players 1 to 3 are drawn with other colors in place of the 16 greens, color numbers 112 to 127. The <em>n</em>-th
+green becomes the <em>n</em>-th color of another group. All other colors stay.</p>
+<table>
+<thead>
+<tr>
+<th>Player</th>
+<th>Colors</th>
+<th>Greens are replaced by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>green</td>
+<td>–</td>
+</tr>
+<tr>
+<td>1</td>
+<td>gray</td>
+<td>96 to 111</td>
+</tr>
+<tr>
+<td>2</td>
+<td>brown</td>
+<td>64 to 79</td>
+</tr>
+<tr>
+<td>3</td>
+<td>red</td>
+<td>32 to 47</td>
+</tr>
+</tbody>
+</table>
+<p>The object's flags hold the player number, times 67108864, under the label color. An object with 0 there keeps its
+colors.</p><div class="pager"><a href="02.html">← 02 — Calculating, angles, distance, random numbers</a><a href="04.html">04 — Objects and the player&#x27;s movement →</a></div></main><footer class="legal"><a href="/imprint/">Imprint</a> · <a href="/privacy/">Privacy</a></footer><script>(()=>{const bs=[...document.querySelectorAll('#theme button')];let t='system';try{t=localStorage.getItem('theme')||'system'}catch(e){}const show=()=>{bs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));if(t==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t};bs.forEach(b=>b.onclick=()=>{t=b.dataset.t;try{t==='system'?localStorage.removeItem('theme'):localStorage.setItem('theme',t)}catch(e){}show()});show()})()</script></body></html>

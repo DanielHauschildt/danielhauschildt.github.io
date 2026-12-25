@@ -1,0 +1,1638 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>01 — Game loop: start, tics, commands, game flow</title><script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script><style>
+@font-face{font-family:Geist;src:url(../fonts/Geist.woff2?v=19f9c92546) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Geist Mono';src:url(../fonts/GeistMono.woff2?v=684ad5b531) format('woff2');font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--bg:#f8f8f6;--ink:#1b1b1b;--soft:#6b6b6b;--line:#e2e2dd;--accent:#1468c8;--mark:#fff3c4;--code:#efefeb}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1a1a1a;--ink:#d8d8d4;--soft:#8d8d88;--line:#333;--accent:#5aa9ff;--mark:#3a3418;--code:#262626}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1a1a1a;--ink:#d8d8d4;--soft:#8d8d88;--line:#333;--accent:#5aa9ff;--mark:#3a3418;--code:#262626}
+:root[data-theme=light]{color-scheme:light}
+#theme{margin-left:auto;display:inline-flex;gap:2px;padding:2px;border-radius:999px;background:color-mix(in srgb,currentColor 10%,transparent);color:var(--soft)}
+#theme button{display:grid;place-items:center;width:28px;height:24px;border:0;border-radius:999px;background:none;color:inherit;cursor:pointer;padding:0;opacity:.75}
+#theme button:hover{opacity:1}#theme button[aria-pressed=true]{background:var(--bg);color:var(--ink);opacity:1;box-shadow:0 0 0 1px var(--line)}
+nav{align-items:center}nav .site{font-weight:700;color:var(--ink)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 19px/1.65 Geist,system-ui,sans-serif;
+  font-feature-settings:"liga","kern";-webkit-font-smoothing:antialiased}
+nav{max-width:46rem;margin:0 auto;padding:22px 24px 0;font-size:15px;display:flex;gap:22px;flex-wrap:wrap}
+nav a{color:var(--soft);text-decoration:none}nav a.on{color:var(--ink);font-weight:700}
+main{max-width:46rem;margin:0 auto;padding:6vh 24px 16vh}
+.wide,nav.wide{max-width:60rem}
+h1{font-size:2em;line-height:1.2;margin:0 0 .4em;letter-spacing:-.01em}
+.sub{font-size:1.15em;color:var(--soft);margin:0 0 .4em}
+.by{font-size:.85em;color:var(--soft);margin:0 0 3em}
+/* backdrop: a picture behind the headline, across the whole window ("backdrop:" in the front matter); the top bar lies on it */
+body{overflow-x:clip}
+#head.hero{margin:-6vh calc(50% - 50vw) 0;padding:0 max(24px,calc(50vw - 23rem + 24px)) 2.2em;color:#fff;min-height:min(74vh,680px);
+  display:flex;flex-direction:column;justify-content:flex-end;
+  background:linear-gradient(to bottom,rgba(8,8,8,.62) 0,rgba(8,8,8,.12) 16%,rgba(8,8,8,.08) 34%,rgba(8,8,8,.72) 62%,rgba(8,8,8,.93) 82%,#0b0b0b 100%),var(--backdrop) center top/cover #0b0b0b}
+#head.hero>*{flex:none}#head.hero .badge{align-self:flex-start}
+#head.hero h1{font-size:2.3em;letter-spacing:-.02em;text-shadow:0 2px 22px rgba(0,0,0,.75)}
+#head.hero .sub{color:#ececE8;text-shadow:0 1px 12px rgba(0,0,0,.7)}#head.hero .by{color:#bdbdb8;margin-bottom:0}
+body:has(#head.hero) nav{position:absolute;left:0;right:0;z-index:3}
+body:has(#head.hero) nav .site{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+body:has(#head.hero) #theme{color:#fff;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+body:has(#head.hero) #theme button{opacity:.9}
+body:has(#head.hero) #theme button[aria-pressed=true]{background:rgba(255,255,255,.92);color:#111;box-shadow:none}
+body:has(#head.hero) main{padding-top:6vh}
+@media(max-width:600px){#head.hero{min-height:78vh;background:linear-gradient(to bottom,rgba(8,8,8,.6) 0,rgba(8,8,8,.15) 12%,rgba(8,8,8,.2) 22%,rgba(8,8,8,.8) 40%,rgba(8,8,8,.93) 70%,#0b0b0b 100%),var(--backdrop) center top/auto 46% no-repeat #0b0b0b}#head.hero h1{font-size:2em}}
+/* the prompt builder: ```prompt in the Markdown */
+.promptbox{margin:1.6em 0;border-radius:12px;background:#141414;color:#e6e6e1;font-size:14px}
+.promptbox select,.promptbox input{font:inherit;color:#fff;background:#2b2b2b;border:1px solid #3a3a3a;border-radius:7px;padding:.28em .6em;max-width:100%}
+.promptbox .pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:11px 14px;background:#1d1d1d;color:#aaa;border-radius:12px 12px 0 0}
+.promptbox .pick input{display:none;flex:1;min-width:12em;border-color:#c96442}.promptbox .pick input.show{display:block}
+.promptbox .st{margin-left:auto;font-size:12.5px;display:flex;gap:.5em;align-items:center;white-space:nowrap}
+.promptbox .st i{width:8px;height:8px;border-radius:50%;background:#d6a400}.promptbox .st.built i{background:#3fbf62}.promptbox .st a{color:#9cc8ff}
+.promptbox pre{margin:0;padding:13px 14px;background:none;color:inherit;font:13px/1.55 'Geist Mono',ui-monospace,monospace;white-space:pre-wrap;border-radius:0}
+.promptbox pre em{font-style:normal;color:#ffb38a}
+.promptbox .act{display:flex;gap:8px;padding:10px 14px;border-top:1px solid #2a2a2a;align-items:center;flex-wrap:wrap;font-size:13px}
+.promptbox .act button,.promptbox .act a{font:inherit;cursor:pointer;background:none;border:1px solid #3a3a3a;color:#ddd;border-radius:7px;padding:.3em .8em;text-decoration:none}
+.promptbox .open{display:inline-flex;border-radius:7px;overflow:hidden;background:#c96442}
+.promptbox .open a{border:0;border-radius:0;background:none;color:#fff;font-weight:600}.promptbox .open a:hover{background:#d97452}
+.promptbox .open label{position:relative;display:grid;place-items:center;width:2em;color:#fff;border-left:1px solid rgba(255,255,255,.35);cursor:pointer}
+.promptbox .open label:hover{background:#d97452}
+.promptbox .open select{position:absolute;inset:0;opacity:0;cursor:pointer;padding:0;border:0}
+.promptbox .act .say{margin-left:auto;font-size:12px;color:#8a8a85}
+.spark{display:inline-block;width:.95em;height:.95em;vertical-align:-.1em;margin-right:.45em;fill:currentColor}
+.parts a.cta{margin-left:auto;background:#c96442;color:#fff;border-radius:999px;padding:.25em 1em;font-weight:600;text-decoration:none}
+.parts a.cta:hover{background:#d97452}
+footer.legal{max-width:46rem;margin:0 auto;padding:0 24px 6vh;font-size:.8em;color:var(--soft)}footer.legal a{color:var(--soft)}
+/* the parts of this article: the text, the recipe, the builds */
+.parts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:15px;margin:0 0 3em;padding:0 0 .9em;border-bottom:1px solid var(--line)}
+.parts .of{color:var(--soft);margin-right:.6em}.parts .of a{color:var(--ink);font-weight:700}
+.parts a.tab{color:var(--soft);padding:.25em .8em;border-radius:999px;text-decoration:none}
+.parts a.tab:hover{color:var(--ink);background:var(--code)}
+.parts a.tab.on{color:var(--bg);background:var(--ink)}
+.parts a.tab small{font-size:.85em;opacity:.7;margin-left:.35em}
+#head.hero+.parts{margin:0 calc(50% - 50vw) 3.4em;padding:0 max(24px,calc(50vw - 23rem + 24px)) 1.3em;background:#0b0b0b;border:0}
+#head.hero+.parts a.tab{color:#c9c9c4}#head.hero+.parts a.tab:hover{color:#fff;background:rgba(255,255,255,.12)}
+#head.hero+.parts a.tab.on{color:#111;background:#fff}
+.badge{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:#e2382b;color:#fff;
+  padding:2px 8px;border-radius:3px;margin-bottom:18px}
+h2{font-size:1.6em;margin:2.8em 0 .6em;line-height:1.25;letter-spacing:-.01em}h3{font-size:1.15em;margin:2.2em 0 .5em;line-height:1.3}
+h2,h3{scroll-margin-top:1.2em}html{scroll-behavior:smooth}
+h4,h5,h6{font-size:1em;margin:1.4em 0 .3em}
+p,ul,ol,table,pre,blockquote,figure{margin:0 0 1.1em}
+ul,ol{padding-left:1.3em}li{margin:.25em 0}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+strong{font-weight:700}
+code{font:.86em 'Geist Mono',ui-monospace,monospace;background:var(--code);padding:.08em .3em;border-radius:3px}
+pre{background:var(--code);padding:14px 16px;border-radius:5px;overflow-x:auto;font-size:.9em;line-height:1.45}pre code{background:none;padding:0}
+blockquote{margin:1.6em 0;padding-left:1.1em;border-left:3px solid #e2382b;font-style:italic;font-size:1.08em}
+blockquote.note{font-style:normal;font-size:.85em;background:var(--mark);border-left-color:#d6a400;padding:.8em 1em}
+blockquote.note p{margin:0 0 .3em}blockquote.note ol{margin:0}
+figure{margin:2em 0}figure img,figure video{display:block;width:100%;height:auto;border-radius:4px;background:#000}
+figure .gamebar{position:relative;height:1.9em;margin-top:6px;border-radius:4px;background:var(--code);overflow:hidden;font-size:.72em;line-height:1.9em;color:var(--ink)}
+figure .gamebar[hidden]{display:none}
+figure .gamebar i{position:absolute;inset:0 auto 0 0;width:0;background:#c96442;opacity:.55;transition:width .2s}
+figure .gamebar span{position:relative;padding:0 .8em}
+figure iframe{display:block;width:100%;aspect-ratio:4/3;border:0;border-radius:4px;background:#000}
+figcaption{font-size:.8em;color:var(--soft);margin-top:.6em;line-height:1.45}
+.big{margin-left:calc(50% - min(30rem,48vw));margin-right:calc(50% - min(30rem,48vw))}
+table{border-collapse:collapse;width:100%;font-size:.9em;line-height:1.45;display:block;overflow-x:auto}
+th{text-align:left;border-bottom:1.5px solid var(--ink);padding:.4em .6em .4em 0;vertical-align:bottom}
+td{border-bottom:1px solid var(--line);padding:.4em .6em .4em 0;vertical-align:top}
+/* contents: a list in the text on small screens, a minimap at the side on wide ones */
+details.toc{font-size:.88em;margin:0 0 2.2em;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.6em 0}
+details.toc summary{cursor:pointer;color:var(--soft)}details.toc ol{list-style:none;padding:0;margin:.6em 0 .2em}
+details.toc li{margin:.3em 0}details.toc li.s{padding-left:1.2em;font-size:.95em}details.toc a{color:var(--ink)}
+#minimap{display:none}
+@media(min-width:1180px){
+#minimap{display:block;position:fixed;top:50%;transform:translateY(-50%);right:max(10px,calc(50% - 30rem - 232px));z-index:5;
+  max-height:86vh;overflow:hidden;padding:8px 6px 8px 10px;border-radius:6px}
+#minimap a{display:flex;align-items:center;justify-content:flex-end;gap:9px;height:17px;color:var(--soft);font-size:12px;line-height:1;
+  white-space:nowrap;text-decoration:none}
+#minimap a span{opacity:0;max-width:180px;overflow:hidden;text-overflow:ellipsis;transition:opacity .15s}
+#minimap a i{flex:none;display:block;width:18px;height:2px;border-radius:1px;background:var(--line);transition:background .15s,width .15s}
+#minimap a.s{height:12px}#minimap a.s i{width:9px}#minimap a.s span{font-size:11px}
+#minimap a.on i{background:#e2382b;width:26px}#minimap a.s.on i{width:15px}#minimap a.on span{color:var(--ink)}
+#minimap a.read i{background:var(--soft)}#minimap a.on i{background:#e2382b}
+#minimap:hover{background:var(--bg);box-shadow:0 0 0 1px var(--line)}#minimap:hover a span{opacity:1}#minimap a:hover{color:var(--ink)}
+}
+@media(min-width:1180px){details.toc{display:none}}
+.todo{background:var(--mark);padding:.5em .8em;border-radius:4px;font-size:.85em}
+.meta{font-size:.85em;color:var(--soft)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px;margin:1em 0 2.5em}
+.card{display:block;color:inherit}.card:hover{text-decoration:none}.card:hover b{color:var(--accent)}
+.card img,.card video{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:4px;background:#000;display:block}
+.card .ph{width:100%;aspect-ratio:4/3;border-radius:4px;background:var(--code);display:grid;place-items:center;color:var(--soft);font-size:.8em}
+.card b{display:block;margin-top:.5em;font-size:.95em}.card span{display:block;font-size:.78em;color:var(--soft);line-height:1.4}
+.pager{display:flex;justify-content:space-between;gap:20px;margin-top:4em;font-size:.9em;border-top:1px solid var(--line);padding-top:1em}
+.buildmd{margin:3em 0 0;border-top:1px solid var(--line)}
+dl.facts{display:grid;grid-template-columns:max-content 1fr;gap:.3em 1.2em;font-size:.9em;margin:0 0 2em}dl.facts dt{color:var(--soft)}dl.facts dd{margin:0}
+</style></head><body><nav><a class="site" href="/">Dr. Ing. Daniel Hauschildt</a><div id="theme" role="group" aria-label="Theme"><button type="button" data-t="system" title="Follow the system" aria-label="Follow the system"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="8" rx="1.2"/><path d="M6 13.5h4M8 11v2.5"/></svg></button><button type="button" data-t="light" title="Light" aria-label="Light"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg></button><button type="button" data-t="dark" title="Dark" aria-label="Dark"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 9.6A5.6 5.6 0 0 1 6.4 2.8a5.6 5.6 0 1 0 6.8 6.8z"/></svg></button></div></nav><main><div class="parts"><span class="of"><a href="../index.html">Can it <s>run</s> generate DOOM?</a></span><a class="tab" href="../index.html">Article</a><a class="tab on" href="../recipe/index.html">Recipe<small>16</small></a><a class="tab" href="../builds/index.html">Builds<small>30</small></a><a class="cta" href="../index.html#build-it-yourself"><svg class="spark" viewBox="0 0 16 16"><path d="M8 0l1.2 5.1L13.7 2.3 10.9 6.8 16 8l-5.1 1.2 2.8 4.5-4.5-2.8L8 16l-1.2-5.1-4.5 2.8 2.8-4.5L0 8l5.1-1.2L2.3 2.3l4.5 2.8z"/></svg>Build your own</a></div><p class="meta"><a href="index.html">The recipe</a> · spec chapter 01 · commit <code>c8753c2</code></p><h1>01 — Game loop: start, tics, commands, game flow</h1>
+<p>What happens from starting the program to leaving it: how input becomes commands, what one tic does and in which order, how
+games, levels and lives begin and end, the title loop, settings, cheats and multiplayer.</p>
+<p>Units, rounding, draws and the glossary are in chapter 00. Differences between game versions are in chapter 16. This chapter
+describes version 1.9 and The Ultimate Doom. "From Ultimate Doom on" and "before" mean the order of versions there.</p>
+<h2>0. Basics</h2>
+<h3>0.1 Terms used in this chapter</h3>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>local player</td>
+<td>the player who sits at this computer. Input, status bar, messages and hearing belong to this player. The viewed player can be a different one (§2.3)</td>
+</tr>
+<tr>
+<td>edition</td>
+<td>which game the files contain: shareware (episode 1), registered (episodes 1 to 3), retail (the four episodes of The Ultimate Doom) or Doom II (one row of maps). Chapter 16 says how it is found</td>
+</tr>
+<tr>
+<td>Doom 1</td>
+<td>the first three editions together</td>
+</tr>
+<tr>
+<td>phase</td>
+<td>what the program is showing: level, intermission, finale or title page</td>
+</tr>
+<tr>
+<td>network game</td>
+<td>a yes/no property of the running game. It switches on the multiplayer rules of §10.1, also when nobody is connected</td>
+</tr>
+<tr>
+<td>deathmatch mode</td>
+<td>0 cooperative, 1 deathmatch, 2 deathmatch with returning items ("altdeath")</td>
+</tr>
+<tr>
+<td>pending change</td>
+<td>a change of the game that waits for the start of the next tic (§3.2)</td>
+</tr>
+<tr>
+<td>life</td>
+<td>alive, dead, or waiting to be reborn</td>
+</tr>
+</tbody>
+</table>
+<p>There is only one pending change at a time. A new one replaces the one that waits.</p>
+<h3>0.2 Skill</h3>
+<table>
+<thead>
+<tr>
+<th>Skill</th>
+<th>Value</th>
+<th>Effects</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>I'm too young to die</td>
+<td>0</td>
+<td>uses the map's "easy" things, double ammo from pickups, half damage to players</td>
+</tr>
+<tr>
+<td>Hey, not too rough</td>
+<td>1</td>
+<td>"easy" things</td>
+</tr>
+<tr>
+<td>Hurt me plenty</td>
+<td>2</td>
+<td>"normal" things</td>
+</tr>
+<tr>
+<td>Ultra-Violence</td>
+<td>3</td>
+<td>"hard" things</td>
+</tr>
+<tr>
+<td>Nightmare!</td>
+<td>4</td>
+<td>"hard" things, double ammo, fast monsters, monsters come back, new objects have reaction time 0</td>
+</tr>
+</tbody>
+</table>
+<p>The details are in the chapters on objects (04), monsters (06) and items (07). Monsters also come back with the option <code>-respawn</code>,
+and are fast with <code>-fast</code>.</p>
+<h2>1. Starting the program</h2>
+<h3>1.1 Order</h3>
+<ol>
+<li>Read the command line (§1.2) and the settings (§8).</li>
+<li>Find the game file and decide edition and version (§1.3, chapter 16). Apply its patch (chapter 15).</li>
+<li>Load the added files (§1.4) and the recording named on the command line.</li>
+<li>Set up the network game, if any (§10). Its host decides skill, episode, map and the game options for everyone.</li>
+<li>Choose what to begin with. The first matching row counts:</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Condition</th>
+<th>Beginning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-playdemo</code></td>
+<td>playing this recording is the pending change. The program ends after it</td>
+</tr>
+<tr>
+<td><code>-timedemo</code></td>
+<td>the same, without a clock (§3.6)</td>
+</tr>
+<tr>
+<td><code>-loadgame</code></td>
+<td>loading this saved game is the pending change</td>
+</tr>
+<tr>
+<td><code>-skill</code>, <code>-episode</code>, <code>-warp</code> or <code>-record</code> was given, or it is a network game</td>
+<td>a new game begins at once (§4.1), before the first tic</td>
+</tr>
+<tr>
+<td>otherwise</td>
+<td>the title loop (§7)</td>
+</tr>
+</tbody>
+</table>
+<p>With <code>-record</code>, recording starts after this step and before the first tic (chapter 12).</p>
+<p>Without other instructions the new game has skill 2, episode 1, map 1.</p>
+<h3>1.2 Command line</h3>
+<p>Option names ignore upper and lower case. If an option occurs twice, the first one counts. An option that needs a value is
+ignored if nothing follows it.</p>
+<p>Options that only other chapters name are described there.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-iwad &lt;file&gt;</code></td>
+<td>the game file</td>
+</tr>
+<tr>
+<td><code>-file &lt;files&gt;</code></td>
+<td>adds files. All following words are file names, up to the next one that starts with <code>-</code></td>
+</tr>
+<tr>
+<td><code>-skill &lt;n&gt;</code></td>
+<td>skill: the first character of the value as a digit, minus 1</td>
+</tr>
+<tr>
+<td><code>-episode &lt;n&gt;</code></td>
+<td>episode: the first character as a digit. Also sets the map to 1</td>
+</tr>
+<tr>
+<td><code>-warp &lt;e&gt; &lt;m&gt;</code> (Doom 1)</td>
+<td>episode and map, each from the first character of its word. Without a second word the map is 1. It wins over <code>-episode</code></td>
+</tr>
+<tr>
+<td><code>-warp &lt;m&gt;</code> (Doom II)</td>
+<td>the map, read as a whole number</td>
+</tr>
+<tr>
+<td><code>-nomonsters</code></td>
+<td>the map's monsters are not created</td>
+</tr>
+<tr>
+<td><code>-respawn</code>, <code>-fast</code></td>
+<td>monsters come back; monsters are fast</td>
+</tr>
+<tr>
+<td><code>-deathmatch</code>, <code>-altdeath</code></td>
+<td>deathmatch mode 1; mode 2. The second wins</td>
+</tr>
+<tr>
+<td><code>-timer &lt;n&gt;</code></td>
+<td>in deathmatch, every level ends after <em>n</em> minutes</td>
+</tr>
+<tr>
+<td><code>-avg</code></td>
+<td>the same with 20 minutes. It wins over <code>-timer</code></td>
+</tr>
+<tr>
+<td><code>-turbo [n]</code></td>
+<td>changes the players' speed, see below</td>
+</tr>
+<tr>
+<td><code>-record &lt;name&gt;</code>, <code>-maxdemo &lt;n&gt;</code>, <code>-playdemo &lt;name&gt;</code>, <code>-timedemo &lt;name&gt;</code></td>
+<td>chapter 12</td>
+</tr>
+<tr>
+<td><code>-loadgame &lt;n&gt;</code></td>
+<td>loads the saved game in slot <em>n</em></td>
+</tr>
+<tr>
+<td><code>-config &lt;file&gt;</code></td>
+<td>the settings file</td>
+</tr>
+<tr>
+<td><code>-solo-net</code></td>
+<td>a network game with one player</td>
+</tr>
+<tr>
+<td><code>-dup &lt;n&gt;</code></td>
+<td>one command for <em>n</em> tics (§10.3). Less than 1 is a fatal error</td>
+</tr>
+<tr>
+<td><code>-gameversion</code>, <code>-pack</code></td>
+<td>chapter 16</td>
+</tr>
+<tr>
+<td><code>-nodeh</code></td>
+<td>doesn't apply the patch inside the game file</td>
+</tr>
+<tr>
+<td><code>-devparm</code></td>
+<td>developer mode: F1 saves a picture of the screen</td>
+</tr>
+<tr>
+<td><code>-nodraw</code></td>
+<td>no picture and no sound; the game stays the same</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Skill 0 on the command line</strong> gives skill −1. Then the map creates no things except the players and the starting places: no monsters, no
+items.
+Only a thing whose 16-bit flag word is negative is still created.</p>
+<p><strong>Turbo.</strong> <em>n</em> is a percentage, 200 if <code>-turbo</code> is the last word. Any other word after it is read as a number, so another option there counts
+as 0. It is limited to 10 to 400. The four movement speeds of §2.4 are each
+multiplied by <em>n</em>, then divided by 100, cut to whole numbers. Turning doesn't change.</p>
+<p><strong>Files with options.</strong> A word <code>@name</code> is replaced by the words in the file <em>name</em>. Words are separated by white space; a word in double
+quotes may contain spaces. The words before and after it stay. <code>-response &lt;file&gt;</code> does the same. A missing file, an unclosed quote or 100
+or more
+words in all end the program with a message.</p>
+<h3>1.3 Finding the game file</h3>
+<p>Without <code>-iwad</code> the program searches the current folder, then the program's folder, then the folder in the environment
+variable <code>DOOMWADDIR</code>, then those in <code>DOOMWADPATH</code>, then folders that are usual on the system. In each folder it tries these names in
+order and takes the first that
+exists: <code>doom2.wad</code>, <code>plutonia.wad</code>, <code>tnt.wad</code>, <code>doom.wad</code>, <code>doom1.wad</code>, <code>doom2f.wad</code>, <code>chex.wad</code>, <code>hacx.wad</code>, <code>freedoom2.wad</code>,
+<code>freedoom1.wad</code>, <code>freedm.wad</code>. A name given with <code>-iwad</code> is searched in the same folders if it isn't a path to a file. No game file is
+a fatal error.</p>
+<p>Name and content then decide edition and version (chapter 16). The result for the usual files:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Edition</th>
+<th>Version</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>freedoom1.wad</code></td>
+<td>retail</td>
+<td>Ultimate Doom</td>
+</tr>
+<tr>
+<td><code>freedoom2.wad</code></td>
+<td>Doom II</td>
+<td>1.9</td>
+</tr>
+<tr>
+<td><code>doom.wad</code> with map E4M1</td>
+<td>retail</td>
+<td>Ultimate Doom</td>
+</tr>
+<tr>
+<td><code>doom.wad</code> with E3M1 but without E4M1</td>
+<td>registered</td>
+<td>1.9, or older according to its recordings</td>
+</tr>
+<tr>
+<td><code>doom1.wad</code></td>
+<td>shareware</td>
+<td>the same</td>
+</tr>
+<tr>
+<td><code>doom2.wad</code></td>
+<td>Doom II</td>
+<td>the same</td>
+</tr>
+</tbody>
+</table>
+<h3>1.4 Added files</h3>
+<p>Added files are refused with a fatal error in two cases. This doesn't apply to the Freedoom game files.</p>
+<ul>
+<li>The edition is shareware: "You cannot -file with the shareware version. Register!"</li>
+<li>The edition is registered and one of these lumps is missing: E2M1 to E2M9, E3M1, E3M3 to E3M9, <code>DPHOOF</code>, <code>BFGGA0</code>, <code>HEADA1</code>, <code>CYBRA1</code>,
+  <code>spida1d1</code> (upper and lower case are the same): "This is not the registered version." E3M2 is not checked.</li>
+</ul>
+<h2>2. Input and commands</h2>
+<h3>2.1 Reports from keyboard, mouse and joystick</h3>
+<p>Input arrives as reports: a key goes down, a key goes up, the mouse (which buttons are down, movement to the right and
+forward), the joystick (which buttons are down, position of each axis). Reports wait in a ring of 64 places until the next command is made
+(§3.5). There is no protection against overflow: if 64 wait, the ring counts as empty and they are lost.</p>
+<p>Both Ctrl keys count as one key, and so do both Alt and both Shift keys.</p>
+<p>If a Doom II game file has no map MAP01, all input is ignored.</p>
+<h3>2.2 Who gets a report</h3>
+<p>The first one that uses a report keeps it. The order is:</p>
+<ol>
+<li>The menu (chapter 10). It sees every report, in every phase.</li>
+<li>In a level, the key for changing the view (F12) goes to §2.3.</li>
+<li><strong>During the title loop:</strong> if a recording plays or a title page is shown, no change is pending, and the program wasn't started with
+   <code>-playdemo</code>,
+   then a key going down, or a mouse or joystick report with at least one button down, opens the menu. All other reports are dropped.
+   Nothing reaches step 4 or later.</li>
+<li>In a level: chat (chapter 10), then cheats (§9), then the automap (chapter 10). Cheats look at a key but never keep it.</li>
+<li>In the finale: the finale (chapter 10).</li>
+<li>The player's controls:<ul>
+<li>The pause key asks for a pause in the next command. It doesn't count as held.</li>
+<li>Any other key is remembered as held until it goes up.</li>
+<li>The mouse report sets which mouse buttons are held. Its movement <strong>replaces</strong> the movement that hasn't been used yet. Each direction is
+   stored as movement × (mouse sensitivity + 5) ÷ 10.</li>
+<li>The joystick report sets which joystick buttons are held and the axis positions. They stay until the next joystick report.</li>
+</ul>
+</li>
+</ol>
+<p>So a key typed for a cheat also counts as held. The digits after <code>idclev</code> can therefore ask for a weapon.</p>
+<h3>2.3 Looking through another player's eyes</h3>
+<p>F12 changes the viewed player during a level. It works outside deathmatch, and in deathmatch only if the program was started with <code>-playdemo</code>. The
+viewed
+player becomes the next higher number, with 3 followed by 0, until it is a player in the game or the local player. Only the view
+changes. Every level start sets the viewed player back to the local player.</p>
+<h3>2.4 What a command contains</h3>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Range</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>forward</td>
+<td>8 bits with sign</td>
+<td>speed forward, negative is backward</td>
+</tr>
+<tr>
+<td>sideways</td>
+<td>8 bits with sign</td>
+<td>speed to the right, negative is left</td>
+</tr>
+<tr>
+<td>turn</td>
+<td>16 bits with sign</td>
+<td>added to the body's angle after multiplying by 65536, so positive is left</td>
+</tr>
+<tr>
+<td>check value</td>
+<td>8 bits</td>
+<td>finds computers that got out of step (§10.4)</td>
+</tr>
+<tr>
+<td>chat letter</td>
+<td>8 bits</td>
+<td>one letter of a chat message (chapter 10)</td>
+</tr>
+<tr>
+<td>buttons</td>
+<td>8 bits</td>
+<td>see below</td>
+</tr>
+</tbody>
+</table>
+<p>Values that don't fit wrap around.</p>
+<p><strong>Buttons</strong>, if the bit 128 is not set:</p>
+<table>
+<thead>
+<tr>
+<th>Bits</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>fire</td>
+</tr>
+<tr>
+<td>2</td>
+<td>use</td>
+</tr>
+<tr>
+<td>4</td>
+<td>change weapon</td>
+</tr>
+<tr>
+<td>8, 16, 32</td>
+<td>which weapon: its number from 0 to 7, times 8</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Buttons</strong>, if the bit 128 is set. Then a living player in a level does nothing of the table above:</p>
+<table>
+<thead>
+<tr>
+<th>Lowest two bits</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>turn the pause on or off</td>
+</tr>
+<tr>
+<td>2</td>
+<td>save the game. The bits 4, 8 and 16 hold the slot number times 4</td>
+</tr>
+<tr>
+<td>0 or 3</td>
+<td>nothing</td>
+</tr>
+</tbody>
+</table>
+<p><strong>An original mistake that must be kept:</strong> a dead player (chapter 04), the intermission and the finale (chapter 10) don't look at the bit 128. For
+them the lower bits keep the meaning of the first table. So a pause counts as fire in the intermission. Saving counts as use, also for a dead
+player, who then waits to be reborn. In a game that isn't a network game this restarts the level, and nothing is saved (§5.1).</p>
+<p>How a player moves, shoots and changes weapons after a command is in chapters 04 and 07. Those rules also turn the fist into the chainsaw
+and the
+shotgun into the super shotgun.</p>
+<p><strong>Speeds</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Walking</th>
+<th>Running</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>forward, backward</td>
+<td>25</td>
+<td>50</td>
+</tr>
+<tr>
+<td>sideways</td>
+<td>24</td>
+<td>40</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Turning</th>
+<th>Value per command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the first moments</td>
+<td>320</td>
+</tr>
+<tr>
+<td>walking</td>
+<td>640</td>
+</tr>
+<tr>
+<td>running</td>
+<td>1280</td>
+</tr>
+</tbody>
+</table>
+<h3>2.5 Making a command</h3>
+<p>Everything starts at 0. The check value is the one that the game stored for this player (§10.4).</p>
+<ol>
+<li><strong>Run</strong> holds if the run key or a run button is held, or if the setting <code>joyb_speed</code> is 20 or more ("always run"). <strong>Strafe</strong> holds if
+   the
+   strafe key or a strafe button is held.</li>
+<li><strong>How long a turn is held.</strong> If a turn key or turn button is held or the joystick is to the left or right, the counter goes up by the
+   number
+   of tics per command (1, or the value of <code>-dup</code>). Otherwise it becomes 0. This also counts while strafe holds. Below 6 the turn value is
+   320.
+   From 6 on it is 640, or 1280 with run.</li>
+<li><strong>Right and left</strong> (key or button, and separately the joystick). With strafe each one adds or subtracts the sideways speed. Without
+   strafe each
+   one subtracts (right) or adds (left) the turn value. Opposite directions cancel out. Key and joystick add up.</li>
+<li><strong>Forward and backward</strong> by key, and separately by joystick, each add or subtract the forward speed.</li>
+<li><strong>Strafe left and strafe right</strong> by key or button, and separately by the joystick's strafe axis, each subtract or add the sideways
+   speed.</li>
+<li>The next waiting chat letter is taken.</li>
+<li><strong>Fire</strong> if a fire key or button is held. <strong>Use</strong> if a use key or button is held; this also sets the click count of the forward button
+   (step 10) to 0.</li>
+<li><strong>Weapon.</strong> If a "next weapon" or "previous weapon" control was pressed since the last command and a level is shown, §2.6 gives the
+   number.
+   Otherwise the lowest held key of the eight weapon keys counts: key 1 gives number 0, key 8 gives number 7. Either way the bit for
+   changing is set. The next/previous request is then forgotten, also outside a level.</li>
+<li>The mouse button for forward adds the forward speed, the one for backward subtracts it.</li>
+<li><strong>Double click.</strong> A double click of the mouse button for forward sets use. So does a double click of the strafe button of the
+    mouse or joystick. Each of the two has its own remembered position, timer and click count:
+    - If the button's position differs from the remembered one and the timer is above 1: remember the new position. If it is now down, the
+      count goes up
+      by 1. If the count is now 2, set use and make the count 0; otherwise make the timer 0.
+    - In every other case the timer goes up by the number of tics per command. If it is then above 20, the count becomes 0 and the
+      remembered position
+      becomes "up".<pre><code>The setting `dclick_use` 0 switches all of step 10 off.
+</code></pre>
+<ol start="11">
+<li><strong>Mouse movement.</strong> Forward movement is added to forward. Movement to the right is doubled and added to sideways with strafe. Without
+  strafe it is multiplied by 8 and subtracted from turn. The movement is then used up.</li>
+<li>Forward and sideways are <strong>both</strong> limited to the running speed for forward (50, or as changed by turbo) in both directions. Then they
+  are stored in 8 bits.</li>
+<li>If a pause was asked for, the buttons become exactly 129. If saving was asked for, they become 130 plus slot × 4, and the pause is
+  lost. Fire, use and
+  weapon of this command are lost in both cases.</li>
+<li>While recording in the normal format, or with <code>-shorttics</code>, the turn is rounded: add the remainder kept from the last command, then
+  round to the nearest
+  multiple of 256, halves up. The difference, the sum minus the rounded value, is kept for the next command. All of this has 16
+  bits.</li>
+</ol>
+</li>
+</ol>
+<p>Consequences that must be kept:</p>
+<ul>
+<li>Sideways can reach 50, more than the normal 40: hold run, strafe, a turn key and the strafe key of the same direction.</li>
+<li>With turbo above 255 the running speed no longer fits in 8 bits. 256 or 257 percent gives 128, stored as −128, and so running forward
+  goes backward. In a recording this value is the end mark
+  (chapter 12).</li>
+</ul>
+<h3>2.6 Next and previous weapon</h3>
+<p>The order is fist, chainsaw, pistol, shotgun, super shotgun, chaingun, rocket launcher, plasma rifle, BFG, and then the fist again. The
+search starts at the
+next weapon, or at the carried one if no change is under way. It moves one place forward or back until it finds a weapon that can be
+chosen, or is back at the start.</p>
+<p>A weapon can't be chosen if the player doesn't own it. The super shotgun can't be chosen in Doom 1, and plasma rifle and BFG not in
+shareware. The
+fist can't be chosen by a player who owns the chainsaw and has no berserk.</p>
+<p>The number in the command is that of the weapon, except: chainsaw gives 0 like the fist, and super shotgun gives 2 like the shotgun.</p>
+<h2>3. One tic</h2>
+<h3>3.1 Order</h3>
+<ol>
+<li>Players who left a network game are taken out (§10.5).</li>
+<li>If the title loop wants its next step, it takes it now (§7).</li>
+<li>For each player in the game who waits to be reborn, in number order: rebirth (§5.1).</li>
+<li>Pending changes are carried out (§3.2).</li>
+<li>Each player in the game, in number order, gets a command (§3.3).</li>
+<li>The pause and save buttons are obeyed (§3.4).</li>
+<li>The current phase does its work:<ul>
+<li>Level: the level itself (below), then status bar, automap and messages (chapter 10). These three also run if the level stands still.</li>
+<li>Intermission, finale and title page: chapter 10 and §7.</li>
+</ul>
+</li>
+<li>The game clock goes up by 1.</li>
+</ol>
+<p><strong>The level</strong> does this:</p>
+<ol>
+<li>If the game is paused, nothing.</li>
+<li>If the menu is open, also nothing, except in these cases: it is a network game, a recording is playing, or the local player's eye
+   height in the level is exactly raw 1.
+   That value is a mark that the player came alive from the previous level and hasn't had a tic here (§4.2).
+   <strong>Making</strong> a recording is no exception: the level stands still, but its commands are still written. The playback doesn't stand still there
+   and so gets out of step.</li>
+<li>Each player in the game, in number order, acts (chapter 04).</li>
+<li>Objects and movers take their turn (chapter 04).</li>
+<li>The time limit counts (§5.2), then wall and floor animations, scrolling walls and switch buttons work (chapter 08).</li>
+<li>In deathmatch mode 2, items may return (chapter 04).</li>
+<li>The level clock goes up by 1.</li>
+</ol>
+<h3>3.2 Pending changes</h3>
+<p>While a change is pending, it is carried out. If carrying it out leaves another one pending, that one follows at once, in the same tic.</p>
+<table>
+<thead>
+<tr>
+<th>Pending change</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>reload the level</td>
+<td>the level starts again (§4.2)</td>
+</tr>
+<tr>
+<td>new game</td>
+<td>§4.3</td>
+</tr>
+<tr>
+<td>load, save</td>
+<td>chapter 12</td>
+</tr>
+<tr>
+<td>play a recording</td>
+<td>chapter 12</td>
+</tr>
+<tr>
+<td>level completed</td>
+<td>§6.2</td>
+</tr>
+<tr>
+<td>episode completed</td>
+<td>the finale starts (chapter 10)</td>
+</tr>
+<tr>
+<td>go to the next level</td>
+<td>§6.4</td>
+</tr>
+<tr>
+<td>picture of the screen</td>
+<td>it is saved to a file, with everything that is on the screen. Format, name and folder are free. The local player gets the message "screen shot"</td>
+</tr>
+</tbody>
+</table>
+<p>Two consequences:</p>
+<ul>
+<li>A change that is asked for during a tic, such as an exit, waits for the next tic. The rest of the current tic still runs.</li>
+<li>If a level is started here, the same tic goes on: it takes the players' commands and runs the new level once.</li>
+</ul>
+<h3>3.3 Commands of a tic</h3>
+<p>For each player in the game, in number order:</p>
+<ol>
+<li>The player gets the command made for this tic. The command of a player who isn't in the game keeps its old content.</li>
+<li>If a recording plays, the command is read from it. If one is being made, the command is written to it (chapter 12).</li>
+<li><strong>Turbo warning.</strong> A forward value above 50 marks the player. If the game clock is a multiple of 32, and the game clock ÷ 32 has the
+   player's number as remainder by 4, and the player is marked: the local player gets the message "<em>color</em>:  is turbo!" and the mark is
+   removed. <em>Color</em> is Green,
+   Indigo, Brown or Red for players 0 to 3, and two spaces follow the colon. Each level start removes all marks.</li>
+<li>In a network game, except during playback, the check value is compared (§10.4).</li>
+</ol>
+<p>This happens in every phase. So intermission, finale and title pages also use up commands of a recording, and intermission and finale react
+to the buttons.</p>
+<h3>3.4 Pause and save buttons</h3>
+<p>After all commands are there, for each player in the game, in number order, if the command has the bit 128:</p>
+<ul>
+<li><strong>Pause</strong> switches between paused and running. Music stops and goes on accordingly (chapter 11).</li>
+<li><strong>Save</strong> takes the slot number from the command and makes saving the pending change. The file is written at the start of the next
+  tic. If no name was entered on this computer, the saved game is called "NET GAME".</li>
+</ul>
+<h3>3.5 Keeping time</h3>
+<p>There are 35 time steps per second. Step number = milliseconds since the start × 35 ÷ 1000, cut to a whole number.</p>
+<p>For each new time step, the program handles the waiting reports (§2.2), then moves the menu's animation on, then makes one command (§2.5).
+It makes
+no command if more than 2 are already waiting to be used. So at most 3 can wait, and time that passes beyond that is lost, not caught up.</p>
+<p>Then this repeats:</p>
+<ol>
+<li>If no command waits, wait for the next time step.</li>
+<li>Run one tic for every waiting command.</li>
+<li>Set the volume and direction of all sounds for the local player (chapter 11).</li>
+<li>Draw the picture (chapters 09 and 10). New time steps are looked after once more.</li>
+</ol>
+<p>Pictures show the game only between such groups of tics. At the start of the program, one group of tics runs before the repeated part begins, and
+nothing is drawn after it. So the first picture shows the game after the second group.</p>
+<p>During a screen melt no tics run and no commands are made. Afterwards the rule above applies, so at most 3 tics follow at once.</p>
+<p>With <code>-dup</code>, time steps, commands and the limits count in groups of that many tics.</p>
+<h3>3.6 Without a clock</h3>
+<p>With <code>-timedemo</code> each repetition makes exactly one command and runs exactly one tic, as fast as possible.</p>
+<h2>4. Starting games and levels</h2>
+<h3>4.1 Starting a game</h3>
+<p>This is used for a new game, for playing a recording and for loading a saved game. It is given a skill, an episode and a map.</p>
+<ol>
+<li>If the game is paused, the pause ends and music goes on.</li>
+<li>A skill above 4 becomes 4.</li>
+<li>The episode is corrected. From Ultimate Doom on, 0 becomes 4 and everything else stays. Before, less than 1 becomes 1 and more than 3
+   becomes 3. Then, in shareware, an
+   episode above 1 becomes 1.</li>
+<li>A map below 1 becomes 1. In Doom 1, a map above 9 becomes 9.</li>
+<li><strong>Both random sequences go back to their start.</strong> This is the only place where that happens. Going on to the next level, or
+   starting the level again after a death, doesn't do it. Loading a saved game does, because it starts a game.</li>
+<li>Monsters come back if the skill is nightmare or the option <code>-respawn</code> is on.</li>
+<li>Fast monsters (§4.4).</li>
+<li>All four players wait to be reborn.</li>
+<li>The game isn't paused, no recording is playing, the automap is closed, and the game may be saved. Episode, map and skill are stored.</li>
+<li>The sky is chosen: in Doom II the texture <code>SKY</code> with number 1 for maps below 12, 2 for maps 12 to 20, 3 from map 21 on. In Doom 1 its
+    number is
+    the episode, or 1 for an episode outside 1 to 4.</li>
+<li>The level starts (§4.2).</li>
+</ol>
+<p><strong>An original mistake that must be kept:</strong> the sky of Doom II is chosen only here. It doesn't change when the player walks on from level
+to level. After loading a saved game
+it fits the map.</p>
+<h3>4.2 Starting a level</h3>
+<ol>
+<li>The phase becomes "level". The next picture begins with a screen melt, even from level to level.</li>
+<li>Every dead player in the game now waits to be reborn. All players' frags become 0.</li>
+<li>The map is loaded and filled, as described in chapter 03: totals, the mark in the local player's eye height (raw 1), sounds and music,
+   level clock 0, map, things, players in deathmatch, specials. The map is called <code>MAP</code> with two digits in Doom II, and <code>E</code><em>e</em><code>M</code><em>m</em> in
+   Doom 1.
+   Players who wait to be reborn get their starting values (§5.1) when their body is created.</li>
+<li>The viewed player becomes the local player. No change is pending.</li>
+<li>All keys and buttons count as released. Unused mouse movement and the joystick position are dropped. Requests for pause or saving are
+   dropped, and the game isn't paused.</li>
+</ol>
+<p>The starting values set the eye height to 0 and so erase the mark of step 3. So with an open menu a level stands still from its first tic,
+unless the local player came alive from the level before.</p>
+<h3>4.3 New game from the menu or a cheat</h3>
+<p>The new game is the pending change. When it is carried out:</p>
+<ol>
+<li>No recording plays, it isn't a network game, and the deathmatch mode is 0.</li>
+<li>Players 1, 2 and 3 are no longer in the game. The local player is number 0.</li>
+<li>The options <code>-respawn</code>, <code>-fast</code> and <code>-nomonsters</code> are switched off for good.</li>
+<li>The game starts (§4.1).</li>
+</ol>
+<h3>4.4 Fast monsters</h3>
+<p>This compares the new skill with the skill of the game before. When the program starts, that is 0. Loading a saved game never counts as a
+change of skill, because the skill of the file is already in force (chapter 12 §6.2).</p>
+<table>
+<thead>
+<tr>
+<th>Condition, first match counts</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the option for fast monsters is on, or the skill changes <strong>to</strong> nightmare from another one</td>
+<td>the durations of states 477 to 489 are halved; the missiles "baron shot", "cacodemon shot" and "imp shot" get speed 20 units</td>
+</tr>
+<tr>
+<td>the skill changes <strong>from</strong> nightmare to another one</td>
+<td>the same durations are doubled; the missiles get speed 15, 10 and 10 units</td>
+</tr>
+<tr>
+<td>otherwise</td>
+<td>nothing</td>
+</tr>
+</tbody>
+</table>
+<p>The states are those in which the demon and the spectre walk, bite and feel pain. Halving rounds down. Other effects of fast monsters are
+in chapter 06.</p>
+<p><strong>Original mistakes that must be kept:</strong></p>
+<ul>
+<li>With the option on, <strong>every</strong> start of a game halves the durations again, down to 0. This includes loading a saved game, and every
+  recording whose
+  header switches the option on.</li>
+<li>Ending such a game doesn't undo anything. Only a change from nightmare to another skill doubles the durations and slows the missiles. 0
+  stays 0.</li>
+</ul>
+<h2>5. Lives and the time limit</h2>
+<h3>5.1 Coming back after death</h3>
+<p>A dead player waits to be reborn after pressing use (chapter 04). At the start of the next tic (§3.1 step 3):</p>
+<ul>
+<li><strong>Not a network game:</strong> reloading the level becomes the pending change, in place of any other. The whole level starts again (§4.2). The
+  random sequences are not reset. A recording, made or played, goes on without a gap: the tic that loads the level also uses the next
+  command and runs the level once (§3.2).</li>
+<li><strong>Network game:</strong> the level goes on. The player gets a new body at once, as described in chapter 04: in deathmatch at a random deathmatch
+  start, otherwise at the own start or, if that isn't free, at the start of another player. The draws are made here, before any command of
+  the tic is read.</li>
+</ul>
+<p>In both cases the player gets the starting values of chapter 04: 100 health, fist, pistol, 50 bullets. Frags, kills, items and secrets
+stay, unless the level starts again. Every player gets these values at the start of a game too, because all of them wait to be reborn then
+(§4.1).</p>
+<h3>5.2 Time limit</h3>
+<p>It exists only in deathmatch with a limit above 0 minutes (<code>-timer</code>, <code>-avg</code>). Each level start sets it anew. When it runs out, the level
+ends as with a normal exit. Chapter 08 says how it counts.</p>
+<h2>6. Finishing a level</h2>
+<h3>6.1 Exits</h3>
+<p>Exit lines (chapter 08), the death of the last boss (chapter 06) and the time limit complete the level. There are two kinds, normal and
+secret. The secret exit counts as normal in a Doom II file without
+MAP31. Level completed becomes the pending change; the kind that was asked for last counts.</p>
+<h3>6.2 When the level is completed</h3>
+<ol>
+<li>Each player in the game loses all powers and keys. The body is no longer shadowed. Extra light, fixed light table, red flash counter
+   and pickup flash counter
+   become 0. Everything else stays.</li>
+<li>The automap closes.</li>
+<li>In Doom 1, completing map 8 of any episode completes the episode: the finale follows at once, without intermission. Nothing of the next
+   steps happens.</li>
+<li>In Doom 1, when map 9 is completed, all four players are noted as having visited the secret level.</li>
+<li>The next map is chosen (§6.3).</li>
+<li>The intermission starts (chapter 10). It is given: episode, completed map, next map, whether the local player has visited the secret
+   level, the level's
+   totals of kills, items and secrets, the par time, the local player's number, and for each of the four players: whether in the game,
+   kills, items, secrets, level clock, frags.</li>
+</ol>
+<h3>6.3 The next map</h3>
+<table>
+<thead>
+<tr>
+<th>Edition</th>
+<th>Completed map</th>
+<th>Normal exit</th>
+<th>Secret exit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Doom 1</td>
+<td>1 to 7</td>
+<td>the following map</td>
+<td>map 9</td>
+</tr>
+<tr>
+<td>Doom 1</td>
+<td>9</td>
+<td>episode 1: map 4. Episode 2: map 6. Episode 3: map 7. Episode 4: map 3</td>
+<td>map 9 again</td>
+</tr>
+<tr>
+<td>Doom II</td>
+<td>15</td>
+<td>16</td>
+<td>31</td>
+</tr>
+<tr>
+<td>Doom II</td>
+<td>31</td>
+<td>16</td>
+<td>32</td>
+</tr>
+<tr>
+<td>Doom II</td>
+<td>32</td>
+<td>16</td>
+<td>unchanged</td>
+</tr>
+<tr>
+<td>Doom II</td>
+<td>all others</td>
+<td>the following map</td>
+<td>unchanged</td>
+</tr>
+</tbody>
+</table>
+<p>"Unchanged" is an original mistake that must be kept: the next map is the one chosen at the last completed level since the program
+started, or map 1 if there was none.
+In Doom 1, map 9 of an episode above 4 also leaves it unchanged for the normal exit.</p>
+<h3>6.4 After the intermission</h3>
+<p>When the intermission ends, going to the next level becomes the pending change. If the exit was secret, the local player is noted as
+having visited the secret
+level.</p>
+<p>In Doom II a text screen comes first, at once and in place of the pending change, after maps 6, 11, 20 and 30, and after maps 15 and 31 if
+the exit was secret. When the text is finished, going to the next level is
+pending again; after map 30 the parade of monsters follows instead (chapter 10).</p>
+<p>Going to the next level makes the next map the current one and starts it (§4.2). Skill and the random
+sequences carry on. A living player keeps everything that §6.2, §4.2 and the creation of the body (chapter 04) don't change: health, armor, weapons,
+ammo, backpack, cheats, and whether fire and use count as held. A dead player gets the starting values (§4.2).</p>
+<h3>6.5 Par times</h3>
+<p>In seconds. The intermission gets them multiplied by 35.</p>
+<table>
+<thead>
+<tr>
+<th>Doom 1</th>
+<th>M1</th>
+<th>M2</th>
+<th>M3</th>
+<th>M4</th>
+<th>M5</th>
+<th>M6</th>
+<th>M7</th>
+<th>M8</th>
+<th>M9</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E1</td>
+<td>30</td>
+<td>75</td>
+<td>120</td>
+<td>90</td>
+<td>165</td>
+<td>180</td>
+<td>180</td>
+<td>30</td>
+<td>165</td>
+</tr>
+<tr>
+<td>E2</td>
+<td>90</td>
+<td>90</td>
+<td>90</td>
+<td>120</td>
+<td>90</td>
+<td>360</td>
+<td>240</td>
+<td>30</td>
+<td>170</td>
+</tr>
+<tr>
+<td>E3</td>
+<td>90</td>
+<td>45</td>
+<td>90</td>
+<td>150</td>
+<td>90</td>
+<td>90</td>
+<td>165</td>
+<td>30</td>
+<td>135</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Doom II maps</th>
+<th>+1</th>
+<th>+2</th>
+<th>+3</th>
+<th>+4</th>
+<th>+5</th>
+<th>+6</th>
+<th>+7</th>
+<th>+8</th>
+<th>+9</th>
+<th>+10</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>30</td>
+<td>90</td>
+<td>120</td>
+<td>120</td>
+<td>90</td>
+<td>150</td>
+<td>120</td>
+<td>120</td>
+<td>270</td>
+<td>90</td>
+</tr>
+<tr>
+<td>10</td>
+<td>210</td>
+<td>150</td>
+<td>150</td>
+<td>150</td>
+<td>210</td>
+<td>150</td>
+<td>420</td>
+<td>150</td>
+<td>210</td>
+<td>150</td>
+</tr>
+<tr>
+<td>20</td>
+<td>240</td>
+<td>150</td>
+<td>180</td>
+<td>150</td>
+<td>150</td>
+<td>300</td>
+<td>330</td>
+<td>420</td>
+<td>300</td>
+<td>180</td>
+</tr>
+<tr>
+<td>30</td>
+<td>120</td>
+<td>30</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Episode 4 has no par times; map <em>m</em> gets the Doom II time of map <em>m</em> + 1, but the intermission doesn't show it (chapter 10). MAP33, which
+some files have, gets the raw value −168538955 without
+multiplying.</p>
+<h2>7. The title loop</h2>
+<p>Without a game to start, the program shows title pages and plays the recordings of the game file in turn. A step is taken at the start of
+the next tic after the one before has ended.</p>
+<p>Each step first does this: the local player is alive, the game isn't paused and can't be saved, and any pending change is dropped. Then:</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Doom 1</th>
+<th>Doom II</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>page <code>TITLEPIC</code>, 170 tics, music <code>intro</code></td>
+<td>page <code>TITLEPIC</code>, 385 tics, music <code>dm2ttl</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>recording <code>DEMO1</code></td>
+<td>the same</td>
+</tr>
+<tr>
+<td>3</td>
+<td>page <code>CREDIT</code>, 200 tics</td>
+<td>the same</td>
+</tr>
+<tr>
+<td>4</td>
+<td>recording <code>DEMO2</code></td>
+<td>the same</td>
+</tr>
+<tr>
+<td>5</td>
+<td>page, 200 tics: <code>CREDIT</code> from Ultimate Doom on, <code>HELP2</code> before</td>
+<td>page <code>TITLEPIC</code>, 385 tics, music <code>dm2ttl</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>recording <code>DEMO3</code></td>
+<td>the same</td>
+</tr>
+<tr>
+<td>7</td>
+<td>recording <code>DEMO4</code>, only in the version Ultimate Doom (and the first Final Doom, chapter 16)</td>
+<td>–</td>
+</tr>
+</tbody>
+</table>
+<p>After the last step it begins again with step 1. Ending a game from the menu (chapter 10) also leads to step 1. A step without music in the table leaves the music as it is.</p>
+<p>A page is shown for <strong>one tic more</strong> than the table says: the counter goes down by 1 per tic, starting in the tic in which the page
+appears, and the page ends when it falls below 0. The page is a full picture
+drawn at the top left corner.</p>
+<p>A recording becomes the pending change and so starts in the same tic. When it ends, the next step follows at the start of the next tic;
+what the end of a recording resets is in chapter 12. A
+missing recording is a fatal error, also in step 7.</p>
+<h3>7.1 Leaving the program</h3>
+<p>Quitting writes the settings file and a recording that is being made. Then the text screen of the lump <code>ENDOOM</code> appears: 25 rows of 80
+characters, each as a character byte (DOS character set) and a color byte (lowest 4 bits text color, the next 3 background, the highest
+blinking). It may be left out when the program has no window.</p>
+<h2>8. Settings</h2>
+<h3>8.1 The file</h3>
+<p>The settings are in the text file <code>default.cfg</code> in the user's settings folder, or in the file given with <code>-config</code>. It is read at the
+start and written when the program ends
+normally. A missing file is no error.</p>
+<p>Each line has a name, white space, and a value up to the end of the line. Unknown names and lines without a value are ignored. Characters
+at the end that can't be
+printed are removed. Text stands in double quotes, which are removed. Numbers are decimal, hexadecimal after <code>0x</code>, or octal after a
+leading 0.</p>
+<p>When writing, each setting gets one line: the name, spaces up to column 30 (at least one), the value.</p>
+<p>Keys are stored as keyboard numbers (scan codes). Anything outside 0 to 127, and any number not listed, means "no key".</p>
+<table>
+<thead>
+<tr>
+<th>Number</th>
+<th>Key</th>
+<th>Number</th>
+<th>Key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Escape</td>
+<td>51, 52, 53</td>
+<td><code>,</code> <code>.</code> <code>/</code></td>
+</tr>
+<tr>
+<td>2 to 11</td>
+<td>1 to 9, 0</td>
+<td>55</td>
+<td>keypad <code>*</code></td>
+</tr>
+<tr>
+<td>12, 13</td>
+<td><code>-</code> <code>=</code></td>
+<td>56</td>
+<td>Alt</td>
+</tr>
+<tr>
+<td>14, 15</td>
+<td>Backspace, Tab</td>
+<td>57</td>
+<td>space</td>
+</tr>
+<tr>
+<td>16 to 25</td>
+<td>q w e r t y u i o p</td>
+<td>58</td>
+<td>Caps Lock</td>
+</tr>
+<tr>
+<td>26, 27</td>
+<td><code>[</code> <code>]</code></td>
+<td>59 to 68</td>
+<td>F1 to F10</td>
+</tr>
+<tr>
+<td>28</td>
+<td>Enter</td>
+<td>69, 70</td>
+<td>Pause, Scroll Lock</td>
+</tr>
+<tr>
+<td>29</td>
+<td>Ctrl</td>
+<td>71, 72, 73</td>
+<td>Home, up, Page Up</td>
+</tr>
+<tr>
+<td>30 to 38</td>
+<td>a s d f g h j k l</td>
+<td>74, 75, 76</td>
+<td><code>-</code>, left, keypad 5</td>
+</tr>
+<tr>
+<td>39, 40, 41</td>
+<td><code>;</code> <code>'</code> and the backtick</td>
+<td>77, 78, 79</td>
+<td>right, keypad <code>+</code>, End</td>
+</tr>
+<tr>
+<td>42, 54</td>
+<td>Shift (written as 54)</td>
+<td>80, 81</td>
+<td>down, Page Down</td>
+</tr>
+<tr>
+<td>43</td>
+<td><code>\</code></td>
+<td>82, 83</td>
+<td>Insert, Delete</td>
+</tr>
+<tr>
+<td>44 to 50</td>
+<td>z x c v b n m</td>
+<td>87, 88, 126</td>
+<td>F11, F12, Print Screen</td>
+</tr>
+</tbody>
+</table>
+<h3>8.2 The settings</h3>
+<p>Mouse and joystick buttons are numbered from 0. For the mouse 0 is left, 1 right and 2 the middle. −1 means "no button".</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Meaning</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mouse_sensitivity</code></td>
+<td>mouse speed (§2.2)</td>
+<td>5</td>
+</tr>
+<tr>
+<td><code>sfx_volume</code>, <code>music_volume</code></td>
+<td>loudness of sounds and of music, 0 to 15</td>
+<td>8, 8</td>
+</tr>
+<tr>
+<td><code>show_messages</code></td>
+<td>messages on</td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>key_right</code>, <code>key_left</code>, <code>key_up</code>, <code>key_down</code></td>
+<td>turn and walk</td>
+<td>arrow keys (77, 75, 72, 80)</td>
+</tr>
+<tr>
+<td><code>key_strafeleft</code>, <code>key_straferight</code></td>
+<td>step sideways</td>
+<td><code>,</code> and <code>.</code> (51, 52)</td>
+</tr>
+<tr>
+<td><code>key_fire</code></td>
+<td>fire</td>
+<td>Ctrl (29)</td>
+</tr>
+<tr>
+<td><code>key_use</code></td>
+<td>use</td>
+<td>space (57)</td>
+</tr>
+<tr>
+<td><code>key_strafe</code></td>
+<td>strafe while held</td>
+<td>Alt (56)</td>
+</tr>
+<tr>
+<td><code>key_speed</code></td>
+<td>run while held</td>
+<td>Shift (54)</td>
+</tr>
+<tr>
+<td><code>use_mouse</code></td>
+<td>mouse on</td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>mouseb_fire</code>, <code>mouseb_strafe</code>, <code>mouseb_forward</code></td>
+<td>mouse buttons</td>
+<td>0, 1, 2</td>
+</tr>
+<tr>
+<td><code>use_joystick</code></td>
+<td>joystick on</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>joyb_fire</code>, <code>joyb_strafe</code>, <code>joyb_use</code>, <code>joyb_speed</code></td>
+<td>joystick buttons</td>
+<td>0, 1, 3, 2</td>
+</tr>
+<tr>
+<td><code>screenblocks</code></td>
+<td>size of the view (chapter 09)</td>
+<td>9</td>
+</tr>
+<tr>
+<td><code>detaillevel</code></td>
+<td>0 high, 1 low</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>snd_channels</code></td>
+<td>sounds at the same time</td>
+<td>8</td>
+</tr>
+<tr>
+<td><code>usegamma</code></td>
+<td>brightness level, 0 to 4</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>chatmacro0</code> to <code>chatmacro9</code></td>
+<td>ready-made chat messages</td>
+<td>see below</td>
+</tr>
+</tbody>
+</table>
+<p>The chat messages 0 to 9 are: "No", "I'm ready to kick butt!", "I'm OK.", "I'm not looking too good!", "Help!", "You suck!", "Next time,
+scumbag...", "Come here!", "I'll take care of it.",
+"Yes".</p>
+<p><strong>Further controls</strong>, which the DOS version didn't have. They may be kept in a second file (<code>-extraconfig</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mouseb_speed</code></td>
+<td>3</td>
+</tr>
+<tr>
+<td><code>mouseb_strafeleft</code>, <code>mouseb_straferight</code>, <code>mouseb_turnleft</code>, <code>mouseb_turnright</code>, <code>mouseb_backward</code>, <code>mouseb_use</code>, <code>mouseb_prevweapon</code>, <code>mouseb_nextweapon</code></td>
+<td>−1</td>
+</tr>
+<tr>
+<td><code>joyb_strafeleft</code>, <code>joyb_straferight</code>, <code>joyb_prevweapon</code>, <code>joyb_nextweapon</code></td>
+<td>−1</td>
+</tr>
+<tr>
+<td><code>dclick_use</code></td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>key_pause</code>, <code>key_spy</code> (change the view), <code>key_demo_quit</code> (end a recording, chapter 12)</td>
+<td>Pause, F12, q</td>
+</tr>
+<tr>
+<td><code>key_weapon1</code> to <code>key_weapon8</code></td>
+<td>keys 1 to 8</td>
+</tr>
+<tr>
+<td><code>key_prevweapon</code>, <code>key_nextweapon</code></td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<p>Keys for the menu, automap and chat are in chapter 10. Settings for window, devices and folders are free to choose.</p>
+<p>Settings never influence the game directly. They only change which commands the local player gives.</p>
+<h2>9. Cheats</h2>
+<h3>9.1 Recognizing them</h3>
+<p>Every key that goes down during a level, and that the chat didn't take, is compared with the cheats. Each cheat has its own progress:</p>
+<ul>
+<li>If the key is the next letter of the cheat, the progress goes up by one.</li>
+<li>Otherwise the progress goes back to the start. The wrong key is <strong>not</strong> tried again as a first letter. So <code>iiddqd</code> doesn't work.</li>
+<li><code>idclev</code> and <code>idmus</code> then take two more keys, whatever they are.</li>
+<li>After the last key the cheat happens, and its progress starts again.</li>
+</ul>
+<p>Keys count without Shift. Progress survives the end of a level.</p>
+<h3>9.2 Where they work</h3>
+<p>Cheats never work in a network game. All except <code>idclev</code> also don't work on nightmare skill. Where a cheat doesn't work, its progress
+stands still.</p>
+<p>A cheat acts at once, between two tics, and isn't part of any command. So a recording made with cheats gets out of step, and cheats typed
+during the playback with <code>-playdemo</code> change its course.</p>
+<h3>9.3 Order</h3>
+<p>A key is offered to the cheats in this order. In a group marked "first only", the cheats after the one that happens don't get this key and
+keep their progress.</p>
+<ol>
+<li>First only: <code>iddqd</code>, <code>idfa</code>, <code>idkfa</code>, <code>idmus</code>, walking through walls.</li>
+<li>All six: <code>idbeholdv</code>, <code>idbeholds</code>, <code>idbeholdi</code>, <code>idbeholdr</code>, <code>idbeholda</code>, <code>idbeholdl</code>.</li>
+<li>First only: <code>idbehold</code>, <code>idchoppers</code>, <code>idmypos</code>.</li>
+<li><code>idclev</code>.</li>
+</ol>
+<h3>9.4 What they do</h3>
+<p>All of them act on the local player and show a message.</p>
+<table>
+<thead>
+<tr>
+<th>Cheat</th>
+<th>Effect</th>
+<th>Message</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>iddqd</code></td>
+<td>switches "cannot be hurt" on or off. Switching it on sets the health of the player and the body to 100</td>
+<td>"Degreelessness Mode On" or "Degreelessness Mode Off"</td>
+</tr>
+<tr>
+<td><code>idfa</code></td>
+<td>armor 200 of class 2, all nine weapons, every ammo at the player's maximum</td>
+<td>"Ammo (no keys) Added"</td>
+</tr>
+<tr>
+<td><code>idkfa</code></td>
+<td>the same and all six keys</td>
+<td>"Very Happy Ammo Added"</td>
+</tr>
+<tr>
+<td><code>idspispopd</code> in Doom 1, <code>idclip</code> in Doom II</td>
+<td>switches walking through walls on or off</td>
+<td>"No Clipping Mode ON" or "No Clipping Mode OFF"</td>
+</tr>
+<tr>
+<td><code>idbeholdv</code>, <code>s</code>, <code>i</code>, <code>r</code>, <code>a</code>, <code>l</code></td>
+<td>in this order: invulnerability, berserk, partial invisibility, radiation suit, computer map, light visor. If the player doesn't have the power, it is given as by its item (chapter 07). If the player has it, berserk becomes 0, and any other becomes 1. It then ends on the next tic, except the computer map, which stays on</td>
+<td>"Power-up Toggled"</td>
+</tr>
+<tr>
+<td><code>idbehold</code></td>
+<td>nothing, only the message</td>
+<td>"inVuln, Str, Inviso, Rad, Allmap, or Lite-amp"</td>
+</tr>
+<tr>
+<td><code>idchoppers</code></td>
+<td>gives the chainsaw. Invulnerability becomes 1, so it lasts a single tic, also if more was left</td>
+<td>"... doesn't suck - GM"</td>
+</tr>
+<tr>
+<td><code>idmypos</code></td>
+<td>nothing, only the message</td>
+<td>"ang=0x<em>a</em>;x,y=(0x<em>x</em>,0x<em>y</em>)" with angle, x and y of the body in lower-case hexadecimal</td>
+</tr>
+<tr>
+<td><code>idmus</code> + 2 keys</td>
+<td>changes the music (§9.5)</td>
+<td>"Music Change", or "impossible selection" in capital letters</td>
+</tr>
+<tr>
+<td><code>idclev</code> + 2 keys</td>
+<td>starts a new game (§9.6)</td>
+<td>"Changing Level..."</td>
+</tr>
+</tbody>
+</table>
+<p><code>idfa</code> and <code>idkfa</code> also give weapons that the edition doesn't have.</p>
+<p>A patch can change the key sequences (chapter 15).</p>
+<h3>9.5 Music</h3>
+<p>The value of a key is its character code minus that of "0". <em>a</em> is the first key, <em>b</em> the second.</p>
+<ul>
+<li><strong>Doom II, and Doom 1 before Ultimate Doom:</strong> number <em>n</em> = 10 × <em>a</em> + <em>b</em>. If <em>n</em> is above 35, the selection is impossible. Otherwise
+  the piece is the one <em>n</em> − 1 places after <code>runnin</code> in <a href="../recipe/data/music.html"><code>music.json</code></a>.</li>
+<li><strong>From Ultimate Doom on, in Doom 1:</strong> number <em>n</em> = 9 × (<em>a</em> − 1) + (<em>b</em> − 1). If <em>n</em> is above 31, the selection is impossible. Otherwise
+  the piece is the one <em>n</em> places after <code>e1m1</code>.</li>
+</ul>
+<p>There is no check for numbers that are too small. They count backward in the list. A place before the first piece, or music that the game
+file lacks, is a fatal error.
+The new music repeats. If it is already playing, it just goes on.</p>
+<h3>9.6 Changing the level</h3>
+<p>In Doom 1 the first key is the episode and the second the map. The cheat does nothing, without a message, unless the episode is 1 to 4 (4
+only from Ultimate Doom on) and the map is 1 to 9. In Doom II both keys are the map number, which
+must be 1 to 40.</p>
+<p>A new game with the current skill becomes the pending change, as in §4.3. The player starts with nothing, and options such as <code>-fast</code> end.
+A map that the game file doesn't have is a fatal error.</p>
+<h2>10. Multiplayer</h2>
+<h3>10.1 What is different in a network game</h3>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Network game</th>
+<th>Otherwise</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a dead player comes back</td>
+<td>at a start, the level goes on (§5.1)</td>
+<td>the level starts again</td>
+</tr>
+<tr>
+<td>open menu</td>
+<td>the level goes on</td>
+<td>the level stands still, except while a recording is played (§3.1)</td>
+</tr>
+<tr>
+<td>cheats</td>
+<td>off</td>
+<td>on</td>
+</tr>
+<tr>
+<td>things that the map marks as multiplayer only</td>
+<td>are created</td>
+<td>are left out</td>
+</tr>
+<tr>
+<td>weapons lying in the map</td>
+<td>stay after being picked up, except in deathmatch mode 2 (chapter 07)</td>
+<td>disappear</td>
+</tr>
+<tr>
+<td>intermission</td>
+<td>table of all players</td>
+<td>one player's numbers</td>
+</tr>
+</tbody>
+</table>
+<p>A recording counts as a network game if its header has player 1 (the second player) in the game, or with the option <code>-solo-net</code> (chapter
+12). Then all of this applies to it.</p>
+<h3>10.2 Computers in step</h3>
+<p>Every computer runs the whole game. Only commands are exchanged. A tic runs only when the commands of all players in the game for this tic
+are there, and every computer
+uses the same ones. All start with the same skill, episode, map, deathmatch mode, time limit, the options for monsters, the same commands
+per tic and the same game files. Each has its own local
+player; the players are numbered from 0 without gaps.</p>
+<p>A computer makes its commands ahead, but never more than 9 wait for their tic. If commands of others are missing for 5 time steps or
+longer, the menu
+still reacts and the picture is drawn, but no tic runs.</p>
+<p>How the computers exchange commands is free, as long as these rules hold. §10.6 describes the format of the original.</p>
+<h3>10.3 One command for several tics</h3>
+<p>With <code>-dup</code> <em>n</em>, each command is used for <em>n</em> tics in a row. From the second of them on, its chat letter is 0, and if it has the bit 128,
+its buttons are 0. So a pause or
+save happens once.</p>
+<h3>10.4 Check value</h3>
+<p>In a network game, except during playback, after a player's command was taken, and only in the first tic of each command:</p>
+<ol>
+<li>If the game clock is above 128, the check value in the command must be the one stored here for this player. Otherwise the program ends
+   with "consistency failure (<em>x</em> should be <em>y</em>)",
+   first the command's value, then the stored one.</li>
+<li>A new value is stored: the lowest 8 bits of the body's x, or the position in the <strong>display</strong> random sequence if the player has no body.</li>
+</ol>
+<p>128 values per player are kept, one for each command number with the same remainder by 128. A command carries the value stored in its own
+place when it is made. So it is compared with the state one round earlier.</p>
+<h3>10.5 Leaving</h3>
+<p>When a player leaves, the player is no longer in the game from the next tic on. The body stays in the level. The local player gets the
+message "Player <em>n</em> left the game", counted from 1. A recording that is
+being made ends (chapter 12). Leaving isn't checked while a recording plays.</p>
+<h3>10.6 Packets of the original</h3>
+<p>Only needed to play with computers that run the original. It differs from §10.2 and §10.4 in some numbers: 12 commands are kept instead of
+128, the check value has 16 bits, and at most 5 commands wait.</p>
+<p>All numbers are stored lowest byte first. A packet has 8 bytes plus 8 per command, and any other length is dropped.</p>
+<table>
+<thead>
+<tr>
+<th>Byte</th>
+<th>Size</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>4</td>
+<td>lowest 28 bits: checksum. Added to it: <code>0x80000000</code> the sender leaves, <code>0x40000000</code> please send again, <code>0x20000000</code> setup, <code>0x10000000</code> end the game for all</td>
+</tr>
+<tr>
+<td>4</td>
+<td>1</td>
+<td>from which command number on to send again (lowest 8 bits)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>1</td>
+<td>number of the first command in this packet (lowest 8 bits)</td>
+</tr>
+<tr>
+<td>6</td>
+<td>1</td>
+<td>player number. 128 is added for a computer that only watches</td>
+</tr>
+<tr>
+<td>7</td>
+<td>1</td>
+<td>number of commands</td>
+</tr>
+<tr>
+<td>8</td>
+<td>8 each</td>
+<td>forward (1 byte), sideways (1), turn (2), check value (2), chat letter (1), buttons (1)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Checksum.</strong> The bytes from 4 on are read as 32-bit numbers. The checksum is <code>0x1234567</code> plus the sum of each number times its place,
+counted from 1, and of this the lowest 28 bits. The Unix version always uses 0. A packet with a wrong checksum is dropped.</p>
+<p><strong>Full numbers.</strong> A received 8-bit number belongs to the full command number near the one that the receiver makes next. Take the
+receiver's number with its lowest 8 bits replaced by
+the received ones. If the received bits are more than 64 above the receiver's own, subtract 256. If they are more than 64 below, add 256.</p>
+<p><strong>Setup.</strong> Player 0 sends a setup packet without commands to all until every other computer has answered with any packet. The others wait
+for it. Escape cancels. Byte 4 holds the skill, plus 16 for <code>-respawn</code>, 32 for
+<code>-nomonsters</code> and 64 times the deathmatch mode. Byte 5 holds 64 times the episode plus the map. Byte 6 holds the version, 109 for version
+1.9; a different version is a fatal error. Fast monsters are <strong>not</strong> sent, so every player must give the
+option.</p>
+<p><strong>Commands.</strong> Each packet holds all commands from the first one that the receiver may still lack. With <code>-extratic</code> the last one sent
+before is repeated as a precaution. For a received packet:</p>
+<ul>
+<li>A packet whose last command is already known is dropped.</li>
+<li>If commands between the known ones and the packet are missing, it is dropped, and the following packets to that computer ask for all
+  from the first missing one.</li>
+<li>Otherwise the new commands are added.</li>
+<li>A request to send again is obeyed, and then further requests are ignored for the next 10 packets from that computer.</li>
+</ul>
+<p><strong>Pace.</strong> All computers except the one with the lowest player number in the game adapt. If one isn't ahead of that computer, it makes its
+next command one step earlier. If it was too far ahead four times in a row, it leaves one step out.</p>
+<p><strong>Leaving.</strong> The leaving packet is sent four times to everybody, with 1/70 second between.</p><div class="pager"><a href="00.html">← 00 — Words, numbers and how to read this</a><a href="02.html">02 — Calculating, angles, distance, random numbers →</a></div></main><footer class="legal"><a href="/imprint/">Imprint</a> · <a href="/privacy/">Privacy</a></footer><script>(()=>{const bs=[...document.querySelectorAll('#theme button')];let t='system';try{t=localStorage.getItem('theme')||'system'}catch(e){}const show=()=>{bs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));if(t==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t};bs.forEach(b=>b.onclick=()=>{t=b.dataset.t;try{t==='system'?localStorage.removeItem('theme'):localStorage.setItem('theme',t)}catch(e){}show()});show()})()</script></body></html>

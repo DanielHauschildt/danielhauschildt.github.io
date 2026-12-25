@@ -1,0 +1,1182 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>09 — The 3D picture</title><script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script><style>
+@font-face{font-family:Geist;src:url(../fonts/Geist.woff2?v=19f9c92546) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Geist Mono';src:url(../fonts/GeistMono.woff2?v=684ad5b531) format('woff2');font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--bg:#f8f8f6;--ink:#1b1b1b;--soft:#6b6b6b;--line:#e2e2dd;--accent:#1468c8;--mark:#fff3c4;--code:#efefeb}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1a1a1a;--ink:#d8d8d4;--soft:#8d8d88;--line:#333;--accent:#5aa9ff;--mark:#3a3418;--code:#262626}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1a1a1a;--ink:#d8d8d4;--soft:#8d8d88;--line:#333;--accent:#5aa9ff;--mark:#3a3418;--code:#262626}
+:root[data-theme=light]{color-scheme:light}
+#theme{margin-left:auto;display:inline-flex;gap:2px;padding:2px;border-radius:999px;background:color-mix(in srgb,currentColor 10%,transparent);color:var(--soft)}
+#theme button{display:grid;place-items:center;width:28px;height:24px;border:0;border-radius:999px;background:none;color:inherit;cursor:pointer;padding:0;opacity:.75}
+#theme button:hover{opacity:1}#theme button[aria-pressed=true]{background:var(--bg);color:var(--ink);opacity:1;box-shadow:0 0 0 1px var(--line)}
+nav{align-items:center}nav .site{font-weight:700;color:var(--ink)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 19px/1.65 Geist,system-ui,sans-serif;
+  font-feature-settings:"liga","kern";-webkit-font-smoothing:antialiased}
+nav{max-width:46rem;margin:0 auto;padding:22px 24px 0;font-size:15px;display:flex;gap:22px;flex-wrap:wrap}
+nav a{color:var(--soft);text-decoration:none}nav a.on{color:var(--ink);font-weight:700}
+main{max-width:46rem;margin:0 auto;padding:6vh 24px 16vh}
+.wide,nav.wide{max-width:60rem}
+h1{font-size:2em;line-height:1.2;margin:0 0 .4em;letter-spacing:-.01em}
+.sub{font-size:1.15em;color:var(--soft);margin:0 0 .4em}
+.by{font-size:.85em;color:var(--soft);margin:0 0 3em}
+/* backdrop: a picture behind the headline, across the whole window ("backdrop:" in the front matter); the top bar lies on it */
+body{overflow-x:clip}
+#head.hero{margin:-6vh calc(50% - 50vw) 0;padding:0 max(24px,calc(50vw - 23rem + 24px)) 2.2em;color:#fff;min-height:min(74vh,680px);
+  display:flex;flex-direction:column;justify-content:flex-end;
+  background:linear-gradient(to bottom,rgba(8,8,8,.62) 0,rgba(8,8,8,.12) 16%,rgba(8,8,8,.08) 34%,rgba(8,8,8,.72) 62%,rgba(8,8,8,.93) 82%,#0b0b0b 100%),var(--backdrop) center top/cover #0b0b0b}
+#head.hero>*{flex:none}#head.hero .badge{align-self:flex-start}
+#head.hero h1{font-size:2.3em;letter-spacing:-.02em;text-shadow:0 2px 22px rgba(0,0,0,.75)}
+#head.hero .sub{color:#ececE8;text-shadow:0 1px 12px rgba(0,0,0,.7)}#head.hero .by{color:#bdbdb8;margin-bottom:0}
+body:has(#head.hero) nav{position:absolute;left:0;right:0;z-index:3}
+body:has(#head.hero) nav .site{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+body:has(#head.hero) #theme{color:#fff;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+body:has(#head.hero) #theme button{opacity:.9}
+body:has(#head.hero) #theme button[aria-pressed=true]{background:rgba(255,255,255,.92);color:#111;box-shadow:none}
+body:has(#head.hero) main{padding-top:6vh}
+@media(max-width:600px){#head.hero{min-height:78vh;background:linear-gradient(to bottom,rgba(8,8,8,.6) 0,rgba(8,8,8,.15) 12%,rgba(8,8,8,.2) 22%,rgba(8,8,8,.8) 40%,rgba(8,8,8,.93) 70%,#0b0b0b 100%),var(--backdrop) center top/auto 46% no-repeat #0b0b0b}#head.hero h1{font-size:2em}}
+/* the prompt builder: ```prompt in the Markdown */
+.promptbox{margin:1.6em 0;border-radius:12px;background:#141414;color:#e6e6e1;font-size:14px}
+.promptbox select,.promptbox input{font:inherit;color:#fff;background:#2b2b2b;border:1px solid #3a3a3a;border-radius:7px;padding:.28em .6em;max-width:100%}
+.promptbox .pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:11px 14px;background:#1d1d1d;color:#aaa;border-radius:12px 12px 0 0}
+.promptbox .pick input{display:none;flex:1;min-width:12em;border-color:#c96442}.promptbox .pick input.show{display:block}
+.promptbox .st{margin-left:auto;font-size:12.5px;display:flex;gap:.5em;align-items:center;white-space:nowrap}
+.promptbox .st i{width:8px;height:8px;border-radius:50%;background:#d6a400}.promptbox .st.built i{background:#3fbf62}.promptbox .st a{color:#9cc8ff}
+.promptbox pre{margin:0;padding:13px 14px;background:none;color:inherit;font:13px/1.55 'Geist Mono',ui-monospace,monospace;white-space:pre-wrap;border-radius:0}
+.promptbox pre em{font-style:normal;color:#ffb38a}
+.promptbox .act{display:flex;gap:8px;padding:10px 14px;border-top:1px solid #2a2a2a;align-items:center;flex-wrap:wrap;font-size:13px}
+.promptbox .act button,.promptbox .act a{font:inherit;cursor:pointer;background:none;border:1px solid #3a3a3a;color:#ddd;border-radius:7px;padding:.3em .8em;text-decoration:none}
+.promptbox .open{display:inline-flex;border-radius:7px;overflow:hidden;background:#c96442}
+.promptbox .open a{border:0;border-radius:0;background:none;color:#fff;font-weight:600}.promptbox .open a:hover{background:#d97452}
+.promptbox .open label{position:relative;display:grid;place-items:center;width:2em;color:#fff;border-left:1px solid rgba(255,255,255,.35);cursor:pointer}
+.promptbox .open label:hover{background:#d97452}
+.promptbox .open select{position:absolute;inset:0;opacity:0;cursor:pointer;padding:0;border:0}
+.promptbox .act .say{margin-left:auto;font-size:12px;color:#8a8a85}
+.spark{display:inline-block;width:.95em;height:.95em;vertical-align:-.1em;margin-right:.45em;fill:currentColor}
+.parts a.cta{margin-left:auto;background:#c96442;color:#fff;border-radius:999px;padding:.25em 1em;font-weight:600;text-decoration:none}
+.parts a.cta:hover{background:#d97452}
+footer.legal{max-width:46rem;margin:0 auto;padding:0 24px 6vh;font-size:.8em;color:var(--soft)}footer.legal a{color:var(--soft)}
+/* the parts of this article: the text, the recipe, the builds */
+.parts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:15px;margin:0 0 3em;padding:0 0 .9em;border-bottom:1px solid var(--line)}
+.parts .of{color:var(--soft);margin-right:.6em}.parts .of a{color:var(--ink);font-weight:700}
+.parts a.tab{color:var(--soft);padding:.25em .8em;border-radius:999px;text-decoration:none}
+.parts a.tab:hover{color:var(--ink);background:var(--code)}
+.parts a.tab.on{color:var(--bg);background:var(--ink)}
+.parts a.tab small{font-size:.85em;opacity:.7;margin-left:.35em}
+#head.hero+.parts{margin:0 calc(50% - 50vw) 3.4em;padding:0 max(24px,calc(50vw - 23rem + 24px)) 1.3em;background:#0b0b0b;border:0}
+#head.hero+.parts a.tab{color:#c9c9c4}#head.hero+.parts a.tab:hover{color:#fff;background:rgba(255,255,255,.12)}
+#head.hero+.parts a.tab.on{color:#111;background:#fff}
+.badge{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:#e2382b;color:#fff;
+  padding:2px 8px;border-radius:3px;margin-bottom:18px}
+h2{font-size:1.6em;margin:2.8em 0 .6em;line-height:1.25;letter-spacing:-.01em}h3{font-size:1.15em;margin:2.2em 0 .5em;line-height:1.3}
+h2,h3{scroll-margin-top:1.2em}html{scroll-behavior:smooth}
+h4,h5,h6{font-size:1em;margin:1.4em 0 .3em}
+p,ul,ol,table,pre,blockquote,figure{margin:0 0 1.1em}
+ul,ol{padding-left:1.3em}li{margin:.25em 0}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+strong{font-weight:700}
+code{font:.86em 'Geist Mono',ui-monospace,monospace;background:var(--code);padding:.08em .3em;border-radius:3px}
+pre{background:var(--code);padding:14px 16px;border-radius:5px;overflow-x:auto;font-size:.9em;line-height:1.45}pre code{background:none;padding:0}
+blockquote{margin:1.6em 0;padding-left:1.1em;border-left:3px solid #e2382b;font-style:italic;font-size:1.08em}
+blockquote.note{font-style:normal;font-size:.85em;background:var(--mark);border-left-color:#d6a400;padding:.8em 1em}
+blockquote.note p{margin:0 0 .3em}blockquote.note ol{margin:0}
+figure{margin:2em 0}figure img,figure video{display:block;width:100%;height:auto;border-radius:4px;background:#000}
+figure .gamebar{position:relative;height:1.9em;margin-top:6px;border-radius:4px;background:var(--code);overflow:hidden;font-size:.72em;line-height:1.9em;color:var(--ink)}
+figure .gamebar[hidden]{display:none}
+figure .gamebar i{position:absolute;inset:0 auto 0 0;width:0;background:#c96442;opacity:.55;transition:width .2s}
+figure .gamebar span{position:relative;padding:0 .8em}
+figure iframe{display:block;width:100%;aspect-ratio:4/3;border:0;border-radius:4px;background:#000}
+figcaption{font-size:.8em;color:var(--soft);margin-top:.6em;line-height:1.45}
+.big{margin-left:calc(50% - min(30rem,48vw));margin-right:calc(50% - min(30rem,48vw))}
+table{border-collapse:collapse;width:100%;font-size:.9em;line-height:1.45;display:block;overflow-x:auto}
+th{text-align:left;border-bottom:1.5px solid var(--ink);padding:.4em .6em .4em 0;vertical-align:bottom}
+td{border-bottom:1px solid var(--line);padding:.4em .6em .4em 0;vertical-align:top}
+/* contents: a list in the text on small screens, a minimap at the side on wide ones */
+details.toc{font-size:.88em;margin:0 0 2.2em;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.6em 0}
+details.toc summary{cursor:pointer;color:var(--soft)}details.toc ol{list-style:none;padding:0;margin:.6em 0 .2em}
+details.toc li{margin:.3em 0}details.toc li.s{padding-left:1.2em;font-size:.95em}details.toc a{color:var(--ink)}
+#minimap{display:none}
+@media(min-width:1180px){
+#minimap{display:block;position:fixed;top:50%;transform:translateY(-50%);right:max(10px,calc(50% - 30rem - 232px));z-index:5;
+  max-height:86vh;overflow:hidden;padding:8px 6px 8px 10px;border-radius:6px}
+#minimap a{display:flex;align-items:center;justify-content:flex-end;gap:9px;height:17px;color:var(--soft);font-size:12px;line-height:1;
+  white-space:nowrap;text-decoration:none}
+#minimap a span{opacity:0;max-width:180px;overflow:hidden;text-overflow:ellipsis;transition:opacity .15s}
+#minimap a i{flex:none;display:block;width:18px;height:2px;border-radius:1px;background:var(--line);transition:background .15s,width .15s}
+#minimap a.s{height:12px}#minimap a.s i{width:9px}#minimap a.s span{font-size:11px}
+#minimap a.on i{background:#e2382b;width:26px}#minimap a.s.on i{width:15px}#minimap a.on span{color:var(--ink)}
+#minimap a.read i{background:var(--soft)}#minimap a.on i{background:#e2382b}
+#minimap:hover{background:var(--bg);box-shadow:0 0 0 1px var(--line)}#minimap:hover a span{opacity:1}#minimap a:hover{color:var(--ink)}
+}
+@media(min-width:1180px){details.toc{display:none}}
+.todo{background:var(--mark);padding:.5em .8em;border-radius:4px;font-size:.85em}
+.meta{font-size:.85em;color:var(--soft)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px;margin:1em 0 2.5em}
+.card{display:block;color:inherit}.card:hover{text-decoration:none}.card:hover b{color:var(--accent)}
+.card img,.card video{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:4px;background:#000;display:block}
+.card .ph{width:100%;aspect-ratio:4/3;border-radius:4px;background:var(--code);display:grid;place-items:center;color:var(--soft);font-size:.8em}
+.card b{display:block;margin-top:.5em;font-size:.95em}.card span{display:block;font-size:.78em;color:var(--soft);line-height:1.4}
+.pager{display:flex;justify-content:space-between;gap:20px;margin-top:4em;font-size:.9em;border-top:1px solid var(--line);padding-top:1em}
+.buildmd{margin:3em 0 0;border-top:1px solid var(--line)}
+dl.facts{display:grid;grid-template-columns:max-content 1fr;gap:.3em 1.2em;font-size:.9em;margin:0 0 2em}dl.facts dt{color:var(--soft)}dl.facts dd{margin:0}
+</style></head><body><nav><a class="site" href="/">Dr. Ing. Daniel Hauschildt</a><div id="theme" role="group" aria-label="Theme"><button type="button" data-t="system" title="Follow the system" aria-label="Follow the system"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="8" rx="1.2"/><path d="M6 13.5h4M8 11v2.5"/></svg></button><button type="button" data-t="light" title="Light" aria-label="Light"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg></button><button type="button" data-t="dark" title="Dark" aria-label="Dark"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 9.6A5.6 5.6 0 0 1 6.4 2.8a5.6 5.6 0 1 0 6.8 6.8z"/></svg></button></div></nav><main><div class="parts"><span class="of"><a href="../index.html">Can it <s>run</s> generate DOOM?</a></span><a class="tab" href="../index.html">Article</a><a class="tab on" href="../recipe/index.html">Recipe<small>16</small></a><a class="tab" href="../builds/index.html">Builds<small>30</small></a><a class="cta" href="../index.html#build-it-yourself"><svg class="spark" viewBox="0 0 16 16"><path d="M8 0l1.2 5.1L13.7 2.3 10.9 6.8 16 8l-5.1 1.2 2.8 4.5-4.5-2.8L8 16l-1.2-5.1-4.5 2.8 2.8-4.5L0 8l5.1-1.2L2.3 2.3l4.5 2.8z"/></svg>Build your own</a></div><p class="meta"><a href="index.html">The recipe</a> · spec chapter 09 · commit <code>c8753c2</code></p><h1>09 — The 3D picture</h1>
+<p>What the player sees of the level: which walls, floors, objects and weapons appear on which pixels, and in which color. The chapter
+also covers the screen itself, the border around a small view, and the melt between two screens. Status bar, messages, automap, menus and
+everything else drawn over the view are in chapter 10.</p>
+<p>The picture must match <strong>pixel by pixel</strong>. So every rounding here counts. The picture never changes the game, with one exception
+that can be seen only on the automap: a line gets the flag <em>seen</em> when it is drawn (§5.1).</p>
+<h2>0. Notation</h2>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a ⊗ b, a ⊘ b</td>
+<td>fixed-point multiplication and division (chapter 02), with their roundings, limits and wraparound</td>
+</tr>
+<tr>
+<td>a × b, a + b, a − b</td>
+<td>ordinary calculation with 32-bit wraparound</td>
+</tr>
+<tr>
+<td>⌊a⌋</td>
+<td>a rounded down, also when it is negative</td>
+</tr>
+<tr>
+<td>sin[α], cos[α], tan[α]</td>
+<td>the table entry for the table index of the angle α (chapter 02). It is a fixed-point number. The tangent is also taken at the index of α itself, without adding 90°</td>
+</tr>
+</tbody>
+</table>
+<p>The <strong>size</strong> of a number is the number without its sign (chapter 02). "Limited to 0 to 31" means that a smaller value becomes 0
+and a larger one 31. Terms of chapter 03 are used as defined there: wall piece, split, strip, flat, light table, texture width.</p>
+<h2>1. The screen</h2>
+<h3>1.1 Pixels</h3>
+<p>The screen has 320 columns and 200 rows. Column 0 is at the left, row 0 at the top. Each pixel holds a color number from 0 to 255. At the
+start of the program all pixels are 0.</p>
+<p><strong>Nothing clears the screen between two pictures.</strong> Each picture is drawn over the previous one. Pixels that nothing draws on keep what
+they showed before. In the level this happens behind missing textures and when a limit of §15 is reached; the player then sees smeared
+remains of earlier pictures. An original mistake that must be kept.</p>
+<h3>1.2 Drawing a flat picture</h3>
+<p>Status bar, menus, the view border and all other pictures that aren't part of the 3D view are drawn at a position x, y like this:</p>
+<ul>
+<li>The top left corner is at x minus the picture's left offset, y minus its top offset.</li>
+<li>If the rectangle of the picture's width and height from there doesn't lie entirely on the screen, it is a <strong>fatal error</strong>.</li>
+<li>Each pixel of each strip replaces the pixel on the screen. Light tables don't apply. Where the picture is transparent, the screen stays.</li>
+</ul>
+<p>A picture can also be drawn <strong>mirrored</strong>: columns from right to left, but with the same corner.</p>
+<h3>1.3 Colors on the display</h3>
+<p>The display shows a color number through the palette in effect (<code>PLAYPAL</code>, chapter 03; which one is chosen in chapter 10) and the
+brightness curve of the chosen gamma level, 0 to 4 (<a href="../recipe/data/gamma.html"><code>gamma.json</code></a>). Each of red, green and blue is replaced by the entry of the
+curve. Then the lowest two bits are cleared, because the original hardware had only 64 steps.</p>
+<p>Curve 0 isn't neutral: it raises each value below 128 by 1.</p>
+<p>The picture was shown on a screen with the proportions 4:3. So a pixel is 1.2 times as high as it is wide. Enlarging the picture is free and
+isn't part of the comparison.</p>
+<p>With the option <code>-devparm</code>, dots in row 199 show how long the last picture took. They are drawn last, over everything, in columns
+0, 4, 8 up to 76: the first <em>n</em> of these 20 dots get color 255 and the others color 0. <em>n</em> is the number of tics of real time
+since the last picture, at most 20.</p>
+<h2>2. Size of the view</h2>
+<p>The setting <strong>view size</strong> goes from 3 to 11 and is 9 at first. The setting <strong>detail</strong> is high at first, or low. A change takes effect
+at the start of the next picture.</p>
+<table>
+<thead>
+<tr>
+<th>View size</th>
+<th>Width <em>V</em></th>
+<th>Height <em>H</em></th>
+<th>Left column</th>
+<th>Top row</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3 to 9</td>
+<td>32 × view size</td>
+<td>16.8 × view size, rounded down to a multiple of 8</td>
+<td>(320 − <em>V</em>) ÷ 2</td>
+<td>(168 − <em>H</em>) ÷ 2</td>
+</tr>
+<tr>
+<td>10</td>
+<td>320</td>
+<td>168</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>11</td>
+<td>320</td>
+<td>200</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>So size 9 is 288 × 144 pixels, with its corner at column 16, row 12. The status bar takes rows 168 to 199, except at size 11.</p>
+<p>In <strong>low detail</strong> the picture is calculated for half as many columns, and each column is shown two pixels wide. Rows stay as they are.</p>
+<p>These numbers are used in the whole chapter:</p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>High detail</th>
+<th>Low detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>d</em></td>
+<td>1</td>
+<td>2</td>
+</tr>
+<tr>
+<td><em>W</em>, number of view columns</td>
+<td><em>V</em></td>
+<td><em>V</em> ÷ 2</td>
+</tr>
+<tr>
+<td><em>c</em>, middle column</td>
+<td><em>W</em> ÷ 2</td>
+<td><em>W</em> ÷ 2</td>
+</tr>
+<tr>
+<td><em>m</em>, middle row</td>
+<td><em>H</em> ÷ 2</td>
+<td><em>H</em> ÷ 2</td>
+</tr>
+</tbody>
+</table>
+<p>All divisions here come out even. <strong>From here on "column" means a view column, 0 to <em>W</em> − 1, and "row" a view row, 0 to <em>H</em> − 1.</strong>
+View column <em>x</em> is shown on <em>d</em> screen columns, from left column + <em>d</em> × <em>x</em> on. All pixels of one view column in a row have the
+same color, with the exception of §12.1.</p>
+<h2>3. The eye</h2>
+<p>The view is drawn while a level is shown, the automap is closed and the game clock isn't 0. It belongs to the viewed player:</p>
+<ul>
+<li>The <strong>eye</strong> is at x and y of the player's body, and at the player's eye height in the level (chapter 04).</li>
+<li>The <strong>view angle</strong> is the body's angle. With the option <code>-left</code> or <code>-right</code>, for a side screen in a network game, 90° or 270° is
+  added to it, and no weapon is drawn.</li>
+<li>The <strong>extra light</strong> of the player, 0 to 2, comes from firing (chapter 07).</li>
+<li>The <strong>fixed light table</strong> of the player is 0 for none, 1 with the light visor or 32 with invulnerability (chapter 04).</li>
+</ul>
+<h3>3.1 Columns and angles</h3>
+<p>The view covers about 90°. Two relations connect a column with an angle relative to the view angle. Positive angles are to the left.</p>
+<p><strong>From angle to column.</strong> For table index <em>i</em>, from 0 (90° to the right) to 4095 (90° to the left), let <em>t</em> be tangent entry <em>i</em> and
+<em>f</em> = (65536 × <em>c</em>) ⊘ tangent entry 3072.</p>
+<ul>
+<li>If <em>t</em> is above raw 131072, <em>X</em>(<em>i</em>) is 0. If <em>t</em> is below raw −131072, <em>X</em>(<em>i</em>) is <em>W</em>.</li>
+<li>Otherwise <em>X</em>(<em>i</em>) = ⌊(65536 × <em>c</em> − (<em>t</em> ⊗ <em>f</em>) + 65535) ÷ 65536⌋, limited to 0 to <em>W</em>.</li>
+</ul>
+<p>The column of a relative angle α is <em>X</em>(table index of α + 90°).</p>
+<p><strong>From column to angle.</strong> For column <em>x</em>, let <em>i</em> be the smallest index for which <em>X</em>(<em>i</em>) is at most <em>x</em>. The angle of the column is
+<em>A</em>(<em>x</em>) = <em>i</em> × 2¹⁹ − 90°.</p>
+<p><em>A</em>(0) is the <strong>edge angle</strong> <em>E</em>, half of the view. It is <code>0x20080000</code>, a little more than 45°, at every view size.</p>
+<h2>4. Brightness</h2>
+<p>Every pixel of the level except the sky and shadows is looked up in a light table, 0 for full brightness to 31 for darkest. It
+depends on the light of the sector and on the distance.</p>
+<p>First the <strong>light step</strong> <em>q</em>: ⌊sector light ÷ 16⌋ plus the extra light. The sector is the front sector for a wall, and for an
+object the one in whose list it is. For walls, 1 is subtracted if both ends of the wall piece have the same y, and 1 is added if
+they have the same x but not the same y. This makes corners easier to see. Then <em>q</em> is limited to 0 to 15.</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Light table, limited to 0 to 31</th>
+<th><em>j</em></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>walls and objects</td>
+<td>60 − 4 × <em>q</em> − ⌊160 × <em>j</em> ÷ <em>V</em>⌋</td>
+<td>⌊scale ÷ 4096⌋, at most 47. The scale is from §5.2 or §8.2. A wall's scale counts as unsigned</td>
+</tr>
+<tr>
+<td>floors and ceilings</td>
+<td>60 − 4 × <em>q</em> − ⌊80 ÷ (<em>j</em> + 1)⌋</td>
+<td>⌊distance ÷ 2²⁰⌋, at most 127. The distance is from §6.2 and counts as unsigned</td>
+</tr>
+</tbody>
+</table>
+<p>Some things have their own brightness. The first line that fits counts:</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Light table</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sky</td>
+<td>always 0, also with invulnerability or the visor. An original mistake that must be kept</td>
+</tr>
+<tr>
+<td>shadowed object or weapon</td>
+<td>none, see §12.1</td>
+</tr>
+<tr>
+<td>the player has a fixed light table</td>
+<td>that one, for everything else</td>
+</tr>
+<tr>
+<td>object or weapon whose state is full bright</td>
+<td>0</td>
+</tr>
+<tr>
+<td>weapon</td>
+<td>as for objects, with <em>j</em> = 47</td>
+</tr>
+</tbody>
+</table>
+<h2>5. Walls</h2>
+<h3>5.1 Which walls are visible</h3>
+<p><strong>The way through the level.</strong> The walls are visited from near to far, along the tree of splits (chapter 03). Start at the last split:</p>
+<ol>
+<li>Find the side of the split on which the eye lies (§5.6). Visit that part first, completely.</li>
+<li>Then visit the other part, but only if its box may be visible. Otherwise skip everything in it, also its objects and floors.</li>
+</ol>
+<p>A part is another split or a subsector. A map without splits has only subsector 0, which is visited directly.</p>
+<p><strong>Is a box visible?</strong> If the eye is strictly inside the box, yes. Otherwise two corners of the box are its left and right end as
+seen from the eye:</p>
+<table>
+<thead>
+<tr>
+<th>The eye is</th>
+<th>Left end</th>
+<th>Right end</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>north-west</td>
+<td>north-east corner</td>
+<td>south-west corner</td>
+</tr>
+<tr>
+<td>north</td>
+<td>north-east</td>
+<td>north-west</td>
+</tr>
+<tr>
+<td>north-east</td>
+<td>south-east</td>
+<td>north-west</td>
+</tr>
+<tr>
+<td>west</td>
+<td>north-west</td>
+<td>south-west</td>
+</tr>
+<tr>
+<td>east</td>
+<td>south-east</td>
+<td>north-east</td>
+</tr>
+<tr>
+<td>south-west</td>
+<td>north-west</td>
+<td>south-east</td>
+</tr>
+<tr>
+<td>south</td>
+<td>south-west</td>
+<td>south-east</td>
+</tr>
+<tr>
+<td>south-east</td>
+<td>south-west</td>
+<td>north-east</td>
+</tr>
+</tbody>
+</table>
+<p>West means that x is at most the west edge, east that x is at least the east edge, and the same for south and north. If both fit because the box has no width or height, west and north count. Find the
+columns between the two ends by the steps for wall pieces below, with the angles from the eye to these two corners. The box is
+visible in these cases:</p>
+<ul>
+<li>The angle between the ends, as calculated in step 1, is 180° or more.</li>
+<li>It isn't outside the view, it covers at least one column, and at least one of its columns isn't closed yet.</li>
+</ul>
+<p><strong>In a subsector</strong> this happens in order:</p>
+<ol>
+<li>Its floor and then its ceiling get a surface (§6.1).</li>
+<li>If this is the first subsector of its sector in this picture, the sector's objects are looked at (§8.1).</li>
+<li>Its wall pieces are visited in the order of the file.</li>
+</ol>
+<p><strong>Columns of a wall piece.</strong> All angles and comparisons are unsigned and wrap around.</p>
+<ol>
+<li>Let <em>b</em> be the angle from the eye to the start point and <em>b</em>′ the one to the end point (chapter 02). If <em>b</em> − <em>b</em>′ is 180° or more, the
+   wall is seen from behind and isn't drawn.</li>
+<li>Subtract the view angle from both. This gives the left angle <em>l</em> and the right angle <em>r</em>. The span is <em>b</em> − <em>b</em>′.</li>
+<li>If <em>l</em> + <em>E</em> is more than 2 × <em>E</em>, the left end is outside: if <em>l</em> + <em>E</em> − 2 × <em>E</em> is at least the span, the piece isn't
+   visible. Otherwise <em>l</em> becomes <em>E</em>.</li>
+<li>If <em>E</em> − <em>r</em> is more than 2 × <em>E</em>, the right end is outside: if <em>E</em> − <em>r</em> − 2 × <em>E</em> is at least the span, the piece isn't
+   visible. Otherwise <em>r</em> becomes −<em>E</em>.</li>
+<li>The piece covers the columns from the column of <em>l</em> up to, but not including, the column of <em>r</em> (§3.1). If both are the same,
+   it isn't visible.</li>
+</ol>
+<p><strong>Kinds of wall pieces.</strong> The front sector is the sector of the subsector. The back sector is that of the wall piece (chapter 03).</p>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Condition</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>solid</td>
+<td>there is no back sector</td>
+<td>closes its columns</td>
+</tr>
+<tr>
+<td>shut</td>
+<td>the back ceiling is at or below the front floor, or the back floor is at or above the front ceiling</td>
+<td>closes its columns</td>
+</tr>
+<tr>
+<td>open</td>
+<td>not shut, and ceiling heights or floor heights differ</td>
+<td>leaves its columns open</td>
+</tr>
+<tr>
+<td>plain</td>
+<td>heights are the same, but the ceiling flats, floor flats or sector lights differ, or the side has a middle texture</td>
+<td>leaves its columns open</td>
+</tr>
+<tr>
+<td>nothing to see</td>
+<td>everything above is the same and there is no middle texture</td>
+<td>isn't drawn at all</td>
+</tr>
+</tbody>
+</table>
+<p>Flats are compared by their number in the map, not by the picture that an animation shows.</p>
+<p><strong>Stretches.</strong> Walls drawn earlier are nearer. Once a solid or shut piece has covered a column, that column is <strong>closed</strong>: nothing
+that is visited later appears in it. So a wall piece is drawn in <strong>stretches</strong>: each unbroken run of its columns that aren't
+closed yet, from left to right. After a solid or shut piece, all its columns are closed.</p>
+<p>Every stretch marks its line as <em>seen</em> for the automap. §15 limits the number of stretches.</p>
+<h3>5.2 Scale</h3>
+<p>The <strong>scale</strong> is the number of screen pixels per unit, as a fixed-point number. For a wall piece let</p>
+<ul>
+<li><em>n</em> = the angle of the piece + 90°</li>
+<li><em>s</em> = the size of <em>n</em> − <em>b</em>, with the difference taken as a signed number, but at most 90°. A difference of exactly 180° also
+  gives 90°. <em>b</em> is the angle to the start point from §5.1 step 1, before any cutting</li>
+<li><em>r</em> = the distance for drawing walls from the eye to the start point (chapter 02)</li>
+<li><em>D</em> = <em>r</em> ⊗ sin[90° − <em>s</em>], the distance of the eye from the straight line through the wall</li>
+<li><em>g</em>(<em>x</em>) = 90° + view angle + <em>A</em>(<em>x</em>) − <em>n</em></li>
+</ul>
+<p>The <strong>true scale</strong> in column <em>x</em> follows from <em>p</em> = ((65536 × <em>c</em>) ⊗ sin[<em>g</em>(<em>x</em>)]) × <em>d</em> and <em>w</em> = <em>D</em> ⊗ sin[90° + <em>A</em>(<em>x</em>)]:</p>
+<ul>
+<li>If <em>w</em> is more than ⌊<em>p</em> ÷ 65536⌋, it is <em>p</em> ⊘ <em>w</em>, but at least raw 256 and at most 64.</li>
+<li>Otherwise it is 64.</li>
+</ul>
+<p>Only the first and the last column of a stretch use their true scale. With <em>x</em>₁ the first and <em>x</em>₂ the last column and <em>S</em>₁ and
+<em>S</em>₂ their true scales, the scale in column <em>x</em> is</p>
+<p><strong>S(x) = S₁ + (x − x₁) × e</strong>, with the step <em>e</em> = (<em>S</em>₂ − <em>S</em>₁) ÷ (<em>x</em>₂ − <em>x</em>₁), cut off toward zero.</p>
+<p>A stretch of one column has only <em>S</em>₁. Because of the rounding and the limit of 64, walls very close to the eye or seen at a flat
+angle are distorted. An original mistake that must be kept.</p>
+<h3>5.3 Edges</h3>
+<p>The row at which a height <em>h</em> appears is calculated in 4096ths of a row. With <em>k</em> = ⌊(<em>h</em> − eye height) ÷ 16⌋:</p>
+<p><strong>R(h, x) = 4096 × m − (k ⊗ S₁) − (x − x₁) × (e ⊗ k)</strong></p>
+<ul>
+<li>The <strong>first row below</strong> the height <em>h</em> is ⌊(<em>R</em> + 4095) ÷ 4096⌋.</li>
+<li>The <strong>last row above</strong> the height <em>h</em> is ⌊<em>R</em> ÷ 4096⌋.</li>
+</ul>
+<p>Both can lie outside the view, and the last row above can be one less than the first row below.</p>
+<p><strong>Between two skies:</strong> if the front ceiling and the back ceiling both show the sky, the <strong>back</strong> ceiling height is used in place
+of the front ceiling height, in all of §5.3 to §5.5. So no wall appears between two parts of the sky. The kind of the wall piece
+(§5.1) and the hiding of objects (§9.1) still use the real height.</p>
+<h3>5.4 Rows of a wall</h3>
+<p>Each column remembers which rows are still free: <em>U</em> is the last row covered from above, <em>L</em> the first row covered from below. At
+the start of each picture <em>U</em> is −1 and <em>L</em> is <em>H</em>. Both are kept as signed 16-bit numbers and wrap around.</p>
+<p><strong>Which surfaces go on.</strong> A stretch first decides whether the ceiling and the floor in front of it end here:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Ends at this wall if</th>
+<th>But never if</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ceiling</td>
+<td>the piece is solid or shut, or ceiling heights, ceiling flats or sector lights of front and back differ</td>
+<td>the front ceiling is at or below the eye and isn't sky</td>
+</tr>
+<tr>
+<td>floor</td>
+<td>the piece is solid or shut, or floor heights, floor flats or sector lights differ</td>
+<td>the front floor is at or above the eye</td>
+</tr>
+</tbody>
+</table>
+<p>If the ceiling ends, its surface is prepared for this stretch (§6.1). Then the same for the floor.</p>
+<p><strong>Which textures are drawn:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Texture</th>
+<th>Drawn if</th>
+<th>Area</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>middle, on a solid piece</td>
+<td>the side has one</td>
+<td>from the front ceiling down to the front floor</td>
+</tr>
+<tr>
+<td>upper</td>
+<td>there is a back sector, its ceiling is lower than the front ceiling, and the side has an upper texture</td>
+<td>from the front ceiling down to the back ceiling</td>
+</tr>
+<tr>
+<td>lower</td>
+<td>there is a back sector, its floor is higher than the front floor, and the side has a lower texture</td>
+<td>from the back floor down to the front floor</td>
+</tr>
+<tr>
+<td>middle, with a back sector</td>
+<td>the side has one</td>
+<td>drawn later (§10)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>In each column</strong>, from left to right:</p>
+<ol>
+<li>The wall's first row <em>a</em> is the first row below the front ceiling, but at least <em>U</em> + 1.</li>
+<li>If the ceiling ends here, rows <em>U</em> + 1 to the smaller of <em>a</em> − 1 and <em>L</em> − 1 are added to the ceiling's surface, if there are any.</li>
+<li>The wall's last row <em>z</em> is the last row above the front floor, but at most <em>L</em> − 1.</li>
+<li>If the floor ends here, rows from the larger of <em>z</em> + 1 and <em>U</em> + 1 to <em>L</em> − 1 are added to the floor's surface, if there are any.</li>
+<li>On a solid piece, the middle texture fills rows <em>a</em> to <em>z</em>. The column is done.</li>
+<li>With an upper texture: its last row <em>y</em> is the last row above the back ceiling, but at most <em>L</em> − 1. If <em>y</em> is at least <em>a</em>,
+   the texture fills rows <em>a</em> to <em>y</em>, and <em>U</em> becomes <em>y</em>. Otherwise <em>U</em> becomes <em>a</em> − 1. Without an upper texture <em>U</em> becomes <em>a</em>
+   − 1 if the ceiling ends here, and otherwise stays.</li>
+<li>With a lower texture: its first row <em>y</em> is the first row below the back floor, but at least <em>U</em> + 1, with the new <em>U</em>. If <em>y</em>
+   is at most <em>z</em>, the texture fills rows <em>y</em> to <em>z</em>, and <em>L</em> becomes <em>y</em>. Otherwise <em>L</em> becomes <em>z</em> + 1. Without a lower texture
+   <em>L</em> becomes <em>z</em> + 1 if the floor ends here, and otherwise stays.</li>
+</ol>
+<p>If floor and ceiling have the <strong>same</strong> surface, which happens when both show the sky (§6.1), the rows of step 4 <strong>replace</strong> those
+that step 2 has just added in this column. The rows from step 2 are then not drawn, and the old picture stays visible there. An
+original mistake that must be kept.</p>
+<p>If a texture is missing where one is needed, nothing is drawn in its place. Whatever is visited later fills these rows, usually
+the floor or ceiling behind. If nothing does, the old picture stays visible.</p>
+<h3>5.5 Texture on a wall</h3>
+<p><strong>Column of the texture.</strong> For column <em>x</em> it is</p>
+<p><strong>⌊(o − (tan[g(x)] ⊗ D)) ÷ 65536⌋</strong></p>
+<p>Here <em>o</em> is <em>r</em> ⊗ sin[<em>s</em>], made negative if <em>n</em> − <em>b</em>, unsigned, is less than 180°. The x offset of the side and the offset of
+the wall piece are added to it. The table index of <em>g</em>(<em>x</em>) can be 4096 or more at flat angles; the tangent table is then read
+past its end (chapter 02).</p>
+<p><strong>Row of the texture.</strong> In row <em>y</em> it is</p>
+<p><strong>⌊(T + (y − m) × v) ÷ 65536⌋, remainder by 128, from 0 to 127</strong></p>
+<ul>
+<li><em>v</em> = ⌊(2³² − 1) ÷ <em>S</em>(<em>x</em>)⌋, with the scale as an unsigned number. The result then counts as signed.</li>
+<li><em>T</em> is the height of the texture's top edge above the eye: the height from the table, minus the eye height, plus the y offset of the side.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Texture</th>
+<th>Top edge, normally</th>
+<th>If the line has the flag</th>
+<th>Top edge then</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>middle, on a solid piece</td>
+<td>front ceiling</td>
+<td>16</td>
+<td>front floor + height of the texture</td>
+</tr>
+<tr>
+<td>upper</td>
+<td>back ceiling + height of the texture</td>
+<td>8</td>
+<td>front ceiling</td>
+</tr>
+<tr>
+<td>lower</td>
+<td>back floor</td>
+<td>16</td>
+<td>front ceiling</td>
+</tr>
+</tbody>
+</table>
+<p>Animated walls and switches show another texture than the map names (chapter 08). The <strong>height</strong> used here is that of the texture
+that the map names; the picture is that of the texture shown.</p>
+<p>The remainder is never negative: row −1 is row 127. §7 says what a column contains in rows beyond the texture's height.</p>
+<h3>5.6 On which side a point lies</h3>
+<p>For splits use the test that finds the subsector of a point (chapter 05). §9.2 needs the same test for a wall piece: the line then
+starts at the start point of the piece, and its lengths in x and y are end point minus start point. Front is the right side, seen
+from start to end.</p>
+<h2>6. Floors, ceilings and sky</h2>
+<h3>6.1 Surfaces</h3>
+<p>Floors and ceilings aren't drawn sector by sector. Parts with the same height, the same flat and the same sector light form one
+<strong>surface</strong>. In each column a surface has at most one unbroken run of rows. The division into surfaces decides where a row of the
+picture starts, and so affects single pixels. It also counts for a limit (§15).</p>
+<p><strong>When a subsector is visited</strong>, its floor gets a surface if it is below the eye, and then its ceiling if it is above the eye or
+is sky. They take the <strong>first</strong> surface of this picture, in the order of creation, that has the same height, flat (by its number
+in the map) and light. If there is none, a new one is created. All parts of the sky, whatever their height and light, count as the
+same.</p>
+<p><strong>When a stretch ends the floor or ceiling</strong> (§5.4), the surface is checked first: if it already has rows in any column of the
+stretch, a new surface with the same properties is created. The floor or ceiling of this subsector uses the new one from then on,
+also for the remaining stretches and wall pieces. This happens even if the stretch then adds no rows. Only the one that was
+checked changes: if floor and ceiling had the same surface, the other keeps the old one until its own check.</p>
+<p>After all walls, the surfaces are drawn in the order of their creation.</p>
+<h3>6.2 Texture on a floor or ceiling</h3>
+<p>A surface is drawn in <strong>runs</strong>: in each row, every longest unbroken series of columns that belong to this surface is one run. The
+calculation is made for the first column of the run and then goes on in equal steps. So the same pixel can look different if the
+run starts elsewhere.</p>
+<p>For a run in row <em>y</em> that starts in column <em>x</em>:</p>
+<ul>
+<li><em>h</em> = the size of (height of the surface − eye height)</li>
+<li><em>t</em> = <em>h</em> ⊗ ((65536 × <em>V</em> ÷ 2) ⊘ the size of (65536 × (<em>y</em> − <em>m</em>) + 32768)). This is the <strong>distance</strong>, also for the brightness (§4)</li>
+<li><em>l</em> = <em>t</em> ⊗ (1 ⊘ the size of cos[<em>A</em>(<em>x</em>)]), with the fixed-point number 1</li>
+<li>the place in the map: <em>px</em> = eye x + (cos[view angle + <em>A</em>(<em>x</em>)] ⊗ <em>l</em>), and <em>py</em> = −eye y − (sin[view angle + <em>A</em>(<em>x</em>)] ⊗ <em>l</em>)</li>
+<li>the step per column: <em>dx</em> = <em>t</em> ⊗ (cos[view angle − 90°] ⊘ (65536 × <em>c</em>)), and <em>dy</em> = <em>t</em> ⊗ −(sin[view angle − 90°] ⊘ (65536 × <em>c</em>))</li>
+</ul>
+<p>Place and step are packed into one 32-bit number each, with the x value in the upper half and the y value in the lower half:</p>
+<p><strong>pack(a, b) = 65536 × (⌊a ÷ 64⌋ mod 65536) + (⌊b ÷ 64⌋ mod 65536)</strong>, where mod gives the remainder from 0 to 65535.</p>
+<p>In the <em>i</em>-th column of the run, counted from 0, the packed place is <em>N</em> = pack(<em>px</em>, <em>py</em>) + <em>i</em> × pack(<em>dx</em>, <em>dy</em>), with
+wraparound as an unsigned number. The pixel comes from the flat's</p>
+<ul>
+<li>column ⌊<em>N</em> ÷ 2²⁶⌋, 0 to 63</li>
+<li>row ⌊<em>N</em> ÷ 2¹⁰⌋, remainder by 64.</li>
+</ul>
+<p>When the lower half overflows, it carries over into the upper half. An original mistake that must be kept.</p>
+<p>So flats lie in a fixed grid of 64 × 64 units in the map, with their rows running south. Animated flats show another picture
+(chapter 08). The light table follows from §4, with the light of the surface, and is the same for the whole run.</p>
+<h3>6.3 Sky</h3>
+<p>A floor or ceiling with the flat for the sky shows the sky texture in its place. The name of this flat is <code>F_SKY1</code>. Chapter 01 says which texture the sky has.</p>
+<p>The sky is drawn column by column. For column <em>x</em> the texture column is ⌊(view angle + <em>A</em>(<em>x</em>)) ÷ 2²²⌋, so 1024 columns make a
+full turn. The row is calculated as in §5.5, with <em>T</em> = 100 units and <em>v</em> = ⌊⌊65536 × 320 ÷ <em>W</em>⌋ ÷ <em>d</em>⌋.</p>
+<p>So the sky doesn't move when the eye moves. Its rows repeat after 128: at full size, rows from 128 on show its top again. In small
+views it is shrunk in height. An original mistake that must be kept.</p>
+<h2>7. What a texture column contains</h2>
+<p>Walls, sky, sprites and walls with holes read a column as a series of bytes: pixel 0, pixel 1 and so on. Chapter 03 says how the
+columns of a texture are made. For walls, with or without holes, and for the sky, the column number is first replaced by its remainder by the texture width (the
+largest power of two that isn't greater than the real width). The remainder is never negative.</p>
+<p>Nothing checks whether the pixel exists. <strong>Original mistakes that must be kept:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>What comes after its last pixel</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>of a texture, taken from one patch</td>
+<td>the bytes that follow in the patch's file: the rest of the strip, the two unused bytes and the head of the next strip, the following strips and columns</td>
+</tr>
+<tr>
+<td>of a texture, put together from several patches</td>
+<td>the next column that was put together for this texture</td>
+</tr>
+<tr>
+<td>of a sprite strip</td>
+<td>the bytes that follow in the sprite's file</td>
+</tr>
+</tbody>
+</table>
+<p>A patch column without any strip has no first pixel. It is read from 3 bytes after its beginning, so from the third byte after its
+end mark.</p>
+<p>So a wall higher than its texture repeats only if the texture is 128 high. Lower textures show stray colors in the rows between
+their height and 127. Higher textures show only their first 128 rows. Pixels that no patch covers in a put-together column are 0.
+A column without any patch is undefined; use the first put-together column of the texture. A patch column with gaps shows the
+heads of its strips as colors.</p>
+<p><strong>After the end of the file</strong> the original shows unrelated memory. Use 0.</p>
+<p><strong>After the last put-together column</strong> of a texture it shows unrelated memory too. The closest match is this. Let <em>n</em> be the size
+of all put-together columns of the texture in bytes, rounded up to a multiple of 8. From byte <em>n</em> on, 32-bit numbers with the
+lowest byte first follow:</p>
+<table>
+<thead>
+<tr>
+<th>Byte</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>n</em></td>
+<td><em>n</em> + 40</td>
+</tr>
+<tr>
+<td><em>n</em> + 16</td>
+<td>1</td>
+</tr>
+<tr>
+<td><em>n</em> + 20</td>
+<td><code>0x1D4A11</code></td>
+</tr>
+</tbody>
+</table>
+<p>All other bytes are 0, also those between the last column and byte <em>n</em>.</p>
+<h2>8. Objects</h2>
+<h3>8.1 Which objects are drawn</h3>
+<p>When the first subsector of a sector is visited, all objects in the sector's list are looked at, in the order of the list (chapter
+05: the one linked last comes first). It doesn't matter whether their own part of the sector is visible. Objects of a sector whose
+subsectors are all skipped aren't drawn. Objects that aren't in a sector's list, such as those with the flag not in sector list,
+never appear.</p>
+<p>For each object, let <em>ox</em> and <em>oy</em> be its x and y minus those of the eye, and <em>C</em> and <em>Z</em> the entries cos[view angle] and sin[view angle].</p>
+<ol>
+<li>Its <strong>depth</strong> is (<em>ox</em> ⊗ <em>C</em>) + (<em>oy</em> ⊗ <em>Z</em>). If it is less than 4 units, the object isn't drawn.</li>
+<li>Its <strong>side distance</strong> is <em>q</em> = (<em>ox</em> ⊗ <em>Z</em>) − (<em>oy</em> ⊗ <em>C</em>), positive to the right. If the size of <em>q</em> is more than 4 × depth,
+   it isn't drawn. 4 × depth wraps around, so objects at a depth of 8192 units or more can vanish. An original mistake that must
+   be kept.</li>
+<li>Its picture is found: sprite and picture are those of the object. If they don't exist, it is a fatal error.</li>
+<li>If the picture has eight views, the view is ⌊(angle from the eye to the object − the object's angle + 202.5°) ÷ 45°⌋ + 1,
+   calculated with unsigned wraparound. So view 1 shows an object that looks at the eye. The lump and whether it is mirrored
+   depend on the view (chapter 03).</li>
+</ol>
+<h3>8.2 Size and place</h3>
+<p>Let the <strong>column scale</strong> be <em>a</em> = (65536 × <em>c</em>) ⊘ depth. The width and the offsets of the picture are in pixels, where one pixel
+is one unit.</p>
+<ul>
+<li>First column: <em>x</em>₁ = ⌊(65536 × <em>c</em> + ((<em>q</em> − left offset) ⊗ <em>a</em>)) ÷ 65536⌋. If it is more than <em>W</em>, the object isn't drawn.</li>
+<li>Last column: <em>x</em>₂ = ⌊(65536 × <em>c</em> + ((<em>q</em> − left offset + width) ⊗ <em>a</em>)) ÷ 65536⌋ − 1. If it is below 0, the object isn't drawn.</li>
+</ul>
+<p>Each object that gets past these tests counts for the limit of 128 in §15, even if it turns out that no pixel is visible. It is
+drawn in those columns that are in the view.</p>
+<ul>
+<li><strong>Scale</strong> <em>S</em> = <em>a</em> × <em>d</em>. It decides the brightness (§4), the order and what hides the object (§9).</li>
+<li><strong>Column of the picture</strong> in column <em>x</em>: with <em>i</em> = 1 ⊘ <em>a</em> (1 as a fixed-point number), it is ⌊(<em>x</em> − <em>x</em>₁) × <em>i</em> ÷ 65536⌋.
+  Mirrored it is ⌊(65536 × width − 1 − (<em>x</em> − <em>x</em>₁) × <em>i</em>) ÷ 65536⌋. If this column doesn't exist in the picture, it is a fatal
+  error.</li>
+<li><strong>Top edge</strong> <em>T</em> = the object's z + top offset − eye height.</li>
+<li><strong>Row step</strong> <em>v</em> = ⌊<em>i</em> ÷ <em>d</em>⌋.</li>
+</ul>
+<h3>8.3 Drawing a column with strips</h3>
+<p>Objects, weapons and walls with holes are drawn strip by strip, from the top down. With <em>T</em>, <em>v</em> and the scale <em>S</em>, for a strip
+that starts at row <em>t</em> of the picture and has <em>n</em> pixels:</p>
+<ul>
+<li>It begins at <em>e</em> = 65536 × <em>m</em> − (<em>T</em> ⊗ <em>S</em>) + <em>S</em> × <em>t</em> and ends at <em>e</em> + <em>S</em> × <em>n</em>.</li>
+<li>It covers rows ⌊(<em>e</em> + 65535) ÷ 65536⌋ to ⌊(<em>e</em> + <em>S</em> × <em>n</em> − 1) ÷ 65536⌋.</li>
+<li>Only rows below the column's <strong>upper limit</strong> and above its <strong>lower limit</strong> are drawn (§9).</li>
+<li>In row <em>y</em> it shows pixel ⌊(<em>T</em> − 65536 × <em>t</em> + (<em>y</em> − <em>m</em>) × <em>v</em>) ÷ 65536⌋, remainder by 128 from 0 to 127, counted from the
+  first pixel of the strip.</li>
+</ul>
+<p>By rounding, the pixel can lie just outside the strip. §7 says what is there.</p>
+<h2>9. What hides an object</h2>
+<p>Objects aren't compared with walls pixel by pixel. Each is compared as a whole with every stretch of §5. The known errors follow
+from this: objects that stick through a wall, are cut off at a step next to them, or cover each other wrongly. Original mistakes
+that must be kept.</p>
+<h3>9.1 What a stretch hides</h3>
+<p>A stretch can hide the lower part of objects behind it, the upper part, or both. For each column it keeps a limit for either.</p>
+<table>
+<thead>
+<tr>
+<th>It hides</th>
+<th>Condition</th>
+<th>Only objects</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>below</td>
+<td>the piece is solid</td>
+<td>all</td>
+</tr>
+<tr>
+<td>below</td>
+<td>the front floor is higher than the back floor</td>
+<td>whose z is less than the front floor</td>
+</tr>
+<tr>
+<td>below</td>
+<td>otherwise: the back floor is above the eye</td>
+<td>all</td>
+</tr>
+<tr>
+<td>above</td>
+<td>the piece is solid</td>
+<td>all</td>
+</tr>
+<tr>
+<td>above</td>
+<td>the front ceiling is lower than the back ceiling</td>
+<td>whose top edge (z + top offset) is above the front ceiling</td>
+</tr>
+<tr>
+<td>above</td>
+<td>otherwise: the back ceiling is below the eye</td>
+<td>all</td>
+</tr>
+</tbody>
+</table>
+<p>Then these two cases change the result:</p>
+<ul>
+<li><strong>Shut pieces.</strong> If the back ceiling is at or below the front floor, it hides below, for all objects. If the back floor is at or
+  above the front ceiling, it hides above, for all objects.</li>
+<li><strong>Middle texture on a piece with a back sector.</strong> If the stretch so far doesn't hide below, it now does, for all objects. The
+  same for above.</li>
+</ul>
+<p>"All" has one exception: an object with z or top edge at the highest or lowest number.</p>
+<p><strong>The limits in each column:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Limit</th>
+<th>Normally</th>
+<th>Exception</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>lower: only rows above it are visible</td>
+<td><em>L</em> of the column after this stretch was drawn</td>
+<td>−1 if the piece is solid or the back ceiling is at or below the front floor: nothing is visible</td>
+</tr>
+<tr>
+<td>upper: only rows below it are visible</td>
+<td><em>U</em> of the column after this stretch was drawn</td>
+<td><em>H</em> if the piece is solid or the back floor is at or above the front ceiling: nothing is visible</td>
+</tr>
+</tbody>
+</table>
+<h3>9.2 Order of drawing and hiding</h3>
+<p>All objects of §8 are drawn in the order of their scale, smallest first. With the same scale, the one that was looked at first is
+drawn first.</p>
+<p>Before an object is drawn, all stretches are compared with it, from the last drawn to the first. Stretches that share no column
+with it, and those that hide nothing and have no middle texture to draw later, are left out. Only the columns that both share are
+affected. Let the larger and the smaller scale be those of the stretch's two ends.</p>
+<ol>
+<li>The stretch is <strong>behind</strong> the object if its larger scale is less than the object's. It is also behind if its smaller scale is
+   less than the object's and the object's x and y lie on the front side of the wall piece (§5.6).</li>
+<li>If it is behind and has a middle texture with holes, that texture is drawn now in the shared columns (§10). The stretch has no
+   other effect.</li>
+<li>If it isn't behind, it hides the object by the rules of §9.1: in each shared column, its lower limit applies if it hides below
+   and the object has no lower limit in this column yet. The same for the upper limit.</li>
+</ol>
+<p>So in each column the <strong>first</strong> stretch found, which is the one visited last, decides. A lower limit of exactly −2 counts as "no
+limit yet". An original mistake that must be kept.</p>
+<p>Columns that have no limit at the end get −1 as upper and <em>H</em> as lower limit. Then the object is drawn.</p>
+<h2>10. Walls with holes</h2>
+<p>The middle texture of a wall piece that has a back sector can have transparent parts, such as bars. It is drawn per stretch, after
+the floors:</p>
+<ul>
+<li>while the objects are drawn, as soon as one is in front of it (§9.2)</li>
+<li>for all columns that remain, after the last object: stretch by stretch, from the last to the first.</li>
+</ul>
+<p>Each column of a stretch is drawn only once.</p>
+<p>In column <em>x</em>:</p>
+<ul>
+<li>The texture column is calculated as in §5.5, and its lowest 16 bits are kept as a signed number. If this number is 32767, the
+  column is never drawn.</li>
+<li><em>S</em> = <em>S</em>(<em>x</em>) and <em>v</em> = ⌊(2³² − 1) ÷ <em>S</em>⌋, as for walls.</li>
+<li><em>T</em> is the height of the texture's top edge minus the eye height, plus the y offset of the side. The top edge is at the lower
+  one of the front and back ceiling. If the line has the flag 16, it is at the higher one of the two floors plus the height of the
+  texture. This is the height of the texture shown, also when it is animated, unlike in §5.5. Skies make no difference here.</li>
+<li>It is drawn strip by strip (§8.3) between the limits that this stretch keeps (§9.1).</li>
+<li>The brightness is that of a wall (§4), with the light of the front sector of the wall piece itself.</li>
+</ul>
+<p>The texture appears <strong>only once</strong> in height and doesn't repeat.</p>
+<p><strong>Head of the strips.</strong> The strips of a column are read from 3 bytes before the column's first pixel (§7). For a column taken from
+one patch this is correct. A column put together from several patches has no strips: its colors are read as if they were heads of
+strips, and wrong lengths and rows result. An original mistake that must be kept. For the first put-together column of a texture
+nothing is drawn. For others the drawing stops where the put-together columns end.</p>
+<h2>11. The weapon</h2>
+<p>After everything else, the weapon picture and then the flash picture are drawn, each if it isn't empty (chapter 07). Nothing hides
+them. They are drawn like an object, with these differences:</p>
+<ul>
+<li>The picture is view 1 of the state's sprite, or its only one. If it doesn't exist, it is a fatal error.</li>
+<li>The column scale is <em>a</em> = ⌊65536 × <em>W</em> ÷ 320⌋. The step <em>i</em> is ⌊65536 × 320 ÷ <em>W</em>⌋, not 1 ⊘ <em>a</em>.</li>
+<li>In place of the side distance <em>q</em> stands the x of the picture minus 160 units.</li>
+<li><em>T</em> = 100.5 units − y of the picture + top offset.</li>
+<li>They have no limit in number. The upper limit is −1 and the lower limit <em>H</em> in all columns.</li>
+<li>The brightness comes from the light of the sector that the player's body is in (§4).</li>
+<li>They are shown as a shadow (§12.1) if the player's invisibility still lasts more than 128 tics, or if the remaining tics have a
+  remainder by 16 of 8 or more. So it blinks at the end.</li>
+<li>The player's color (§12.2) doesn't change them.</li>
+</ul>
+<p>The weapon's height is fixed to the middle of a 200-row picture. At view size 11 it therefore sits 16 rows lower in the view than
+at size 10, and more of it is cut off.</p>
+<h2>12. Special colors</h2>
+<h3>12.1 Shadows</h3>
+<p>Objects with the flag shadowed, and the weapon while the player is invisible, aren't drawn with their own colors. They blur what
+is already on the screen.</p>
+<ul>
+<li>The rows covered are found as in §8.3, with the limits of the column. After that, a strip never draws in the first and last row of the view: if it starts at row 0, it
+  starts at row 1; if it ends at row <em>H</em> − 1, it ends at <em>H</em> − 2.</li>
+<li>Each pixel takes the color that is now in the row below it or above it, in the same screen column, changed by <strong>light table 6</strong>.</li>
+<li>Whether below or above follows a fixed pattern of 50 steps:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Steps</th>
+<th>+ is the row below, − the row above</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 to 10</td>
+<td>+ − + − + + − + + −</td>
+</tr>
+<tr>
+<td>11 to 20</td>
+<td>+ + + − + + + − − −</td>
+</tr>
+<tr>
+<td>21 to 30</td>
+<td>− + − − + + + + − +</td>
+</tr>
+<tr>
+<td>31 to 40</td>
+<td>− + + − − + + − − −</td>
+</tr>
+<tr>
+<td>41 to 50</td>
+<td>− + + + + − + + − +</td>
+</tr>
+</tbody>
+</table>
+<p>The pattern goes on by one step for each row of each strip drawn this way, and starts again after step 50. It starts at step 1
+when the program starts and is <strong>never</strong> set back: not at a new object, a new picture or a new level. The order is: object by
+object, columns from left to right, strips and rows from the top down. Because each pixel changes the screen, it affects the
+pixels after it.</p>
+<p>In low detail both screen columns of a view column use the same step, but each reads its own neighbor. The step goes on only once per row.</p>
+<p>A strip without a visible row uses no step. Neither full brightness nor the fixed light table has an effect on a shadow.</p>
+<h3>12.2 Player colors</h3>
+<p>The flag value color (bits 26 and 27 of the flags) of an object is 0 for the first player, 1, 2 or 3 for the others. Before the
+light table is applied, the 16 green colors <code>0x70</code> to <code>0x7F</code> are replaced by 16 others in the same order. All other colors stay.</p>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>First of the 16 colors</th>
+<th>Look</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>0x60</code></td>
+<td>gray</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>0x40</code></td>
+<td>brown</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>0x20</code></td>
+<td>red</td>
+</tr>
+</tbody>
+</table>
+<p>Objects with a value other than 0 have one more difference: in §8.3 there is <strong>no</strong> remainder by 128. If the pixel number is −1,
+the byte just before the strip's first pixel is shown. Shadowed objects ignore the value.</p>
+<h2>13. Order of the whole picture</h2>
+<ol>
+<li>The status bar is drawn (chapter 10). When the automap is open, it is drawn before that, and steps 2 to 6 and the view border
+   don't happen.</li>
+<li>Walls, in the order of visiting (§5). Floors and ceilings are only recorded.</li>
+<li>Surfaces, in the order of creation (§6).</li>
+<li>Objects from far to near, with the walls with holes behind them (§9.2).</li>
+<li>The remaining walls with holes (§10).</li>
+<li>The weapon (§11).</li>
+<li>Messages (chapter 10), the view border (§14), the pause sign and the menu (chapter 10), in this order.</li>
+</ol>
+<p>Later steps cover earlier ones. Where two rules draw the same pixel, the later one counts.</p>
+<h2>14. Border and melt</h2>
+<h3>14.1 The view border</h3>
+<p>At view sizes 3 to 9, rows 0 to 167 outside the view show a pattern with a frame:</p>
+<ol>
+<li>The flat <code>GRNROCK</code> in Doom II, otherwise <code>FLOOR7_2</code>, repeated every 64 pixels from the screen's top left corner.</li>
+<li>Pictures around the view, drawn by §1.2 in this order. With the view from column <em>l</em> to <em>r</em> and from row <em>t</em> to <em>b</em>:</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Picture</th>
+<th>Positions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BRDR_T</code></td>
+<td>x = <em>l</em>, <em>l</em> + 8, … up to <em>r</em>; y = <em>t</em> − 8</td>
+</tr>
+<tr>
+<td><code>BRDR_B</code></td>
+<td>the same x; y = <em>b</em> + 1</td>
+</tr>
+<tr>
+<td><code>BRDR_L</code></td>
+<td>x = <em>l</em> − 8; y = <em>t</em>, <em>t</em> + 8, … up to <em>b</em></td>
+</tr>
+<tr>
+<td><code>BRDR_R</code></td>
+<td>x = <em>r</em> + 1; the same y</td>
+</tr>
+<tr>
+<td><code>BRDR_TL</code>, <code>BRDR_TR</code>, <code>BRDR_BL</code>, <code>BRDR_BR</code></td>
+<td>the corners: x = <em>l</em> − 8 or <em>r</em> + 1, y = <em>t</em> − 8 or <em>b</em> + 1</td>
+</tr>
+</tbody>
+</table>
+<p>The border isn't drawn in every picture. A counter says for how many more pictures it is needed. When the size of the view
+or the detail changes, the counter becomes 3. In each picture with a view smaller than 320 columns and the automap closed, it also becomes 3 if</p>
+<ul>
+<li>the menu is open, or was open in the previous picture,</li>
+<li>or the mark "automap hides the view" (chapter 10 §0.5) was set at the previous picture. This is the case after the automap was open,
+  but the mark can also stay set with the automap closed,</li>
+<li>or this is the first picture of the level phase, or the first one after a change of the view size or the detail.</li>
+</ul>
+<p>Then, if the counter isn't 0, the whole border is drawn and the counter goes down by 1. So what the menu leaves on
+the border stays until the next time it is drawn. Chapter 10 says when a message line restores the border behind it.</p>
+<h3>14.2 The melt</h3>
+<p>When one kind of screen follows another, the old picture melts away. This happens if</p>
+<ul>
+<li>the phase (level, intermission, finale, title pages; chapter 01) is not the one of the previous picture. Before the first
+  picture it counts as title pages, so a program that starts with the title pages starts without a melt. One that
+  starts with a level starts with a melt</li>
+<li>or a level starts, also when the previous picture already showed a level</li>
+<li>or a rule in chapter 10 asks for it.</li>
+</ul>
+<p>The new picture is first drawn completely, with the menu, on top of the old one. Then the old picture is shown again and the melt
+begins. No tics run during the melt.</p>
+<p>The screen is divided into 160 bands, each two pixels wide and 200 high. Each has an <strong>offset</strong>. The start values need <strong>320
+display draws</strong>, all made at the start of the melt, after the new picture was drawn:</p>
+<ol>
+<li>The first offset is −(draw, remainder by 16).</li>
+<li>Each next offset is the one before + (draw, remainder by 3) − 1. If that is above 0, it becomes 0. If it is −16, it becomes −15.</li>
+</ol>
+<p>320 offsets are made this way, but only the first 160 are used, from left to right. An original mistake that must be kept.</p>
+<p>In each <strong>step</strong> of 1/35 second, every band moves:</p>
+<table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>below 0</td>
+<td>+ 1. The band still waits</td>
+</tr>
+<tr>
+<td>0 to 15</td>
+<td>+ offset + 1</td>
+</tr>
+<tr>
+<td>16 to 199</td>
+<td>+ 8</td>
+</tr>
+<tr>
+<td>200</td>
+<td>none. The band is done</td>
+</tr>
+</tbody>
+</table>
+<p>An offset never becomes more than 200. With an offset <em>f</em> of 0 or more, the band shows the new picture in rows 0 to <em>f</em> − 1, and
+below it the old picture moved down by <em>f</em> rows. With a negative offset it shows the old picture.</p>
+<p>Each time the screen is refreshed, as many steps are made as 35ths of a second have passed, at least one. The menu, if it is open,
+is drawn over every refresh. The melt ends with the first refresh in which no band has changed in any of its steps.</p>
+<h2>15. Limits</h2>
+<table>
+<thead>
+<tr>
+<th>Limit</th>
+<th>What happens beyond it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>256 stretches of walls in a picture</td>
+<td>further stretches aren't drawn, change no rows or surfaces, hide no objects and don't mark their line as seen. Their columns are still closed if the piece is solid or shut, so there the old picture shows through</td>
+</tr>
+<tr>
+<td>128 objects in a picture</td>
+<td>further objects aren't drawn. The count is in the order in which they are looked at, not by distance</td>
+</tr>
+<tr>
+<td>128 surfaces in a picture</td>
+<td>creating the 129th is a fatal error</td>
+</tr>
+<tr>
+<td>32 closed areas</td>
+<td>fatal error, see below</td>
+</tr>
+<tr>
+<td>20480 remembered columns</td>
+<td>fatal error after all walls were visited and before the surfaces are drawn, see below</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Closed areas.</strong> A counter starts at 2 in each picture. A closed area is an unbroken run of closed columns; what lies left of the
+view and what lies right of it are two more. When a solid or shut piece closes its columns, count the closed areas that overlap
+these columns or lie directly next to them:</p>
+<ul>
+<li>none: the counter goes up by 1.</li>
+<li>one: it stays.</li>
+<li><em>n</em> areas, 2 or more: it changes by 2 − <em>n</em>. An original mistake that must be kept: one more than the true number remains each time.</li>
+</ul>
+<p>If the counter is above 32 after all wall pieces of a subsector, it is a fatal error.</p>
+<p><strong>Remembered columns.</strong> For each stretch, add its number of columns once for each of these that applies:</p>
+<ul>
+<li>it has a middle texture and a back sector</li>
+<li>it hides above (§9.1), and its upper limit isn't the fixed value <em>H</em></li>
+<li>it hides below, and its lower limit isn't the fixed value −1.</li>
+</ul>
+<p><strong>Drawing outside the screen.</strong> If a column of a wall, the sky, an object or a weapon is to be drawn with a first row below 0 or a
+last row of 200 or more, it is a fatal error. This can only follow from the 16-bit limits of §5.4.</p>
+<h2>16. Known oddities</h2>
+<p>These all follow from the rules above and must be kept. They need no rule of their own.</p>
+<table>
+<thead>
+<tr>
+<th>What the player sees</th>
+<th>Where it comes from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>thin vertical lines of floor color below a wall end</td>
+<td>points of wall pieces are rounded to whole units in the map file, and angles and columns are rounded too (§3.1)</td>
+</tr>
+<tr>
+<td>long walls that shake when the player moves</td>
+<td>roundings in angle and distance (chapter 02)</td>
+</tr>
+<tr>
+<td>walls at the player's nose that are too small or stretched</td>
+<td>the limit of the scale (§5.2)</td>
+</tr>
+<tr>
+<td>remains of old pictures</td>
+<td>missing textures (§5.4) and limits (§15)</td>
+</tr>
+<tr>
+<td>stray colored pixels on walls</td>
+<td>textures that aren't 128 high (§7)</td>
+</tr>
+<tr>
+<td>bars made of several patches that show colored columns</td>
+<td>§10</td>
+</tr>
+<tr>
+<td>walls running east–west darker, north–south brighter</td>
+<td>§4</td>
+</tr>
+<tr>
+<td>normal sky while everything else is gray</td>
+<td>§4</td>
+</tr>
+<tr>
+<td>the weapon lower at full size</td>
+<td>§11</td>
+</tr>
+</tbody>
+</table><div class="pager"><a href="08.html">← 08 — Sectors and specials</a><a href="10.html">10 — Status bar, messages, automap, menus, intermission, finale, screen melt →</a></div></main><footer class="legal"><a href="/imprint/">Imprint</a> · <a href="/privacy/">Privacy</a></footer><script>(()=>{const bs=[...document.querySelectorAll('#theme button')];let t='system';try{t=localStorage.getItem('theme')||'system'}catch(e){}const show=()=>{bs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));if(t==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t};bs.forEach(b=>b.onclick=()=>{t=b.dataset.t;try{t==='system'?localStorage.removeItem('theme'):localStorage.setItem('theme',t)}catch(e){}show()});show()})()</script></body></html>

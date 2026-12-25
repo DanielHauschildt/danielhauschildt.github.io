@@ -1,0 +1,765 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>05 — Movement, collision, shots and sight</title><script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script><style>
+@font-face{font-family:Geist;src:url(../fonts/Geist.woff2?v=19f9c92546) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Geist Mono';src:url(../fonts/GeistMono.woff2?v=684ad5b531) format('woff2');font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--bg:#f8f8f6;--ink:#1b1b1b;--soft:#6b6b6b;--line:#e2e2dd;--accent:#1468c8;--mark:#fff3c4;--code:#efefeb}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1a1a1a;--ink:#d8d8d4;--soft:#8d8d88;--line:#333;--accent:#5aa9ff;--mark:#3a3418;--code:#262626}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1a1a1a;--ink:#d8d8d4;--soft:#8d8d88;--line:#333;--accent:#5aa9ff;--mark:#3a3418;--code:#262626}
+:root[data-theme=light]{color-scheme:light}
+#theme{margin-left:auto;display:inline-flex;gap:2px;padding:2px;border-radius:999px;background:color-mix(in srgb,currentColor 10%,transparent);color:var(--soft)}
+#theme button{display:grid;place-items:center;width:28px;height:24px;border:0;border-radius:999px;background:none;color:inherit;cursor:pointer;padding:0;opacity:.75}
+#theme button:hover{opacity:1}#theme button[aria-pressed=true]{background:var(--bg);color:var(--ink);opacity:1;box-shadow:0 0 0 1px var(--line)}
+nav{align-items:center}nav .site{font-weight:700;color:var(--ink)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 19px/1.65 Geist,system-ui,sans-serif;
+  font-feature-settings:"liga","kern";-webkit-font-smoothing:antialiased}
+nav{max-width:46rem;margin:0 auto;padding:22px 24px 0;font-size:15px;display:flex;gap:22px;flex-wrap:wrap}
+nav a{color:var(--soft);text-decoration:none}nav a.on{color:var(--ink);font-weight:700}
+main{max-width:46rem;margin:0 auto;padding:6vh 24px 16vh}
+.wide,nav.wide{max-width:60rem}
+h1{font-size:2em;line-height:1.2;margin:0 0 .4em;letter-spacing:-.01em}
+.sub{font-size:1.15em;color:var(--soft);margin:0 0 .4em}
+.by{font-size:.85em;color:var(--soft);margin:0 0 3em}
+/* backdrop: a picture behind the headline, across the whole window ("backdrop:" in the front matter); the top bar lies on it */
+body{overflow-x:clip}
+#head.hero{margin:-6vh calc(50% - 50vw) 0;padding:0 max(24px,calc(50vw - 23rem + 24px)) 2.2em;color:#fff;min-height:min(74vh,680px);
+  display:flex;flex-direction:column;justify-content:flex-end;
+  background:linear-gradient(to bottom,rgba(8,8,8,.62) 0,rgba(8,8,8,.12) 16%,rgba(8,8,8,.08) 34%,rgba(8,8,8,.72) 62%,rgba(8,8,8,.93) 82%,#0b0b0b 100%),var(--backdrop) center top/cover #0b0b0b}
+#head.hero>*{flex:none}#head.hero .badge{align-self:flex-start}
+#head.hero h1{font-size:2.3em;letter-spacing:-.02em;text-shadow:0 2px 22px rgba(0,0,0,.75)}
+#head.hero .sub{color:#ececE8;text-shadow:0 1px 12px rgba(0,0,0,.7)}#head.hero .by{color:#bdbdb8;margin-bottom:0}
+body:has(#head.hero) nav{position:absolute;left:0;right:0;z-index:3}
+body:has(#head.hero) nav .site{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+body:has(#head.hero) #theme{color:#fff;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+body:has(#head.hero) #theme button{opacity:.9}
+body:has(#head.hero) #theme button[aria-pressed=true]{background:rgba(255,255,255,.92);color:#111;box-shadow:none}
+body:has(#head.hero) main{padding-top:6vh}
+@media(max-width:600px){#head.hero{min-height:78vh;background:linear-gradient(to bottom,rgba(8,8,8,.6) 0,rgba(8,8,8,.15) 12%,rgba(8,8,8,.2) 22%,rgba(8,8,8,.8) 40%,rgba(8,8,8,.93) 70%,#0b0b0b 100%),var(--backdrop) center top/auto 46% no-repeat #0b0b0b}#head.hero h1{font-size:2em}}
+/* the prompt builder: ```prompt in the Markdown */
+.promptbox{margin:1.6em 0;border-radius:12px;background:#141414;color:#e6e6e1;font-size:14px}
+.promptbox select,.promptbox input{font:inherit;color:#fff;background:#2b2b2b;border:1px solid #3a3a3a;border-radius:7px;padding:.28em .6em;max-width:100%}
+.promptbox .pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:11px 14px;background:#1d1d1d;color:#aaa;border-radius:12px 12px 0 0}
+.promptbox .pick input{display:none;flex:1;min-width:12em;border-color:#c96442}.promptbox .pick input.show{display:block}
+.promptbox .st{margin-left:auto;font-size:12.5px;display:flex;gap:.5em;align-items:center;white-space:nowrap}
+.promptbox .st i{width:8px;height:8px;border-radius:50%;background:#d6a400}.promptbox .st.built i{background:#3fbf62}.promptbox .st a{color:#9cc8ff}
+.promptbox pre{margin:0;padding:13px 14px;background:none;color:inherit;font:13px/1.55 'Geist Mono',ui-monospace,monospace;white-space:pre-wrap;border-radius:0}
+.promptbox pre em{font-style:normal;color:#ffb38a}
+.promptbox .act{display:flex;gap:8px;padding:10px 14px;border-top:1px solid #2a2a2a;align-items:center;flex-wrap:wrap;font-size:13px}
+.promptbox .act button,.promptbox .act a{font:inherit;cursor:pointer;background:none;border:1px solid #3a3a3a;color:#ddd;border-radius:7px;padding:.3em .8em;text-decoration:none}
+.promptbox .open{display:inline-flex;border-radius:7px;overflow:hidden;background:#c96442}
+.promptbox .open a{border:0;border-radius:0;background:none;color:#fff;font-weight:600}.promptbox .open a:hover{background:#d97452}
+.promptbox .open label{position:relative;display:grid;place-items:center;width:2em;color:#fff;border-left:1px solid rgba(255,255,255,.35);cursor:pointer}
+.promptbox .open label:hover{background:#d97452}
+.promptbox .open select{position:absolute;inset:0;opacity:0;cursor:pointer;padding:0;border:0}
+.promptbox .act .say{margin-left:auto;font-size:12px;color:#8a8a85}
+.spark{display:inline-block;width:.95em;height:.95em;vertical-align:-.1em;margin-right:.45em;fill:currentColor}
+.parts a.cta{margin-left:auto;background:#c96442;color:#fff;border-radius:999px;padding:.25em 1em;font-weight:600;text-decoration:none}
+.parts a.cta:hover{background:#d97452}
+footer.legal{max-width:46rem;margin:0 auto;padding:0 24px 6vh;font-size:.8em;color:var(--soft)}footer.legal a{color:var(--soft)}
+/* the parts of this article: the text, the recipe, the builds */
+.parts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:15px;margin:0 0 3em;padding:0 0 .9em;border-bottom:1px solid var(--line)}
+.parts .of{color:var(--soft);margin-right:.6em}.parts .of a{color:var(--ink);font-weight:700}
+.parts a.tab{color:var(--soft);padding:.25em .8em;border-radius:999px;text-decoration:none}
+.parts a.tab:hover{color:var(--ink);background:var(--code)}
+.parts a.tab.on{color:var(--bg);background:var(--ink)}
+.parts a.tab small{font-size:.85em;opacity:.7;margin-left:.35em}
+#head.hero+.parts{margin:0 calc(50% - 50vw) 3.4em;padding:0 max(24px,calc(50vw - 23rem + 24px)) 1.3em;background:#0b0b0b;border:0}
+#head.hero+.parts a.tab{color:#c9c9c4}#head.hero+.parts a.tab:hover{color:#fff;background:rgba(255,255,255,.12)}
+#head.hero+.parts a.tab.on{color:#111;background:#fff}
+.badge{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:#e2382b;color:#fff;
+  padding:2px 8px;border-radius:3px;margin-bottom:18px}
+h2{font-size:1.6em;margin:2.8em 0 .6em;line-height:1.25;letter-spacing:-.01em}h3{font-size:1.15em;margin:2.2em 0 .5em;line-height:1.3}
+h2,h3{scroll-margin-top:1.2em}html{scroll-behavior:smooth}
+h4,h5,h6{font-size:1em;margin:1.4em 0 .3em}
+p,ul,ol,table,pre,blockquote,figure{margin:0 0 1.1em}
+ul,ol{padding-left:1.3em}li{margin:.25em 0}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+strong{font-weight:700}
+code{font:.86em 'Geist Mono',ui-monospace,monospace;background:var(--code);padding:.08em .3em;border-radius:3px}
+pre{background:var(--code);padding:14px 16px;border-radius:5px;overflow-x:auto;font-size:.9em;line-height:1.45}pre code{background:none;padding:0}
+blockquote{margin:1.6em 0;padding-left:1.1em;border-left:3px solid #e2382b;font-style:italic;font-size:1.08em}
+blockquote.note{font-style:normal;font-size:.85em;background:var(--mark);border-left-color:#d6a400;padding:.8em 1em}
+blockquote.note p{margin:0 0 .3em}blockquote.note ol{margin:0}
+figure{margin:2em 0}figure img,figure video{display:block;width:100%;height:auto;border-radius:4px;background:#000}
+figure .gamebar{position:relative;height:1.9em;margin-top:6px;border-radius:4px;background:var(--code);overflow:hidden;font-size:.72em;line-height:1.9em;color:var(--ink)}
+figure .gamebar[hidden]{display:none}
+figure .gamebar i{position:absolute;inset:0 auto 0 0;width:0;background:#c96442;opacity:.55;transition:width .2s}
+figure .gamebar span{position:relative;padding:0 .8em}
+figure iframe{display:block;width:100%;aspect-ratio:4/3;border:0;border-radius:4px;background:#000}
+figcaption{font-size:.8em;color:var(--soft);margin-top:.6em;line-height:1.45}
+.big{margin-left:calc(50% - min(30rem,48vw));margin-right:calc(50% - min(30rem,48vw))}
+table{border-collapse:collapse;width:100%;font-size:.9em;line-height:1.45;display:block;overflow-x:auto}
+th{text-align:left;border-bottom:1.5px solid var(--ink);padding:.4em .6em .4em 0;vertical-align:bottom}
+td{border-bottom:1px solid var(--line);padding:.4em .6em .4em 0;vertical-align:top}
+/* contents: a list in the text on small screens, a minimap at the side on wide ones */
+details.toc{font-size:.88em;margin:0 0 2.2em;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.6em 0}
+details.toc summary{cursor:pointer;color:var(--soft)}details.toc ol{list-style:none;padding:0;margin:.6em 0 .2em}
+details.toc li{margin:.3em 0}details.toc li.s{padding-left:1.2em;font-size:.95em}details.toc a{color:var(--ink)}
+#minimap{display:none}
+@media(min-width:1180px){
+#minimap{display:block;position:fixed;top:50%;transform:translateY(-50%);right:max(10px,calc(50% - 30rem - 232px));z-index:5;
+  max-height:86vh;overflow:hidden;padding:8px 6px 8px 10px;border-radius:6px}
+#minimap a{display:flex;align-items:center;justify-content:flex-end;gap:9px;height:17px;color:var(--soft);font-size:12px;line-height:1;
+  white-space:nowrap;text-decoration:none}
+#minimap a span{opacity:0;max-width:180px;overflow:hidden;text-overflow:ellipsis;transition:opacity .15s}
+#minimap a i{flex:none;display:block;width:18px;height:2px;border-radius:1px;background:var(--line);transition:background .15s,width .15s}
+#minimap a.s{height:12px}#minimap a.s i{width:9px}#minimap a.s span{font-size:11px}
+#minimap a.on i{background:#e2382b;width:26px}#minimap a.s.on i{width:15px}#minimap a.on span{color:var(--ink)}
+#minimap a.read i{background:var(--soft)}#minimap a.on i{background:#e2382b}
+#minimap:hover{background:var(--bg);box-shadow:0 0 0 1px var(--line)}#minimap:hover a span{opacity:1}#minimap a:hover{color:var(--ink)}
+}
+@media(min-width:1180px){details.toc{display:none}}
+.todo{background:var(--mark);padding:.5em .8em;border-radius:4px;font-size:.85em}
+.meta{font-size:.85em;color:var(--soft)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px;margin:1em 0 2.5em}
+.card{display:block;color:inherit}.card:hover{text-decoration:none}.card:hover b{color:var(--accent)}
+.card img,.card video{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:4px;background:#000;display:block}
+.card .ph{width:100%;aspect-ratio:4/3;border-radius:4px;background:var(--code);display:grid;place-items:center;color:var(--soft);font-size:.8em}
+.card b{display:block;margin-top:.5em;font-size:.95em}.card span{display:block;font-size:.78em;color:var(--soft);line-height:1.4}
+.pager{display:flex;justify-content:space-between;gap:20px;margin-top:4em;font-size:.9em;border-top:1px solid var(--line);padding-top:1em}
+.buildmd{margin:3em 0 0;border-top:1px solid var(--line)}
+dl.facts{display:grid;grid-template-columns:max-content 1fr;gap:.3em 1.2em;font-size:.9em;margin:0 0 2em}dl.facts dt{color:var(--soft)}dl.facts dd{margin:0}
+</style></head><body><nav><a class="site" href="/">Dr. Ing. Daniel Hauschildt</a><div id="theme" role="group" aria-label="Theme"><button type="button" data-t="system" title="Follow the system" aria-label="Follow the system"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="8" rx="1.2"/><path d="M6 13.5h4M8 11v2.5"/></svg></button><button type="button" data-t="light" title="Light" aria-label="Light"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg></button><button type="button" data-t="dark" title="Dark" aria-label="Dark"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 9.6A5.6 5.6 0 0 1 6.4 2.8a5.6 5.6 0 1 0 6.8 6.8z"/></svg></button></div></nav><main><div class="parts"><span class="of"><a href="../index.html">Can it <s>run</s> generate DOOM?</a></span><a class="tab" href="../index.html">Article</a><a class="tab on" href="../recipe/index.html">Recipe<small>16</small></a><a class="tab" href="../builds/index.html">Builds<small>30</small></a><a class="cta" href="../index.html#build-it-yourself"><svg class="spark" viewBox="0 0 16 16"><path d="M8 0l1.2 5.1L13.7 2.3 10.9 6.8 16 8l-5.1 1.2 2.8 4.5-4.5-2.8L8 16l-1.2-5.1-4.5 2.8 2.8-4.5L0 8l5.1-1.2L2.3 2.3l4.5 2.8z"/></svg>Build your own</a></div><p class="meta"><a href="index.html">The recipe</a> · spec chapter 05 · commit <code>c8753c2</code></p><h1>05 — Movement, collision, shots and sight</h1>
+<p>Where an object may stand, what it touches on the way, how a player slides along a wall, what a shot or the use button
+reaches, whom a blast hurts, what a moving floor or ceiling does to objects, and who can see whom.</p>
+<p>Everything here decides the game state. The order in which cells, lines and objects are visited decides which item is
+picked up first, which line acts first and which random number an effect gets. So the order is part of the rules.</p>
+<h2>0. Basics</h2>
+<h3>0.1 Notation</h3>
+<ul>
+<li><strong>a ⊗ b</strong> is fixed-point multiplication and <strong>a ⊘ b</strong> fixed-point division, both from chapter 02. The multiplication rounds down.
+  The division cuts off toward zero and gives the largest or smallest number if the result is too big, also when dividing by 0.
+  So no rule here fails when a distance is 0.</li>
+<li>All sums, differences and products wrap at 32 bits (chapter 00).</li>
+<li><strong>⌊a / n⌋</strong> is a raw number divided by <em>n</em>, rounded down, also for negative numbers.</li>
+<li><strong>Whole units</strong> of a number are ⌊raw / 65536⌋.</li>
+<li>"Between" or "inside" never includes the border unless the text says so.</li>
+<li>Line flags have the numbers of the map file: 1 blocks everything, 2 blocks monsters, 4 is two-sided.</li>
+<li>A line <strong>has a back side</strong> if its second side number in the map isn't −1. That isn't the same as the flag two-sided, and the
+  rules below say which of the two counts.</li>
+</ul>
+<h3>0.2 Results that later rules read</h3>
+<p>Some rules leave results behind. There is only one set of them for the whole game, and the latest rule that sets one wins,
+whichever object it was about. They keep their values from tic to tic and from level to level. When the program starts they are 0 or none.</p>
+<table>
+<thead>
+<tr>
+<th>Result</th>
+<th>Set by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>checked object</td>
+<td>the position check (§3) and the teleport placement (§5): the object it is made for</td>
+</tr>
+<tr>
+<td>found floor, found ceiling, found low floor</td>
+<td>the same two</td>
+</tr>
+<tr>
+<td>ceiling line: the line that last lowered the found ceiling, or none</td>
+<td>the same two</td>
+</tr>
+<tr>
+<td>touched lines and their count</td>
+<td>the same two; the count also by crossing lines (§4.3) and by a monster that uses them (chapter 06)</td>
+</tr>
+<tr>
+<td>would fit (yes or no)</td>
+<td>an attempted move (§4)</td>
+</tr>
+<tr>
+<td>last opening: lower edge, upper edge</td>
+<td>every rule of this chapter that uses the opening of a line with a back side (§1.5), except sight (§13; in version 1.2 sight sets it too, chapter 16 §16.5.9), and the spreading of noise (chapter 06). Rules of other chapters and the picture don't set it</td>
+</tr>
+<tr>
+<td>last shot range</td>
+<td>aiming (§8) and shots (§9)</td>
+</tr>
+<tr>
+<td>last aimed object</td>
+<td>aiming</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Checks within checks.</strong> Damage can wake a monster, and a waking monster can take a step at once (chapters 06 and 07). If that
+happens during a position check, the step's own position check overwrites the results above, even if the step fails. If the step works, it also leaves
+the count of touched lines at −1 (§4.3). Rules that run afterwards use the new values. This is an original mistake that must be kept, and §3.2 and §12 depend on it.</p>
+<h3>0.3 Draws</h3>
+<p>Only these rules here make draws: a lost soul or missile that hits something (§3.2), puffs and blood (§9), and the blood of
+crushing (§12). Damage, pickups and line specials make the draws of chapters 07 and 08. Nothing else in this chapter draws.</p>
+<h2>1. Lines, sides and openings</h2>
+<p>Every line has a first point and two <strong>lengths</strong>: second point minus first point, in x and in y, with sign. A line is
+<strong>vertical</strong> if its x length is 0, otherwise <strong>horizontal</strong> if its y length is 0, otherwise diagonal. It is <strong>rising</strong> if both
+lengths have the same sign, otherwise <strong>falling</strong>. Its <strong>box</strong> reaches from the smaller to the larger x and y of its two points.</p>
+<p>There are four slightly different tests for the side of a point. They disagree for points on the line or very near to it, so
+use the one that a rule names. All treat the line as endless.</p>
+<h3>1.1 Side of a line</h3>
+<p>For vertical and horizontal lines:</p>
+<table>
+<thead>
+<tr>
+<th>Line</th>
+<th>Point</th>
+<th>Side</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>vertical, y length above 0</td>
+<td>x at most the line's x</td>
+<td>back</td>
+</tr>
+<tr>
+<td></td>
+<td>x above it</td>
+<td>front</td>
+</tr>
+<tr>
+<td>vertical, y length below 0</td>
+<td>x at most the line's x</td>
+<td>front</td>
+</tr>
+<tr>
+<td></td>
+<td>x above it</td>
+<td>back</td>
+</tr>
+<tr>
+<td>horizontal, x length above 0</td>
+<td>y at most the line's y</td>
+<td>front</td>
+</tr>
+<tr>
+<td></td>
+<td>y above it</td>
+<td>back</td>
+</tr>
+<tr>
+<td>horizontal, x length below 0</td>
+<td>y at most the line's y</td>
+<td>back</td>
+</tr>
+<tr>
+<td></td>
+<td>y above it</td>
+<td>front</td>
+</tr>
+<tr>
+<td>both lengths 0</td>
+<td>anywhere</td>
+<td>front</td>
+</tr>
+</tbody>
+</table>
+<p>For diagonal lines, take the point's offset from the line's first point and compare two products:</p>
+<ul>
+<li>product A = (y length in whole units) ⊗ (x offset)</li>
+<li>product B = (y offset) ⊗ (x length in whole units)</li>
+</ul>
+<p>The point is in <strong>front if B is less than A</strong>, otherwise on the back. So a point exactly on a diagonal line is on its back.
+"In whole units" means that the plain whole number is used as a raw number.</p>
+<h3>1.2 Side of a trace</h3>
+<p>A trace (§7) and an object's diagonal (§7.2) are lines given by a start and two lengths. For these, and for a map line where a rule asks for
+this test, vertical and horizontal lines follow the table of §1.1. For diagonal ones:</p>
+<ol>
+<li>Count how many of the four numbers x length, y length, x offset and y offset are negative. If the count is odd, the point is on the back
+   if exactly one of y length and x offset is negative, otherwise in front.</li>
+<li>Otherwise compare A = ⌊y length / 256⌋ ⊗ ⌊x offset / 256⌋ with B = ⌊y offset / 256⌋ ⊗ ⌊x length / 256⌋. The point is in
+   front if B is less than A, otherwise on the back.</li>
+</ol>
+<h3>1.3 Subsector of a point</h3>
+<p>The map file holds a tree of dividing lines (chapter 03). Start at its last entry. Find the side of the point, go to the
+front or back branch, and repeat until the branch is a subsector. If the map has no dividing lines, it is subsector 0.</p>
+<p>The side test is that of §1.2 with one change: in step 2, use the products A and B of §1.1.</p>
+<p>The sector <strong>at</strong> a point means the sector of its subsector.</p>
+<h3>1.4 Crossing fraction</h3>
+<p>The crossing fraction tells how far along a trace another line crosses it: 0 at the start of the trace, raw 65536 at its end. Both
+are treated as endless, so it can be negative or above 65536. Let the trace start at (<em>x</em>, <em>y</em>) with lengths <em>p</em> and <em>q</em>, and
+the other line start at (<em>u</em>, <em>v</em>) with lengths <em>r</em> and <em>s</em>. The fraction is</p>
+<p>(⌊(<em>u</em> − <em>x</em>) / 256⌋ ⊗ <em>s</em> + ⌊(<em>y</em> − <em>v</em>) / 256⌋ ⊗ <em>r</em>) ⊘ (⌊<em>s</em> / 256⌋ ⊗ <em>p</em> − ⌊<em>r</em> / 256⌋ ⊗ <em>q</em>)</p>
+<p>If the divisor is 0, the fraction is 0.</p>
+<h3>1.5 Opening of a line</h3>
+<p>For a line with a back side, the <strong>upper edge</strong> is the lower of the two sectors' ceilings, the <strong>lower edge</strong> is the higher of
+their floors, and the <strong>lower floor</strong> is the lower of their floors. The <strong>opening height</strong> is upper edge minus lower edge and can be negative.</p>
+<p>A line without a back side has an opening height of 0. Its edges aren't calculated: a rule that reads them gets the <strong>last
+opening</strong>, the edges of the line looked at most recently by anyone. This is an original mistake that must be kept. It matters only for
+lines that are flagged two-sided but have no back side.</p>
+<h2>2. Blocks and object lists</h2>
+<p>The level is covered by the blockmap, a grid of blocks of 128 × 128 units. This chapter calls a block a <strong>cell</strong>, because "blocks" is also what walls do. Its origin, its number of columns and rows, and the list of lines for each
+cell come from the map file (chapter 03). The column of a point is its x minus the origin's x, divided by 128 units and
+rounded down; the row is the same with y. Positions left of or below the origin give negative numbers. A cell outside the grid contains nothing.
+Cells are numbered row × columns + column.</p>
+<p><strong>Lines of a cell</strong> are visited in the order of the cell's list. The list is used as stored, including its first entry. That entry is
+normally 0, so <strong>line 0 belongs to every such cell</strong>. This is an original mistake that must be kept. Within one position check, one
+trace or one sight check, every line is tested at most once, the first time it comes up.</p>
+<p><strong>Objects of a cell.</strong> An object belongs to the one cell that contains its center, however large it is.</p>
+<ul>
+<li><strong>Linking</strong> puts an object at the <strong>front</strong> of two lists: the objects of the cell and the objects of the sector at its position. So the most recently linked object is
+  visited first. An object with the flag "not in blockmap" has no cell, one with "not in sector list" isn't in a sector's list. An object
+  outside the grid isn't in any cell and can't be hit or touched. Linking also stores which subsector and sector the object is in,
+  for every object.</li>
+<li>Every successful move, teleport and creation links the object anew, even if it stays in the same cell.</li>
+<li>When a cell's objects are visited, the next one is looked up only <strong>after</strong> the current one was dealt with. It is whatever object now follows the
+  current one in the list that the current one is in. If the current object was just linked to another cell, the visit goes on with
+  the objects behind it there. If it was linked anew in the same cell, it is now at the front, and the objects behind it are visited again.
+  If it was removed, the visit goes on with the object that followed it when it left. If it moved to a place outside the grid, the visit of this cell ends.</li>
+<li>Objects are not remembered as visited. They can come up more than once.</li>
+</ul>
+<h2>3. Position check</h2>
+<p>A position check asks whether an object could stand at a place. The place need not be where it is now. The check doesn't move the object, but it has side
+effects: items are picked up, and missiles and charging lost souls hit. Moves make this check, and so do height adjustments (§12), monsters that come back to
+life, arch-viles and players' starting places (chapters 04 and 06).</p>
+<p>The object's <strong>square</strong> reaches from its place by its radius to each side.</p>
+<h3>3.1 Course</h3>
+<ol>
+<li>The object becomes the checked object. Found floor and found low floor become the floor height of the sector at the place, found
+   ceiling its ceiling height. The ceiling line becomes none and the count of touched lines 0.</li>
+<li>If the object has the flag "no clipping", the place is free. Nothing else happens.</li>
+<li><strong>Objects.</strong> Widen the square by 32 units on each side. Go through the cells from the one that contains its low edge to the one
+   that contains its high edge, on each axis: columns from low to high and, within each column, rows from low to high. Test every object (§3.2).
+   The first one that blocks ends the check: the place is blocked, and no line is tested.</li>
+<li><strong>Lines.</strong> Go in the same order through the cells from low to high edge of the square itself. Test every line (§3.3).
+   The first one that blocks ends the check: the place is blocked. Heights and touched lines found until then stay.</li>
+<li>Otherwise the place is free.</li>
+</ol>
+<p>A border between two cells belongs to the higher cell. Because objects come before lines, an item can be picked up through a wall and
+also if the move then fails.</p>
+<h3>3.2 Touching another object</h3>
+<p>An object is ignored if any of these is true:</p>
+<ul>
+<li>it has none of the flags solid, pickup and shootable;</li>
+<li>its distance from the place, in x or in y, is at least both radii together;</li>
+<li>it is the checked object itself.</li>
+</ul>
+<p>Height plays no role, except for missiles: you can't walk over or under anything, and items are picked up at any height.
+Otherwise the first of these cases that applies counts. The first two are about the flags of the object being checked, the last two about the other object.</p>
+<p><strong>Charging.</strong> A lost soul in its charge hits whatever it touches, also an item or a decoration. Damage is roll 8 × its type's damage, with the lost soul as
+both cause and attacker. After that the checked object loses the flag charging, its momentum x, y and z become 0, and it enters its type's
+first state. The place is blocked. The checked object is normally the lost soul. But if the damage woke the victim and the victim tried to take a step, the
+checked object is now the <strong>victim</strong> (§0.2): it is stopped and sent back to its own first state, and the lost soul keeps its charge
+for now. An original mistake that must be kept.</p>
+<p><strong>Missile.</strong> In this order:</p>
+<ol>
+<li>If the missile's bottom is above the object's top, or its top is below the object's bottom, the object is ignored. Equal
+   heights count as a hit. Top is z plus the current height.</li>
+<li>If the missile has a shooter (its target) and the object is of the same type as the shooter, or one of them is a baron and
+   the other a hell knight: the shooter itself is ignored. If the object isn't a player, the place is blocked without
+   damage and without a draw. A player's missile does hurt another player. A patch can switch on infighting (chapter 15); then this step only ignores the shooter.</li>
+<li>If the object isn't shootable, the place is blocked if it is solid. Otherwise it is ignored.</li>
+<li>Otherwise it takes damage roll 8 × the missile type's damage, with the missile as cause and its shooter as attacker. The place is blocked.</li>
+</ol>
+<p><strong>Pickup.</strong> If the other object has the flag pickup: if the checked object had the flag "picks up items" when the check
+began, it touches the item (chapter 07). The place is blocked if the item was solid before that.</p>
+<p><strong>Anything else.</strong> The place is blocked if the other object is solid.</p>
+<h3>3.3 Touching a line</h3>
+<p>A line is touched if the square overlaps the line's box by more than a common border (right edge above the box's left, left edge below the box's right, and
+the same with top and bottom) and, for a diagonal line, two opposite corners of the square lie on different sides (§1.1). For a rising
+line these are the top left and bottom right corners, for a falling line the top right and bottom left ones.</p>
+<p>For a touched line:</p>
+<ol>
+<li>Without a back side it blocks.</li>
+<li>Unless the checked object is a missile, a line with flag 1 blocks. A line with flag 2 also blocks, if the object doesn't belong to a player.</li>
+<li>Otherwise take its opening. If the upper edge is below the found ceiling, it becomes the found ceiling, and this line
+   becomes the ceiling line. If the lower edge is above the found floor, it becomes the found floor. If the lower floor is below
+   the found low floor, it becomes the found low floor.</li>
+<li>If its line special isn't 0, it is added at the end of the touched lines and the count goes up by 1. With more than 8 touched lines, §14.1 applies.</li>
+</ol>
+<h2>4. Moving</h2>
+<h3>4.1 May it move?</h3>
+<p>An attempt to move an object to a place goes as follows. If it fails, the object stays where it is with all its values,
+apart from the side effects of the position check.</p>
+<ol>
+<li>"Would fit" becomes no.</li>
+<li>Make the position check for the place. If it is blocked, the move fails.</li>
+<li>An object with the flag "no clipping" skips the rest of this list and moves. "Would fit" stays no.</li>
+<li>If found ceiling minus found floor is less than the object's height, the move fails.</li>
+<li>"Would fit" becomes yes.</li>
+<li>The move fails if found ceiling minus the object's z is less than its height: it would have to come down first.</li>
+<li>The move fails if found floor minus the object's z is more than 24 units. A step of exactly 24 units is allowed.</li>
+<li>The move fails if found floor minus found low floor is more than 24 units, unless the object has the flag "crosses ledges" or "floats".
+   So monsters don't walk off high ledges.</li>
+</ol>
+<p>Rules 6 and 7 don't apply to an object with the flag teleporting.</p>
+<h3>4.2 The move</h3>
+<p>The object leaves its lists. Its floor below and ceiling above become the found floor and found ceiling, its x and y the place,
+and it is linked there. Its z doesn't change here. Chapter 04 lifts or lowers it later.</p>
+<h3>4.3 Crossing lines</h3>
+<p>Unless the object has the flag teleporting or "no clipping", the touched lines are now checked, <strong>from the last touched to the first</strong>. For each:</p>
+<ol>
+<li>The count of touched lines goes down by 1.</li>
+<li>If the object's current position and its position before the move are on different sides of the line (§1.1), and the line
+   special isn't 0 at this moment, the object crosses it: the rule for walking over lines in chapter 08 applies, with the side
+   that the object came from.</li>
+</ol>
+<p>When the count is 0 and nothing is left to check, it is lowered once more. So after every successful move of such an
+object the <strong>count of touched lines is −1</strong>, also if it touched none.</p>
+<p>A teleport placement that a crossed line tries to make sets the count to 0, even if the placement fails (§5). Then the remaining touched lines are not
+checked, and the count again ends at −1.</p>
+<p>If the move fails, the count stays as the position check left it. That is 0 or more, except after a check within the check (§0.2), which can leave −1. The same is true for a successful move of an object
+with the flag teleporting or "no clipping". It is not reset at the start of a level, and is 0 when the program starts.</p>
+<h2>5. Teleport placement</h2>
+<p>This puts an object directly at a place (chapter 08 says when). Walls, heights and the flag "no clipping" play no role.</p>
+<ol>
+<li>Do step 1 of the position check (§3.1) for the place.</li>
+<li>Go through the cells of the widened square in the same order as in §3.1 step 3. Ignore an object that isn't shootable, whose distance in x or in y is at
+   least both radii together, or that is the arriving object itself. Anything else is in the way:<ul>
+<li>If the arriving object doesn't belong to a player and the map number isn't 30, the placement fails at once. The object stays where it
+   was. The number 30 counts in every game.</li>
+<li>Otherwise the object in the way takes 10000 damage, with the arriving object as cause and attacker. The search goes on.</li>
+</ul>
+</li>
+<li>The object moves as in §4.2, with the floor and ceiling of the sector at the place. No lines are crossed, and the count of touched lines is 0.</li>
+</ol>
+<p>Its z doesn't change here.</p>
+<h2>6. Sliding</h2>
+<p>When a player's move is blocked (chapter 04), the player slides along the wall. The rule uses the player's full momentum, even if the blocked move was only half of it.
+All steps read the momentum and position as they are at that moment.</p>
+<p><strong>One try:</strong></p>
+<ol>
+<li>
+<p><strong>Find the wall.</strong> Take the player's square. On each axis the <strong>leading</strong> edge is the high one if the momentum on that axis is above 0, otherwise the
+   low one, also for momentum 0. The other edge is the <strong>trailing</strong> one. Make three traces for lines only (§7), each as long as the momentum in x
+   and y, starting from the corners</p>
+<ul>
+<li>leading x, leading y</li>
+<li>trailing x, leading y</li>
+<li>leading x, trailing y</li>
+</ul>
+<p>Each trace goes through its crossings until the first line that blocks:
+ - A line not flagged two-sided blocks if the player's <strong>center</strong> is on its front (§1.1). Seen from the back it is ignored.
+ - A line flagged two-sided blocks if the opening height is less than the player's height, if the upper edge minus the player's
+   z is less than the height, or if the lower edge minus the player's z is more than 24 units. Otherwise it is ignored.</p>
+<p>The wall is the blocking line with the smallest crossing fraction of the three. If two are equal, the earlier trace wins.
+2. If no line blocks, <strong>stairstep</strong> (below) and end.
+3. <strong>Move up to the wall.</strong> Subtract raw 2048 from the fraction. If the result is above 0, try to move (§4) by momentum x ⊗ result and
+ momentum y ⊗ result. If that fails, stairstep and end. If the result is 0 or less, go on without a move.
+4. <strong>Remainder.</strong> The remainder is raw 65536 minus the original fraction. If it is 0 or less, end. The momentum stays as it was.
+5. <strong>Turn along the wall.</strong> Multiply both momentum values by the remainder (⊗). This is the <strong>rest</strong>.
+ - At a horizontal wall the rest's y becomes 0.
+ - At a vertical wall its x becomes 0.
+ - At a diagonal wall: the <strong>wall angle</strong> is the angle from (0, 0) to the wall's lengths (chapter 02), plus 180° if the player's center is on the wall's
+   back (§1.1). The <strong>turn</strong> is the angle from (0, 0) to the rest, minus the wall angle. If the turn, unsigned, is more than 180°, add 180° to it. Then the new
+   length is (distance of chapter 02 §6 of the rest) ⊗ (cosine of the turn). The new rest is that length along the wall angle, as in chapter 00.
+   The cosine is taken from the table by the angle without its lowest 19 bits.
+6. The rest becomes the player's momentum x and y. Try to move by it. If that works, end.
+7. Otherwise start again at step 1 with the new momentum. After the <strong>second</strong> failed try, stairstep and end.</p>
+</li>
+</ol>
+<p><strong>Stairstep:</strong> try to move by the full momentum y only. If that fails, try to move by the full momentum x only. The momentum itself doesn't change.</p>
+<p>Every successful move in here crosses lines as in §4.3. A trace ignores ledges. Running faster along some walls follows from these rules and
+needs no rule of its own.</p>
+<h2>7. Traces</h2>
+<p>A trace (also called a path) is a straight line from a start to an end. It finds the lines, or the lines and objects, that it crosses, and hands them to the rule that
+made it, nearest first. Sliding, aiming, shots and the use button make traces.</p>
+<h3>7.1 Walking through the grid</h3>
+<p>First, if the start's x lies exactly on a border between columns (the raw distance from the grid's origin divides evenly by 128 units), the start moves
+by 1 unit to higher x. The same holds for y and rows. The end stays, so the lengths are measured from the moved start.</p>
+<p>The walk starts in the cell of the start and looks for the cell of the end. It keeps two <strong>guides</strong>. Let <em>X</em>₁, <em>Y</em>₁ be the start and <em>X</em>₂, <em>Y</em>₂ the end, measured from the
+grid's origin. All cell positions are fixed-point numbers: <em>X</em>₁ in cells is ⌊<em>X</em>₁ / 128⌋.</p>
+<ul>
+<li>The <strong>row guide</strong> tells in which row the trace reaches the next border between columns. It starts at <em>Y</em>₁ in cells + part ⊗ rate, where
+  the rate is (<em>Y</em>₂ − <em>Y</em>₁) ⊘ |<em>X</em>₂ − <em>X</em>₁|. The part is what is left to the border in walking direction: the fraction of <em>X</em>₁ in cells
+  (its lowest 16 bits) when the end's column is lower, and raw 65536 minus that fraction when it is higher. If both columns are the same, the part is 1 and the rate 256, both fixed-point.</li>
+<li>The <strong>column guide</strong> is the same with x and y exchanged.</li>
+</ul>
+<p>The walk has a fixed <strong>direction</strong> on each axis: one column toward the end's column and one row toward the end's row, as seen from the cell of the start. If the
+start and the end have the same column, it never changes the column, and the same holds for the row. The direction stays the same even if the walk has passed the end's column or row.</p>
+<p>At each step:</p>
+<ol>
+<li>Collect the crossings with the lines of the cell, in their order. Then, if the trace looks for objects, those with the objects of the cell, in their order.</li>
+<li>If this is the cell of the end, the walk is over.</li>
+<li>If the row guide, rounded down to a whole number, is the current row: add its rate to the row guide and go one column in the direction of the walk.</li>
+<li>Otherwise, if the column guide, rounded down, is the current column: add its rate to the column guide and go one row in the direction of the walk.</li>
+<li>Otherwise stay. The next step visits the same cell again. Its lines are not tested again, but its objects are collected <strong>again</strong>.</li>
+</ol>
+<p>The walk is over after 64 steps at the latest. It can miss the cell of the end by a rounding error and then go on past it until that limit. What was found until then counts.</p>
+<h3>7.2 What is crossed</h3>
+<p><strong>A line</strong> is crossed if two points are on different sides:</p>
+<ul>
+<li>If the trace is longer than 16 units in x or in y (in either direction): the line's two points, by the side of the trace (§1.2).</li>
+<li>Otherwise: the trace's start and end, by the side of the line (§1.1). Such a short trace also finds lines that it would only cross if they were
+  longer. An original mistake that must be kept.</li>
+</ul>
+<p><strong>An object</strong> is crossed if two opposite corners of its square (its position ± its current radius) are on different sides of the trace (§1.2). These are the
+top left and bottom right corners if the trace's two lengths have the same sign (0 counts as positive) and are <strong>not equal</strong>. Otherwise they are
+the bottom left and top right ones. The crossing is measured with the line from the left to the right corner of the two. Objects are found only if their center is in a visited cell,
+even if their square reaches into the trace.</p>
+<p>For both, take the crossing fraction (§1.4). If it is negative, the crossing is dropped. Otherwise it is kept, in the order of finding. With very many
+crossings, §14.2 applies.</p>
+<h3>7.3 Going through the crossings</h3>
+<p>After the walk, the crossings are handed over by rising fraction. With equal fractions, the one found first comes first. So in the same cell a line comes before
+an object. Crossings with a fraction above 65536 are never handed over. The rule that made the trace can stop it at any crossing.</p>
+<h2>8. Aiming</h2>
+<p>Aiming looks from an object along an angle over a range for something to shoot at, and gives a vertical <strong>slope</strong>: rise per unit of
+distance. It makes no draw and hurts nobody.</p>
+<ul>
+<li>The trace goes from the object's x and y for (range in whole units) × (table entry), in x with the cosine and in y with the
+  sine (chapter 00). This is a plain multiplication of whole numbers. It looks for lines and objects.</li>
+<li>The <strong>shot height</strong> is the shooter's z, plus half its height rounded down, plus 8 units.</li>
+<li>The last shot range becomes the range and the last aimed object none.</li>
+<li>The <strong>window</strong> of possible slopes goes from raw −40960 to 40960 (5/8 up and down).</li>
+</ul>
+<p>At each crossing, the distance is range ⊗ fraction.</p>
+<p><strong>A line</strong> stops the trace if it isn't flagged two-sided, or if the lower edge of its opening is at or above the upper edge. Otherwise it narrows the window:</p>
+<ul>
+<li>If the two floors differ, the slope (lower edge − shot height) ⊘ distance becomes the window's bottom if it is higher.</li>
+<li>If the two ceilings differ, the slope (upper edge − shot height) ⊘ distance becomes the window's top if it is lower.</li>
+<li>If the top is now at or below the bottom, the trace stops.</li>
+</ul>
+<p>A line flagged two-sided without a back side uses the last opening (§1.5) and is treated as if floors and ceilings differ.</p>
+<p><strong>An object</strong> is ignored if it is the shooter or isn't shootable. Otherwise work out the slopes to its top (z + height) and to its bottom (z), each minus the shot
+height, ⊘ distance. It is ignored if the top slope is below the window's bottom or the bottom slope above the window's top. Otherwise it is the
+last aimed object, whoever it is, and the trace stops. The slope of the aim is the middle of the part that lies in the window: limit the top slope to
+the window's top and the bottom slope to the window's bottom, add both, and divide by 2 (toward zero).</p>
+<p>If no object was found, the slope is 0. An aim without a shooter acts as if an object of height 0 stood at x 0, y 0, z 0.</p>
+<h2>9. Shots</h2>
+<p>A shot of a bullet, pellet, fist or chainsaw has a shooter, an angle, a range, a slope and a damage. Trace and shot height are the same as for aiming. The last shot range becomes
+the range. The last aimed object doesn't change.</p>
+<p>At each crossing, the distance is again range ⊗ fraction.</p>
+<p><strong>A line:</strong></p>
+<ol>
+<li>If its line special isn't 0, the rule for shooting lines applies (chapter 08). This happens for every line the shot reaches, also if it then flies on.</li>
+<li>
+<p>The line is hit if one of these is true:</p>
+<ul>
+<li>It isn't flagged two-sided.</li>
+<li>Its floors differ, and (lower edge − shot height) ⊘ distance is above the slope.</li>
+<li>Its ceilings differ, and (upper edge − shot height) ⊘ distance is below the slope.</li>
+</ul>
+<p>A line flagged two-sided without a back side uses the last opening, and both comparisons are made. A slope equal to an edge doesn't hit.
+3. If it isn't hit, the shot flies on. If both heights are the same on both sides, it always does, also above the ceiling or below the floor.
+4. If it is hit, the shot ends. The <strong>hit point</strong> is taken 4 units closer. If the line's <strong>front</strong> sector has the sky as its ceiling, there
+ is no puff if the hit point is above that ceiling, or if the line has a back side whose sector also has the sky as ceiling. In every other case there is a bullet puff at
+ the hit point (chapter 04).</p>
+</li>
+</ol>
+<p><strong>An object</strong> is ignored if it is the shooter or isn't shootable. With the slopes to its top and bottom as in §8, it is also ignored if the top slope is below the shot's
+slope or the bottom slope above it. Otherwise the shot ends here:</p>
+<ol>
+<li>The hit point is taken 10 units closer. If the object has the flag "no blood", create a bullet puff there, otherwise blood for the shot's damage (chapter 04).</li>
+<li>If the damage isn't 0, the object takes it, with the shooter as both cause and attacker.</li>
+</ol>
+<p><strong>Hit point.</strong> Its fraction is the crossing fraction minus (4 or 10 units) ⊘ range, and can be negative. Its x is the trace's start x + (x length ⊗ this fraction), and y likewise. The start
+is the moved one of §7.1. Its z is the shot height + slope ⊗ (this fraction ⊗ range).</p>
+<h2>10. Using</h2>
+<p>When a player presses the use button (chapter 04), a trace for lines only goes 64 units from the center of the body along its angle, with end points as in §8. At each crossing:</p>
+<ul>
+<li><strong>A line without a line special:</strong> if its opening height is 0 or less, the player's body makes the sound <code>noway</code> and the trace stops. Otherwise it goes on, also
+  through an opening that is too small to walk through. The flag two-sided doesn't matter here.</li>
+<li><strong>A line with a special:</strong> the player uses it (chapter 08), from the side on which the body's center is (§1.1). The trace stops, whether the use had an effect or not.</li>
+</ul>
+<h2>11. Blasts</h2>
+<p>A blast has an exploding object, someone to blame, and a strength in whole units.</p>
+<p>Go through the cells from the one that contains the exploding object's position minus the strength to the one that contains it plus the strength, on each axis: <strong>rows</strong> from low to
+high and, within each row, columns from low to high. This range isn't widened by the victims' size. For every object in these cells:</p>
+<ol>
+<li>Ignore it if it isn't shootable, or if it is a cyberdemon or a spider mastermind.</li>
+<li>Its blast distance is the larger of its x and y distance from the exploding object, minus its current radius, in whole units rounded down, and at least<ol start="0">
+<li>Height plays no role. If the blast distance is at or above the strength, ignore it.</li>
+</ol>
+</li>
+<li>If the <strong>object</strong> can see the exploding object (§13), it takes damage: strength minus blast distance. The exploding object is the cause and the one to blame is the attacker.</li>
+</ol>
+<p>The exploding object and the one to blame are not spared.</p>
+<h2>12. Floors and ceilings that move</h2>
+<p>When chapter 08 changes the height of a floor or ceiling, it makes this <strong>squeeze check</strong>: all objects near the sector are adjusted. The rule is told whether the movement <strong>crushes</strong>, and answers whether
+something <strong>doesn't fit</strong>. Chapter 08 may then put the height back and apply this rule a second time, with all its effects.</p>
+<p><strong>Which objects.</strong> Each sector has a fixed range of cells, its block range, worked out when the level starts (chapter 03). It covers the box around the sector's lines,
+widened by 32 units.</p>
+<p>Go through these cells, columns from low to high and, within each, rows from low to high. Every object in them is treated, also if it stands in another sector. Objects with the flag
+"not in blockmap", such as missiles, puffs and blood, are not.</p>
+<p><strong>For each object:</strong></p>
+<ol>
+<li>Note whether it stands on the floor: its z is equal to its floor below. Make the position check (§3) for its current position, with all side
+   effects. The result, free or blocked, is ignored. Its floor below and ceiling above become the found floor and found ceiling. If the check was blocked by an object, no
+   lines were tested, so these are the heights of its own sector only.</li>
+<li>If it stood on the floor, its z becomes its floor below. Otherwise, if its top is above its ceiling above, it is lowered until the top touches it.</li>
+<li>If ceiling above minus floor below is at least its height, it fits and nothing else happens.</li>
+<li>If its health is 0 or less, it is squashed: it enters the state <code>crushed remains</code>, loses the flag solid, and its height and radius become 0. This also
+   happens to dead players. (Version 1.2 leaves it solid.)</li>
+<li>Otherwise, if it has the flag dropped, it is removed.</li>
+<li>Otherwise, if it isn't shootable, nothing happens.</li>
+<li>Otherwise something <strong>doesn't fit</strong>. If the movement crushes and the level clock divides evenly by 4, the object takes 10 damage without cause and attacker. Then create
+   blood at its x and y and at its z plus half its height (toward zero, with the height it has after the damage). The blood's momentum x becomes spread 12, then its
+   momentum y becomes spread 12. This blood is not changed by the usual rules for blood from a shot: no shorter duration, no momentum z, no state by damage.</li>
+</ol>
+<p>Only case 7 makes the answer "doesn't fit". Squashed, dropped and other objects never stop a floor or ceiling. The moving blood can cross lines like a monster (chapter 08).</p>
+<h2>13. Sight</h2>
+<p>Whether one object, the <strong>viewer</strong>, can see another, the <strong>seen</strong> one. There is no field of view here; chapter 06 adds it where needed. Sight isn't
+always mutual, because the eye height belongs to the viewer.</p>
+<h3>13.1 The table of hidden sectors</h3>
+<p>The map file has a table with one bit for each pair of sectors (chapter 03). The number of the bit is viewer's sector × number of
+sectors + seen object's sector, counted from the lowest bit of the first byte. If it is set, the answer is no and nothing else is checked. The
+sectors are those in which the objects were last linked (§2).</p>
+<p>If the table is too short, chapter 03 gives the values of the missing bytes.</p>
+<h3>13.2 The line of sight</h3>
+<p>The <strong>eye height</strong> is the viewer's z plus its height minus a quarter of its height (rounded down). The <strong>window</strong> goes from the seen object's bottom to its top, both minus the
+eye height. The <strong>sight line</strong> goes from the viewer's x and y to the seen object's.</p>
+<p>Sight visits subsectors by the tree of dividing lines (§1.3), from its last entry on. At each dividing line, find the side of the viewer by the <strong>sight side test</strong> below, where "on the line"
+counts as front. Visit that branch. If the seen object has the same side, the other branch is left out. If it is on the other side or exactly on the line, the
+other branch is visited too. If the map has no dividing lines, only subsector 0 is visited.</p>
+<p>In each visited subsector, test the lines of its wall pieces. Each line counts once:</p>
+<ol>
+<li>The sight line doesn't cross it if both points of the line have the same side of the sight line, or if viewer and seen object have the same side of
+   the line. Use the sight side test; "on the line" is a side of its own.</li>
+<li>A crossed line without a back side, or not flagged two-sided, blocks the sight.</li>
+<li>A crossed line whose sectors have the same floor and the same ceiling height doesn't matter.</li>
+<li>Otherwise, if the higher floor is at or above the lower ceiling, it blocks the sight.</li>
+<li>Otherwise take the crossing fraction (§1.4) along the sight line. If the floors differ, (higher floor − eye height) ⊘ fraction becomes the window's bottom if it
+   is higher. If the ceilings differ, (lower ceiling − eye height) ⊘ fraction becomes the window's top if it is lower. If the top is now at or
+   below the bottom, the sight is blocked.</li>
+</ol>
+<p>If no line blocks, the viewer sees the object. The window is compared only in step 5, so an object of height 0 can be seen if no such line is in between. The order in which lines are tested makes no difference.
+Sight doesn't change the last opening.</p>
+<h3>13.3 Sight side test</h3>
+<p>It gives front, back or on the line.</p>
+<ul>
+<li><strong>Vertical line:</strong> on the line if the point's x equals the line's x. Otherwise the table of §1.1.</li>
+<li><strong>Horizontal line:</strong> on the line if the point's <strong>x</strong> equals the line's <strong>y</strong>, an original mistake that must be kept. Otherwise the table of §1.1, so
+  a point that is really on the line counts as below it.</li>
+<li><strong>Diagonal line:</strong> take the two lengths and the point's two offsets from the first point in whole units, each rounded down. Compare A = y length × x offset with B = y offset × x length, as plain whole numbers that wrap
+  at 32 bits. Front if B is less than A, on the line if they are equal, otherwise back.</li>
+</ul>
+<p>A line of length 0 counts as vertical.</p>
+<p>In version 1.2, sight works differently (chapter 16 §16.5.9).</p>
+<h2>14. Two overflows</h2>
+<p>The original kept touched lines and crossings in lists of fixed length and didn't check whether they were full. What came after the end changed other values. Both are
+original mistakes that must be kept, with exactly these effects. Nothing gets lost: all touched lines and all crossings are still used as usual.</p>
+<h3>14.1 More than 8 touched lines</h3>
+<p>Each touched line from the 9th on writes the number <code>0x01C09C98</code> + 62 × (line number in the map), taken as raw, to one place, when it is added to the touched lines:</p>
+<table>
+<thead>
+<tr>
+<th>Touched line</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>9th</td>
+<td>the top edge of the checked square becomes this number</td>
+</tr>
+<tr>
+<td>10th</td>
+<td>its bottom edge</td>
+</tr>
+<tr>
+<td>11th</td>
+<td>its left edge</td>
+</tr>
+<tr>
+<td>12th</td>
+<td>its right edge</td>
+</tr>
+<tr>
+<td>13th</td>
+<td>if this position check is part of moving a floor or ceiling (§12): from now until that rule ends, the movement crushes, also for the current object</td>
+</tr>
+<tr>
+<td>14th</td>
+<td>in the same case: everything that was found not to fit so far is forgotten. The answer is "doesn't fit" only if case 7 of §12 happens again later</td>
+</tr>
+<tr>
+<td>15th and later</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<p>The changed edges count for all further lines of this position check, for the box and for the corners. The cells to visit and the place stay the same.</p>
+<h3>14.2 More than 130 crossings</h3>
+<p>The crossings of one trace are counted in the order in which they were found. From the 131st on, they change other values at the moment they are found. <strong>Kind</strong> is 1 for a line and 0 for an object. Values are raw.</p>
+<table>
+<thead>
+<tr>
+<th>Crossing</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>131st</td>
+<td>the lower edge of the last opening becomes the kind</td>
+</tr>
+<tr>
+<td>143rd</td>
+<td>the slope that a player's gun found with its last aim (chapter 07) becomes the kind. It counts for the remaining pellets of the same shot</td>
+</tr>
+<tr>
+<td>144th to 147th</td>
+<td>the starting places of the players change, see below</td>
+</tr>
+<tr>
+<td>148th</td>
+<td>the grid's number of columns becomes the kind</td>
+</tr>
+<tr>
+<td>149th</td>
+<td>the grid's origin x becomes the crossing fraction, its origin y the kind</td>
+</tr>
+<tr>
+<td>150th</td>
+<td>the grid's number of rows becomes the crossing fraction</td>
+</tr>
+<tr>
+<td>all others</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<p>The grid values count at once, also for the rest of the current walk, which keeps its cell numbers, its end cell and its guides. They stay until a level is loaded. Then:</p>
+<ul>
+<li>The lists of objects and lines keep their cell <strong>numbers</strong>. A column and row now lead to another number, row × columns + column. Cells outside the new grid contain nothing.</li>
+<li>If an object leaves its list while it is first in it, the object behind it becomes the first object of the cell in which the leaving object's <strong>current position</strong> now lies. If that
+  position is outside the grid, no cell changes. Usually this is the same cell. After such an overflow it can be another one, and the old cell then still starts with the object that left.</li>
+<li>The cell range of each sector (§12) stays as it was worked out.</li>
+<li>The grid on the automap uses the new origin.</li>
+</ul>
+<p>The starting place of a player consists of five 16-bit numbers: x, y, angle, type and options (chapter 03). They matter when a player is reborn. <strong>Low</strong> and <strong>high</strong> are the lower and upper
+16 bits of the crossing fraction, as signed numbers.</p>
+<p>A body that is made at a changed start belongs to the player whose number is the type − 1. If that player isn't in the game, or the type is 0, no body is made. With any other type outside 1 to 4
+the result is undefined.</p>
+<table>
+<thead>
+<tr>
+<th>Crossing</th>
+<th>Player number</th>
+<th>What changes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>145th</td>
+<td>0</td>
+<td>angle = low, type = high, options = kind</td>
+</tr>
+<tr>
+<td></td>
+<td>1</td>
+<td>x = 0</td>
+</tr>
+<tr>
+<td>146th</td>
+<td>1</td>
+<td>type = low, options = high</td>
+</tr>
+<tr>
+<td></td>
+<td>2</td>
+<td>x = kind, y = 0</td>
+</tr>
+<tr>
+<td>147th</td>
+<td>2</td>
+<td>options = low</td>
+</tr>
+<tr>
+<td></td>
+<td>3</td>
+<td>x = high, y = kind, angle = 0</td>
+</tr>
+</tbody>
+</table>
+<p>In the original, a few more values get a memory address, which has no defined value: with the 131st crossing the upper edge of the last opening; with the 144th x and y of player 0;
+with the 145th y and angle of player 1; with the 146th angle and type of player 2; with the 147th type and options of player 3. Leave these unchanged.</p><div class="pager"><a href="04.html">← 04 — Objects and the player&#x27;s movement</a><a href="06.html">06 — Monsters →</a></div></main><footer class="legal"><a href="/imprint/">Imprint</a> · <a href="/privacy/">Privacy</a></footer><script>(()=>{const bs=[...document.querySelectorAll('#theme button')];let t='system';try{t=localStorage.getItem('theme')||'system'}catch(e){}const show=()=>{bs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));if(t==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t};bs.forEach(b=>b.onclick=()=>{t=b.dataset.t;try{t==='system'?localStorage.removeItem('theme'):localStorage.setItem('theme',t)}catch(e){}show()});show()})()</script></body></html>

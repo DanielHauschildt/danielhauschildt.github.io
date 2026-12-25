@@ -1,0 +1,637 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>00 — Words, numbers and how to read this</title><script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script><style>
+@font-face{font-family:Geist;src:url(../fonts/Geist.woff2?v=19f9c92546) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Geist Mono';src:url(../fonts/GeistMono.woff2?v=684ad5b531) format('woff2');font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--bg:#f8f8f6;--ink:#1b1b1b;--soft:#6b6b6b;--line:#e2e2dd;--accent:#1468c8;--mark:#fff3c4;--code:#efefeb}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1a1a1a;--ink:#d8d8d4;--soft:#8d8d88;--line:#333;--accent:#5aa9ff;--mark:#3a3418;--code:#262626}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1a1a1a;--ink:#d8d8d4;--soft:#8d8d88;--line:#333;--accent:#5aa9ff;--mark:#3a3418;--code:#262626}
+:root[data-theme=light]{color-scheme:light}
+#theme{margin-left:auto;display:inline-flex;gap:2px;padding:2px;border-radius:999px;background:color-mix(in srgb,currentColor 10%,transparent);color:var(--soft)}
+#theme button{display:grid;place-items:center;width:28px;height:24px;border:0;border-radius:999px;background:none;color:inherit;cursor:pointer;padding:0;opacity:.75}
+#theme button:hover{opacity:1}#theme button[aria-pressed=true]{background:var(--bg);color:var(--ink);opacity:1;box-shadow:0 0 0 1px var(--line)}
+nav{align-items:center}nav .site{font-weight:700;color:var(--ink)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 19px/1.65 Geist,system-ui,sans-serif;
+  font-feature-settings:"liga","kern";-webkit-font-smoothing:antialiased}
+nav{max-width:46rem;margin:0 auto;padding:22px 24px 0;font-size:15px;display:flex;gap:22px;flex-wrap:wrap}
+nav a{color:var(--soft);text-decoration:none}nav a.on{color:var(--ink);font-weight:700}
+main{max-width:46rem;margin:0 auto;padding:6vh 24px 16vh}
+.wide,nav.wide{max-width:60rem}
+h1{font-size:2em;line-height:1.2;margin:0 0 .4em;letter-spacing:-.01em}
+.sub{font-size:1.15em;color:var(--soft);margin:0 0 .4em}
+.by{font-size:.85em;color:var(--soft);margin:0 0 3em}
+/* backdrop: a picture behind the headline, across the whole window ("backdrop:" in the front matter); the top bar lies on it */
+body{overflow-x:clip}
+#head.hero{margin:-6vh calc(50% - 50vw) 0;padding:0 max(24px,calc(50vw - 23rem + 24px)) 2.2em;color:#fff;min-height:min(74vh,680px);
+  display:flex;flex-direction:column;justify-content:flex-end;
+  background:linear-gradient(to bottom,rgba(8,8,8,.62) 0,rgba(8,8,8,.12) 16%,rgba(8,8,8,.08) 34%,rgba(8,8,8,.72) 62%,rgba(8,8,8,.93) 82%,#0b0b0b 100%),var(--backdrop) center top/cover #0b0b0b}
+#head.hero>*{flex:none}#head.hero .badge{align-self:flex-start}
+#head.hero h1{font-size:2.3em;letter-spacing:-.02em;text-shadow:0 2px 22px rgba(0,0,0,.75)}
+#head.hero .sub{color:#ececE8;text-shadow:0 1px 12px rgba(0,0,0,.7)}#head.hero .by{color:#bdbdb8;margin-bottom:0}
+body:has(#head.hero) nav{position:absolute;left:0;right:0;z-index:3}
+body:has(#head.hero) nav .site{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+body:has(#head.hero) #theme{color:#fff;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+body:has(#head.hero) #theme button{opacity:.9}
+body:has(#head.hero) #theme button[aria-pressed=true]{background:rgba(255,255,255,.92);color:#111;box-shadow:none}
+body:has(#head.hero) main{padding-top:6vh}
+@media(max-width:600px){#head.hero{min-height:78vh;background:linear-gradient(to bottom,rgba(8,8,8,.6) 0,rgba(8,8,8,.15) 12%,rgba(8,8,8,.2) 22%,rgba(8,8,8,.8) 40%,rgba(8,8,8,.93) 70%,#0b0b0b 100%),var(--backdrop) center top/auto 46% no-repeat #0b0b0b}#head.hero h1{font-size:2em}}
+/* the prompt builder: ```prompt in the Markdown */
+.promptbox{margin:1.6em 0;border-radius:12px;background:#141414;color:#e6e6e1;font-size:14px}
+.promptbox select,.promptbox input{font:inherit;color:#fff;background:#2b2b2b;border:1px solid #3a3a3a;border-radius:7px;padding:.28em .6em;max-width:100%}
+.promptbox .pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:11px 14px;background:#1d1d1d;color:#aaa;border-radius:12px 12px 0 0}
+.promptbox .pick input{display:none;flex:1;min-width:12em;border-color:#c96442}.promptbox .pick input.show{display:block}
+.promptbox .st{margin-left:auto;font-size:12.5px;display:flex;gap:.5em;align-items:center;white-space:nowrap}
+.promptbox .st i{width:8px;height:8px;border-radius:50%;background:#d6a400}.promptbox .st.built i{background:#3fbf62}.promptbox .st a{color:#9cc8ff}
+.promptbox pre{margin:0;padding:13px 14px;background:none;color:inherit;font:13px/1.55 'Geist Mono',ui-monospace,monospace;white-space:pre-wrap;border-radius:0}
+.promptbox pre em{font-style:normal;color:#ffb38a}
+.promptbox .act{display:flex;gap:8px;padding:10px 14px;border-top:1px solid #2a2a2a;align-items:center;flex-wrap:wrap;font-size:13px}
+.promptbox .act button,.promptbox .act a{font:inherit;cursor:pointer;background:none;border:1px solid #3a3a3a;color:#ddd;border-radius:7px;padding:.3em .8em;text-decoration:none}
+.promptbox .open{display:inline-flex;border-radius:7px;overflow:hidden;background:#c96442}
+.promptbox .open a{border:0;border-radius:0;background:none;color:#fff;font-weight:600}.promptbox .open a:hover{background:#d97452}
+.promptbox .open label{position:relative;display:grid;place-items:center;width:2em;color:#fff;border-left:1px solid rgba(255,255,255,.35);cursor:pointer}
+.promptbox .open label:hover{background:#d97452}
+.promptbox .open select{position:absolute;inset:0;opacity:0;cursor:pointer;padding:0;border:0}
+.promptbox .act .say{margin-left:auto;font-size:12px;color:#8a8a85}
+.spark{display:inline-block;width:.95em;height:.95em;vertical-align:-.1em;margin-right:.45em;fill:currentColor}
+.parts a.cta{margin-left:auto;background:#c96442;color:#fff;border-radius:999px;padding:.25em 1em;font-weight:600;text-decoration:none}
+.parts a.cta:hover{background:#d97452}
+footer.legal{max-width:46rem;margin:0 auto;padding:0 24px 6vh;font-size:.8em;color:var(--soft)}footer.legal a{color:var(--soft)}
+/* the parts of this article: the text, the recipe, the builds */
+.parts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:15px;margin:0 0 3em;padding:0 0 .9em;border-bottom:1px solid var(--line)}
+.parts .of{color:var(--soft);margin-right:.6em}.parts .of a{color:var(--ink);font-weight:700}
+.parts a.tab{color:var(--soft);padding:.25em .8em;border-radius:999px;text-decoration:none}
+.parts a.tab:hover{color:var(--ink);background:var(--code)}
+.parts a.tab.on{color:var(--bg);background:var(--ink)}
+.parts a.tab small{font-size:.85em;opacity:.7;margin-left:.35em}
+#head.hero+.parts{margin:0 calc(50% - 50vw) 3.4em;padding:0 max(24px,calc(50vw - 23rem + 24px)) 1.3em;background:#0b0b0b;border:0}
+#head.hero+.parts a.tab{color:#c9c9c4}#head.hero+.parts a.tab:hover{color:#fff;background:rgba(255,255,255,.12)}
+#head.hero+.parts a.tab.on{color:#111;background:#fff}
+.badge{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:#e2382b;color:#fff;
+  padding:2px 8px;border-radius:3px;margin-bottom:18px}
+h2{font-size:1.6em;margin:2.8em 0 .6em;line-height:1.25;letter-spacing:-.01em}h3{font-size:1.15em;margin:2.2em 0 .5em;line-height:1.3}
+h2,h3{scroll-margin-top:1.2em}html{scroll-behavior:smooth}
+h4,h5,h6{font-size:1em;margin:1.4em 0 .3em}
+p,ul,ol,table,pre,blockquote,figure{margin:0 0 1.1em}
+ul,ol{padding-left:1.3em}li{margin:.25em 0}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+strong{font-weight:700}
+code{font:.86em 'Geist Mono',ui-monospace,monospace;background:var(--code);padding:.08em .3em;border-radius:3px}
+pre{background:var(--code);padding:14px 16px;border-radius:5px;overflow-x:auto;font-size:.9em;line-height:1.45}pre code{background:none;padding:0}
+blockquote{margin:1.6em 0;padding-left:1.1em;border-left:3px solid #e2382b;font-style:italic;font-size:1.08em}
+blockquote.note{font-style:normal;font-size:.85em;background:var(--mark);border-left-color:#d6a400;padding:.8em 1em}
+blockquote.note p{margin:0 0 .3em}blockquote.note ol{margin:0}
+figure{margin:2em 0}figure img,figure video{display:block;width:100%;height:auto;border-radius:4px;background:#000}
+figure .gamebar{position:relative;height:1.9em;margin-top:6px;border-radius:4px;background:var(--code);overflow:hidden;font-size:.72em;line-height:1.9em;color:var(--ink)}
+figure .gamebar[hidden]{display:none}
+figure .gamebar i{position:absolute;inset:0 auto 0 0;width:0;background:#c96442;opacity:.55;transition:width .2s}
+figure .gamebar span{position:relative;padding:0 .8em}
+figure iframe{display:block;width:100%;aspect-ratio:4/3;border:0;border-radius:4px;background:#000}
+figcaption{font-size:.8em;color:var(--soft);margin-top:.6em;line-height:1.45}
+.big{margin-left:calc(50% - min(30rem,48vw));margin-right:calc(50% - min(30rem,48vw))}
+table{border-collapse:collapse;width:100%;font-size:.9em;line-height:1.45;display:block;overflow-x:auto}
+th{text-align:left;border-bottom:1.5px solid var(--ink);padding:.4em .6em .4em 0;vertical-align:bottom}
+td{border-bottom:1px solid var(--line);padding:.4em .6em .4em 0;vertical-align:top}
+/* contents: a list in the text on small screens, a minimap at the side on wide ones */
+details.toc{font-size:.88em;margin:0 0 2.2em;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.6em 0}
+details.toc summary{cursor:pointer;color:var(--soft)}details.toc ol{list-style:none;padding:0;margin:.6em 0 .2em}
+details.toc li{margin:.3em 0}details.toc li.s{padding-left:1.2em;font-size:.95em}details.toc a{color:var(--ink)}
+#minimap{display:none}
+@media(min-width:1180px){
+#minimap{display:block;position:fixed;top:50%;transform:translateY(-50%);right:max(10px,calc(50% - 30rem - 232px));z-index:5;
+  max-height:86vh;overflow:hidden;padding:8px 6px 8px 10px;border-radius:6px}
+#minimap a{display:flex;align-items:center;justify-content:flex-end;gap:9px;height:17px;color:var(--soft);font-size:12px;line-height:1;
+  white-space:nowrap;text-decoration:none}
+#minimap a span{opacity:0;max-width:180px;overflow:hidden;text-overflow:ellipsis;transition:opacity .15s}
+#minimap a i{flex:none;display:block;width:18px;height:2px;border-radius:1px;background:var(--line);transition:background .15s,width .15s}
+#minimap a.s{height:12px}#minimap a.s i{width:9px}#minimap a.s span{font-size:11px}
+#minimap a.on i{background:#e2382b;width:26px}#minimap a.s.on i{width:15px}#minimap a.on span{color:var(--ink)}
+#minimap a.read i{background:var(--soft)}#minimap a.on i{background:#e2382b}
+#minimap:hover{background:var(--bg);box-shadow:0 0 0 1px var(--line)}#minimap:hover a span{opacity:1}#minimap a:hover{color:var(--ink)}
+}
+@media(min-width:1180px){details.toc{display:none}}
+.todo{background:var(--mark);padding:.5em .8em;border-radius:4px;font-size:.85em}
+.meta{font-size:.85em;color:var(--soft)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px;margin:1em 0 2.5em}
+.card{display:block;color:inherit}.card:hover{text-decoration:none}.card:hover b{color:var(--accent)}
+.card img,.card video{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:4px;background:#000;display:block}
+.card .ph{width:100%;aspect-ratio:4/3;border-radius:4px;background:var(--code);display:grid;place-items:center;color:var(--soft);font-size:.8em}
+.card b{display:block;margin-top:.5em;font-size:.95em}.card span{display:block;font-size:.78em;color:var(--soft);line-height:1.4}
+.pager{display:flex;justify-content:space-between;gap:20px;margin-top:4em;font-size:.9em;border-top:1px solid var(--line);padding-top:1em}
+.buildmd{margin:3em 0 0;border-top:1px solid var(--line)}
+dl.facts{display:grid;grid-template-columns:max-content 1fr;gap:.3em 1.2em;font-size:.9em;margin:0 0 2em}dl.facts dt{color:var(--soft)}dl.facts dd{margin:0}
+</style></head><body><nav><a class="site" href="/">Dr. Ing. Daniel Hauschildt</a><div id="theme" role="group" aria-label="Theme"><button type="button" data-t="system" title="Follow the system" aria-label="Follow the system"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="8" rx="1.2"/><path d="M6 13.5h4M8 11v2.5"/></svg></button><button type="button" data-t="light" title="Light" aria-label="Light"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg></button><button type="button" data-t="dark" title="Dark" aria-label="Dark"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 9.6A5.6 5.6 0 0 1 6.4 2.8a5.6 5.6 0 1 0 6.8 6.8z"/></svg></button></div></nav><main><div class="parts"><span class="of"><a href="../index.html">Can it <s>run</s> generate DOOM?</a></span><a class="tab" href="../index.html">Article</a><a class="tab on" href="../recipe/index.html">Recipe<small>16</small></a><a class="tab" href="../builds/index.html">Builds<small>30</small></a><a class="cta" href="../index.html#build-it-yourself"><svg class="spark" viewBox="0 0 16 16"><path d="M8 0l1.2 5.1L13.7 2.3 10.9 6.8 16 8l-5.1 1.2 2.8 4.5-4.5-2.8L8 16l-1.2-5.1-4.5 2.8 2.8-4.5L0 8l5.1-1.2L2.3 2.3l4.5 2.8z"/></svg>Build your own</a></div><p class="meta"><a href="index.html">The recipe</a> · spec chapter 00 · commit <code>c8753c2</code></p><h1>00 — Words, numbers and how to read this</h1>
+<p>This is a description of how an engine for the Freedoom game files behaves. It says what happens, in which order and with which
+numbers. It doesn't say how to write the program: any structure is fine as long as the results are the same.
+The behavior is that of id Software's DOOM engine, version 1.9, as released under the GPL. Below, "the original" means that engine.</p>
+<p>It contains no game assets. Graphics, sounds, music and levels come from a game file (IWAD) that the player
+supplies: the free Freedoom files (BSD license), or an original <code>DOOM.WAD</code> or <code>DOOM2.WAD</code> that the player owns. The English texts are in <code>../data/texts.json</code>.
+The description is derived from id Software's GPL release and is under GPLv2 (<code>../LICENSE-GPLv2.txt</code>).</p>
+<h2>1. What "correct" means</h2>
+<p>The same player input must lead to exactly the same game state on every tic. So everything that affects the game state must match exactly, including the
+original's mistakes, overflows and roundings. Where the text says "an original mistake that must be kept", keep it.
+Picture and sound must match too, but they never influence the game.</p>
+<p><strong>Order matters.</strong> When a rule lists effects, they happen in that order. If one effect ends a rule early, the later
+ones don't happen. "Nothing happens" means no effect and no random draw.</p>
+<h3>1.1 Exact, exact result, or free</h3>
+<p>Every rule of this description and of a variant is one of three kinds:</p>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>What it means</th>
+<th>Where it applies</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>exact</strong></td>
+<td>the bytes, lines and names themselves are given</td>
+<td>everything that other programs or people exchange with the game: game files, recordings, saved games, the command line, picture and sound files</td>
+</tr>
+<tr>
+<td><strong>exact result, free method</strong></td>
+<td>what comes out must be the same in every possible case, not only in the recordings. How it is worked out doesn't matter</td>
+<td><strong>every rule that isn't marked otherwise</strong></td>
+</tr>
+<tr>
+<td><strong>free</strong></td>
+<td>the builder decides</td>
+<td>only what is called <em>free</em> or <em>undefined</em></td>
+</tr>
+</tbody>
+</table>
+<p><strong>What comes out</strong> is: the game state after every tic, every picture that is shown or written, which sounds start and stop with which volume and direction,
+recordings, saved games, and the messages the player reads. Results count in every case, also where no recording goes: menus, automap,
+intermission and finale.</p>
+<p><strong>What doesn't come out</strong>, and is therefore up to the builder: how values are stored, in which order things are worked out, what is remembered instead of being worked
+out again, and how many things happen at the same time. Numbered steps tell which effect comes before which. Steps may be merged, swapped or left out if no result
+can ever differ. Before you do that, look at four things that are easy to miss:</p>
+<ol>
+<li><strong>Draws.</strong> Their number and order decide all later draws, in both sequences.</li>
+<li><strong>The order of creation</strong> of objects and movers, and the order in which they take their turns.</li>
+<li><strong>Values that a later rule reads:</strong> the results that outlive a rule (§5), and the content of the previous picture (chapter 09).</li>
+<li><strong>Original mistakes,</strong> such as overflows. They count as results.</li>
+</ol>
+<p><strong>These are free:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Subject</th>
+<th>Chapter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>window, size of the window, devices, folders, and where settings are kept</td>
+<td>01 §8.2</td>
+</tr>
+<tr>
+<td>output rate, resampling and smoothing of sounds</td>
+<td>11 §6.2</td>
+</tr>
+<tr>
+<td>the synthesizer that plays the music</td>
+<td>11 §8</td>
+</tr>
+<tr>
+<td>speed, as long as a person can play at 35 tics per second</td>
+<td></td>
+</tr>
+<tr>
+<td>everything called <em>undefined</em></td>
+<td>00 §5</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Why a rule is exact.</strong> Every exact rule is one of two kinds:</p>
+<ul>
+<li><strong>needed</strong>: changing it changes the game: its state, recordings, saved games or anything a later rule of the game reads.</li>
+<li><strong>copied</strong>: changing it changes only pictures or sounds. It is exact so that the game looks and sounds like the original.</li>
+</ul>
+<p>Both kinds are exact here. A variant can make copied rules free without touching the game. These copied rules cost the most speed,
+because they tie each picture to the one before it, or to the order of the game:</p>
+<table>
+<thead>
+<tr>
+<th>Copied rule</th>
+<th>Where</th>
+<th>What it ties together</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The picture isn't cleared. What no rule draws stays, and the status bar and the view border only change what has changed</td>
+<td>10 §0.2, §0.5, §1.2; 09 §5.4, §14.1, §15</td>
+<td>each picture to the one before</td>
+</tr>
+<tr>
+<td>Shadows blur the pixels already on the screen, with a pattern that goes on from picture to picture</td>
+<td>09 §12.1</td>
+<td>each shadow pixel to the pixels and pictures before</td>
+</tr>
+<tr>
+<td>One display sequence for the melt, the face, the intermission and the pitch of sounds</td>
+<td>02 §9, 10 §1.4, 11 §3</td>
+<td>the face to every sound and melt before it</td>
+</tr>
+</tbody>
+</table>
+<h2>2. Numbers</h2>
+<ul>
+<li><strong>Whole numbers</strong> in game rules have 32 bits with a sign and <strong>wrap around</strong> when they overflow. Never use
+  wider numbers or decimals unless a rule says so.</li>
+<li><strong>Division</strong> cuts off toward zero. <strong>Halving</strong> (and "shifting right") rounds down, also for negative values. The
+  text says which one applies; for negative odd numbers they differ.</li>
+<li><strong>Remainder</strong> takes the sign of the number that is divided.</li>
+<li><strong>Fixed-point number</strong>: counts 1/65536ths. Positions, distances, sizes, momentum and missile speeds are
+  fixed-point. <strong>1 unit</strong> = 65536. A size written "64 units" is stored as 64 × 65536. Where a number is meant as stored, the
+  text says <strong>raw</strong>.</li>
+<li><strong>Angle</strong>: an unsigned 32-bit number where a full turn is 2³². 0 is east, 90° (<code>0x40000000</code>) is north. Angles
+  wrap. "Clockwise" lowers the number. An angle difference is unsigned unless the text says signed.</li>
+<li><strong>Along an angle</strong>: the angle without its lowest 19 bits is the table index, 0 to 8191. x is the length times the
+  cosine entry and y the length times the sine entry, each with fixed-point multiplication (chapter 02).</li>
+<li><strong>Symbols</strong>: <em>a</em> ⊗ <em>b</em> and <em>a</em> ⊘ <em>b</em> are fixed-point multiplication and division (chapter 02). ⌊<em>a</em>⌋ is <em>a</em> rounded down, also
+  when negative. The <strong>size</strong> of a number is the number without its sign.</li>
+<li><strong>Distance</strong>: the approximate distance of chapter 02 §6, from x and y only.</li>
+</ul>
+<h2>3. Random numbers</h2>
+<p>There are two sequences that read the same table (chapter 02 §9).</p>
+<ul>
+<li>A <strong>draw</strong> takes the next value, 0 to 255, of the <strong>game</strong> sequence. Its number and order keep recordings in step,
+  so count every draw, even if it only chooses a sound. Chapter text marks the order. Creating any object makes one draw.</li>
+<li>A <strong>display draw</strong> takes the next value of the <strong>display</strong> sequence, for things that never influence the game.</li>
+<li><strong>Roll <em>s<em> × </em>k</em></strong>: one draw, its remainder by <em>s</em>, plus 1, times <em>k</em>.</li>
+<li><strong>Spread <em>n</em></strong>: two draws, (first − second) × 2ⁿ, added with wraparound.</li>
+</ul>
+<h2>4. Time</h2>
+<p>A <strong>tic</strong> is one step of the game, 35 per second. The <strong>game clock</strong> counts all tics since the program started and is never
+reset. The <strong>level clock</strong> counts tics since the level started.</p>
+<h2>5. Glossary</h2>
+<p>Every chapter uses these terms.</p>
+<p><strong>Objects</strong></p>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>object</td>
+<td>anything in the level that isn't part of the map: players, monsters, missiles, items, decorations, puffs</td>
+</tr>
+<tr>
+<td>type</td>
+<td>one of the 137 kinds of object in <a href="../recipe/data/things.html"><code>things.json</code></a></td>
+</tr>
+<tr>
+<td>state</td>
+<td>one of the 967 animation steps in <a href="../recipe/data/states.html"><code>states.json</code></a>. It shows one picture for its duration, then the next state follows. Duration −1 means forever. State 0 ("none") removes the object</td>
+</tr>
+<tr>
+<td>action</td>
+<td>an effect that runs when an object or weapon <strong>enters</strong> a state. <a href="../recipe/data/states.html"><code>states.json</code></a> gives its label</td>
+</tr>
+<tr>
+<td>x, y, z</td>
+<td>position of the center; z is the height of its <strong>bottom</strong></td>
+</tr>
+<tr>
+<td>radius, height</td>
+<td>size. The radius is half the side of a square, not of a circle</td>
+</tr>
+<tr>
+<td>momentum x, y, z</td>
+<td>movement per tic</td>
+</tr>
+<tr>
+<td>floor below, ceiling above</td>
+<td>the heights between which the object stands. They are stored per object and updated only when a rule says so</td>
+</tr>
+<tr>
+<td>health</td>
+<td>remaining health of the object</td>
+</tr>
+<tr>
+<td>flags</td>
+<td>yes/no properties, in <a href="../recipe/data/flags.html"><code>flags.json</code></a></td>
+</tr>
+<tr>
+<td>target</td>
+<td>whom it is after; for a missile, who fired it</td>
+</tr>
+<tr>
+<td>second target</td>
+<td>another object that two monsters and the homing missile remember</td>
+</tr>
+<tr>
+<td>loyalty</td>
+<td>how long a monster refuses to change its target</td>
+</tr>
+<tr>
+<td>reaction time</td>
+<td>delay before it acts</td>
+</tr>
+<tr>
+<td>walking direction</td>
+<td>0 to 7, or 8 for none (chapter 06 §0.2)</td>
+</tr>
+<tr>
+<td>step count</td>
+<td>steps left before a monster picks a new direction</td>
+</tr>
+<tr>
+<td>next player</td>
+<td>the player number a monster checks next, 0 to 3</td>
+</tr>
+<tr>
+<td>mover</td>
+<td>something that works each tic without being an object: a moving door, floor, ceiling or lift, or a changing light</td>
+</tr>
+<tr>
+<td>order of creation</td>
+<td>objects and movers take their turn each tic in the order in which they were created. A new one comes last. Chapter 04 §1.2 says when its first turn is</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Players</strong></p>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>player</td>
+<td>one of up to four players, numbered 0 to 3. The player's <strong>body</strong> is an object</td>
+</tr>
+<tr>
+<td>local player</td>
+<td>the player who sits at this computer. Input, status bar, messages and hearing belong to this player</td>
+</tr>
+<tr>
+<td>viewed player</td>
+<td>the player whose view is shown. Usually, but not always, the local player</td>
+</tr>
+<tr>
+<td>player's health</td>
+<td>a value of its own besides the body's health. It is never below 0; the body's can be</td>
+</tr>
+<tr>
+<td>command</td>
+<td>a player's input for one tic: forward, sideways, turn, buttons</td>
+</tr>
+<tr>
+<td>weapon picture, flash picture</td>
+<td>the two pictures of the weapon in front of the view. Each has a state, a remaining duration and a position</td>
+</tr>
+<tr>
+<td>carried weapon, next weapon</td>
+<td>the weapon in hand, and the one being changed to</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Map</strong></p>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>line</td>
+<td>a map line (linedef). Its <strong>front</strong> is on the right when you look from its first to its second point</td>
+</tr>
+<tr>
+<td>side</td>
+<td>the wall textures on one side of a line</td>
+</tr>
+<tr>
+<td>sector</td>
+<td>an area with one floor, ceiling and light</td>
+</tr>
+<tr>
+<td>subsector</td>
+<td>a convex piece of a sector, from the map file</td>
+</tr>
+<tr>
+<td>opening</td>
+<td>the vertical gap between the two sectors of a line: from the higher floor to the lower ceiling</td>
+</tr>
+<tr>
+<td>cell</td>
+<td>one square of the blockmap, 128 × 128 units. (The texts also say "cell" for the ammo of the plasma rifle and BFG)</td>
+</tr>
+<tr>
+<td>neighbor</td>
+<td>a sector on the other side of a two-sided line</td>
+</tr>
+<tr>
+<td>line special, sector special</td>
+<td>the number in the map that says what a line or sector does (chapter 08)</td>
+</tr>
+<tr>
+<td>tag</td>
+<td>the number that connects a line to sectors</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The game</strong></p>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>edition</td>
+<td>what the game files contain: shareware, registered, retail (The Ultimate Doom) or Doom II (chapter 16)</td>
+</tr>
+<tr>
+<td>version</td>
+<td>which release of the program is meant, such as 1.9 (chapter 16)</td>
+</tr>
+<tr>
+<td>network game</td>
+<td>a yes/no property of the running game that switches on the rules for several players (chapter 01)</td>
+</tr>
+<tr>
+<td>deathmatch</td>
+<td>mode 1, or mode 2 in which items come back. 0 is cooperative</td>
+</tr>
+<tr>
+<td>recording</td>
+<td>a demo: the commands of all players for every tic</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Fatal error</strong> means: the program ends with a message on the standard error output and an exit status other than 0. The settings
+file isn't written. A recording that is being made is still written.</p>
+<p><strong>Making and playing recordings.</strong> "While recording" means that a recording is being made, "playback" that one is played.</p>
+<p><strong>Undefined</strong> means that any result is allowed, as long as the program goes on.</p>
+<p><strong>Results that outlive a rule.</strong> A few rules leave a value behind that a later, unrelated rule reads:</p>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>last opening</td>
+<td>the opening that was looked at last (chapter 05)</td>
+</tr>
+<tr>
+<td>last shot range</td>
+<td>the range used by the last aim or shot of anyone</td>
+</tr>
+<tr>
+<td>last aimed object</td>
+<td>the object found by the last aim, or none</td>
+</tr>
+<tr>
+<td>touched lines</td>
+<td>the special lines touched by the last position check, in order, and their count</td>
+</tr>
+<tr>
+<td>player on ground</td>
+<td>whether the player handled last stood on the ground</td>
+</tr>
+</tbody>
+</table>
+<h2>6. Data files (<code>../data/*.json</code>)</h2>
+<p>The order of the entries matters, because maps, recordings, saved games and patches refer to numbers.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../recipe/data/things.html"><code>things.json</code></a></td>
+<td>137 object types: size, speed, health, flags, sounds, and the states they enter. Sizes and missile speeds are raw fixed-point; monster speed is in whole units</td>
+</tr>
+<tr>
+<td><a href="../recipe/data/states.html"><code>states.json</code></a></td>
+<td>967 states: sprite, picture ("frame", 0 = A), full brightness, duration, action, next state</td>
+</tr>
+<tr>
+<td><a href="../recipe/data/weapons.html"><code>weapons.json</code></a></td>
+<td>9 weapons: ammo and states</td>
+</tr>
+<tr>
+<td><a href="../recipe/data/flags.html"><code>flags.json</code></a></td>
+<td>the value of each flag. Several flags add up</td>
+</tr>
+<tr>
+<td><a href="../recipe/data/sprites.html"><code>sprites.json</code></a></td>
+<td>138 sprite names of four letters</td>
+</tr>
+<tr>
+<td><a href="../recipe/data/sounds.html"><code>sounds.json</code></a>, <a href="../recipe/data/music.html"><code>music.json</code></a></td>
+<td>sound and music names. The file's lump is <code>DS</code> + name, or <code>D_</code> + name</td>
+</tr>
+<tr>
+<td><a href="../recipe/data/sine.html"><code>sine.json</code></a> (10240), <a href="../recipe/data/tangent.html"><code>tangent.json</code></a> (4096), <a href="../recipe/data/arctangent.html"><code>arctangent.json</code></a> (2049)</td>
+<td>tables for angles. Cosine of index <em>i</em> is sine entry <em>i</em> + 2048</td>
+</tr>
+<tr>
+<td><a href="../recipe/data/random.html"><code>random.json</code></a></td>
+<td>the 256 random values</td>
+</tr>
+<tr>
+<td><a href="../recipe/data/switches.html"><code>switches.json</code></a>, <a href="../recipe/data/animations.html"><code>animations.json</code></a></td>
+<td>switch textures, and animated floors and walls</td>
+</tr>
+<tr>
+<td><a href="../recipe/data/texts.html"><code>texts.json</code></a></td>
+<td>all English texts, with a plain key each</td>
+</tr>
+<tr>
+<td><a href="../recipe/data/gamma.html"><code>gamma.json</code></a></td>
+<td>5 brightness curves of 256 values, for the display</td>
+</tr>
+</tbody>
+</table>
+<p>Use the angle tables as they are. Calculated sines differ in the last digits.</p>
+<h2>7. Chapters</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Subject</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td>start, tics, commands, input, game flow, settings, cheats, multiplayer</td>
+</tr>
+<tr>
+<td>02</td>
+<td>fixed-point math, angles, distance, random numbers</td>
+</tr>
+<tr>
+<td>03</td>
+<td>game files, maps, textures, sprites, colors</td>
+</tr>
+<tr>
+<td>04</td>
+<td>objects, states, creation, physics, the player's movement</td>
+</tr>
+<tr>
+<td>05</td>
+<td>collision, sliding, shots, sight, blasts, crushing</td>
+</tr>
+<tr>
+<td>06</td>
+<td>monsters</td>
+</tr>
+<tr>
+<td>07</td>
+<td>weapons, items, damage, death</td>
+</tr>
+<tr>
+<td>08</td>
+<td>doors, floors, lifts, lights, switches, teleports</td>
+</tr>
+<tr>
+<td>09</td>
+<td>the 3D picture</td>
+</tr>
+<tr>
+<td>10</td>
+<td>status bar, messages, automap, menus, intermission, finale</td>
+</tr>
+<tr>
+<td>11</td>
+<td>sound and music</td>
+</tr>
+<tr>
+<td>12</td>
+<td>recordings and saved games</td>
+</tr>
+<tr>
+<td>13</td>
+<td>what exactly is the target, decisions, order of reading</td>
+</tr>
+<tr>
+<td>15</td>
+<td>patches inside game files</td>
+</tr>
+<tr>
+<td>16</td>
+<td>differences between game versions</td>
+</tr>
+</tbody>
+</table><div class="pager"><span></span><a href="01.html">01 — Game loop: start, tics, commands, game flow →</a></div></main><footer class="legal"><a href="/imprint/">Imprint</a> · <a href="/privacy/">Privacy</a></footer><script>(()=>{const bs=[...document.querySelectorAll('#theme button')];let t='system';try{t=localStorage.getItem('theme')||'system'}catch(e){}const show=()=>{bs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));if(t==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t};bs.forEach(b=>b.onclick=()=>{t=b.dataset.t;try{t==='system'?localStorage.removeItem('theme'):localStorage.setItem('theme',t)}catch(e){}show()});show()})()</script></body></html>

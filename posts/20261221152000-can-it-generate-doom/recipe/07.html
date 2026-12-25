@@ -1,0 +1,1242 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>07 — Weapons, items, damage and death</title><script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script><style>
+@font-face{font-family:Geist;src:url(../fonts/Geist.woff2?v=19f9c92546) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Geist Mono';src:url(../fonts/GeistMono.woff2?v=684ad5b531) format('woff2');font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--bg:#f8f8f6;--ink:#1b1b1b;--soft:#6b6b6b;--line:#e2e2dd;--accent:#1468c8;--mark:#fff3c4;--code:#efefeb}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1a1a1a;--ink:#d8d8d4;--soft:#8d8d88;--line:#333;--accent:#5aa9ff;--mark:#3a3418;--code:#262626}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1a1a1a;--ink:#d8d8d4;--soft:#8d8d88;--line:#333;--accent:#5aa9ff;--mark:#3a3418;--code:#262626}
+:root[data-theme=light]{color-scheme:light}
+#theme{margin-left:auto;display:inline-flex;gap:2px;padding:2px;border-radius:999px;background:color-mix(in srgb,currentColor 10%,transparent);color:var(--soft)}
+#theme button{display:grid;place-items:center;width:28px;height:24px;border:0;border-radius:999px;background:none;color:inherit;cursor:pointer;padding:0;opacity:.75}
+#theme button:hover{opacity:1}#theme button[aria-pressed=true]{background:var(--bg);color:var(--ink);opacity:1;box-shadow:0 0 0 1px var(--line)}
+nav{align-items:center}nav .site{font-weight:700;color:var(--ink)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 19px/1.65 Geist,system-ui,sans-serif;
+  font-feature-settings:"liga","kern";-webkit-font-smoothing:antialiased}
+nav{max-width:46rem;margin:0 auto;padding:22px 24px 0;font-size:15px;display:flex;gap:22px;flex-wrap:wrap}
+nav a{color:var(--soft);text-decoration:none}nav a.on{color:var(--ink);font-weight:700}
+main{max-width:46rem;margin:0 auto;padding:6vh 24px 16vh}
+.wide,nav.wide{max-width:60rem}
+h1{font-size:2em;line-height:1.2;margin:0 0 .4em;letter-spacing:-.01em}
+.sub{font-size:1.15em;color:var(--soft);margin:0 0 .4em}
+.by{font-size:.85em;color:var(--soft);margin:0 0 3em}
+/* backdrop: a picture behind the headline, across the whole window ("backdrop:" in the front matter); the top bar lies on it */
+body{overflow-x:clip}
+#head.hero{margin:-6vh calc(50% - 50vw) 0;padding:0 max(24px,calc(50vw - 23rem + 24px)) 2.2em;color:#fff;min-height:min(74vh,680px);
+  display:flex;flex-direction:column;justify-content:flex-end;
+  background:linear-gradient(to bottom,rgba(8,8,8,.62) 0,rgba(8,8,8,.12) 16%,rgba(8,8,8,.08) 34%,rgba(8,8,8,.72) 62%,rgba(8,8,8,.93) 82%,#0b0b0b 100%),var(--backdrop) center top/cover #0b0b0b}
+#head.hero>*{flex:none}#head.hero .badge{align-self:flex-start}
+#head.hero h1{font-size:2.3em;letter-spacing:-.02em;text-shadow:0 2px 22px rgba(0,0,0,.75)}
+#head.hero .sub{color:#ececE8;text-shadow:0 1px 12px rgba(0,0,0,.7)}#head.hero .by{color:#bdbdb8;margin-bottom:0}
+body:has(#head.hero) nav{position:absolute;left:0;right:0;z-index:3}
+body:has(#head.hero) nav .site{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+body:has(#head.hero) #theme{color:#fff;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+body:has(#head.hero) #theme button{opacity:.9}
+body:has(#head.hero) #theme button[aria-pressed=true]{background:rgba(255,255,255,.92);color:#111;box-shadow:none}
+body:has(#head.hero) main{padding-top:6vh}
+@media(max-width:600px){#head.hero{min-height:78vh;background:linear-gradient(to bottom,rgba(8,8,8,.6) 0,rgba(8,8,8,.15) 12%,rgba(8,8,8,.2) 22%,rgba(8,8,8,.8) 40%,rgba(8,8,8,.93) 70%,#0b0b0b 100%),var(--backdrop) center top/auto 46% no-repeat #0b0b0b}#head.hero h1{font-size:2em}}
+/* the prompt builder: ```prompt in the Markdown */
+.promptbox{margin:1.6em 0;border-radius:12px;background:#141414;color:#e6e6e1;font-size:14px}
+.promptbox select,.promptbox input{font:inherit;color:#fff;background:#2b2b2b;border:1px solid #3a3a3a;border-radius:7px;padding:.28em .6em;max-width:100%}
+.promptbox .pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:11px 14px;background:#1d1d1d;color:#aaa;border-radius:12px 12px 0 0}
+.promptbox .pick input{display:none;flex:1;min-width:12em;border-color:#c96442}.promptbox .pick input.show{display:block}
+.promptbox .st{margin-left:auto;font-size:12.5px;display:flex;gap:.5em;align-items:center;white-space:nowrap}
+.promptbox .st i{width:8px;height:8px;border-radius:50%;background:#d6a400}.promptbox .st.built i{background:#3fbf62}.promptbox .st a{color:#9cc8ff}
+.promptbox pre{margin:0;padding:13px 14px;background:none;color:inherit;font:13px/1.55 'Geist Mono',ui-monospace,monospace;white-space:pre-wrap;border-radius:0}
+.promptbox pre em{font-style:normal;color:#ffb38a}
+.promptbox .act{display:flex;gap:8px;padding:10px 14px;border-top:1px solid #2a2a2a;align-items:center;flex-wrap:wrap;font-size:13px}
+.promptbox .act button,.promptbox .act a{font:inherit;cursor:pointer;background:none;border:1px solid #3a3a3a;color:#ddd;border-radius:7px;padding:.3em .8em;text-decoration:none}
+.promptbox .open{display:inline-flex;border-radius:7px;overflow:hidden;background:#c96442}
+.promptbox .open a{border:0;border-radius:0;background:none;color:#fff;font-weight:600}.promptbox .open a:hover{background:#d97452}
+.promptbox .open label{position:relative;display:grid;place-items:center;width:2em;color:#fff;border-left:1px solid rgba(255,255,255,.35);cursor:pointer}
+.promptbox .open label:hover{background:#d97452}
+.promptbox .open select{position:absolute;inset:0;opacity:0;cursor:pointer;padding:0;border:0}
+.promptbox .act .say{margin-left:auto;font-size:12px;color:#8a8a85}
+.spark{display:inline-block;width:.95em;height:.95em;vertical-align:-.1em;margin-right:.45em;fill:currentColor}
+.parts a.cta{margin-left:auto;background:#c96442;color:#fff;border-radius:999px;padding:.25em 1em;font-weight:600;text-decoration:none}
+.parts a.cta:hover{background:#d97452}
+footer.legal{max-width:46rem;margin:0 auto;padding:0 24px 6vh;font-size:.8em;color:var(--soft)}footer.legal a{color:var(--soft)}
+/* the parts of this article: the text, the recipe, the builds */
+.parts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:15px;margin:0 0 3em;padding:0 0 .9em;border-bottom:1px solid var(--line)}
+.parts .of{color:var(--soft);margin-right:.6em}.parts .of a{color:var(--ink);font-weight:700}
+.parts a.tab{color:var(--soft);padding:.25em .8em;border-radius:999px;text-decoration:none}
+.parts a.tab:hover{color:var(--ink);background:var(--code)}
+.parts a.tab.on{color:var(--bg);background:var(--ink)}
+.parts a.tab small{font-size:.85em;opacity:.7;margin-left:.35em}
+#head.hero+.parts{margin:0 calc(50% - 50vw) 3.4em;padding:0 max(24px,calc(50vw - 23rem + 24px)) 1.3em;background:#0b0b0b;border:0}
+#head.hero+.parts a.tab{color:#c9c9c4}#head.hero+.parts a.tab:hover{color:#fff;background:rgba(255,255,255,.12)}
+#head.hero+.parts a.tab.on{color:#111;background:#fff}
+.badge{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:#e2382b;color:#fff;
+  padding:2px 8px;border-radius:3px;margin-bottom:18px}
+h2{font-size:1.6em;margin:2.8em 0 .6em;line-height:1.25;letter-spacing:-.01em}h3{font-size:1.15em;margin:2.2em 0 .5em;line-height:1.3}
+h2,h3{scroll-margin-top:1.2em}html{scroll-behavior:smooth}
+h4,h5,h6{font-size:1em;margin:1.4em 0 .3em}
+p,ul,ol,table,pre,blockquote,figure{margin:0 0 1.1em}
+ul,ol{padding-left:1.3em}li{margin:.25em 0}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+strong{font-weight:700}
+code{font:.86em 'Geist Mono',ui-monospace,monospace;background:var(--code);padding:.08em .3em;border-radius:3px}
+pre{background:var(--code);padding:14px 16px;border-radius:5px;overflow-x:auto;font-size:.9em;line-height:1.45}pre code{background:none;padding:0}
+blockquote{margin:1.6em 0;padding-left:1.1em;border-left:3px solid #e2382b;font-style:italic;font-size:1.08em}
+blockquote.note{font-style:normal;font-size:.85em;background:var(--mark);border-left-color:#d6a400;padding:.8em 1em}
+blockquote.note p{margin:0 0 .3em}blockquote.note ol{margin:0}
+figure{margin:2em 0}figure img,figure video{display:block;width:100%;height:auto;border-radius:4px;background:#000}
+figure .gamebar{position:relative;height:1.9em;margin-top:6px;border-radius:4px;background:var(--code);overflow:hidden;font-size:.72em;line-height:1.9em;color:var(--ink)}
+figure .gamebar[hidden]{display:none}
+figure .gamebar i{position:absolute;inset:0 auto 0 0;width:0;background:#c96442;opacity:.55;transition:width .2s}
+figure .gamebar span{position:relative;padding:0 .8em}
+figure iframe{display:block;width:100%;aspect-ratio:4/3;border:0;border-radius:4px;background:#000}
+figcaption{font-size:.8em;color:var(--soft);margin-top:.6em;line-height:1.45}
+.big{margin-left:calc(50% - min(30rem,48vw));margin-right:calc(50% - min(30rem,48vw))}
+table{border-collapse:collapse;width:100%;font-size:.9em;line-height:1.45;display:block;overflow-x:auto}
+th{text-align:left;border-bottom:1.5px solid var(--ink);padding:.4em .6em .4em 0;vertical-align:bottom}
+td{border-bottom:1px solid var(--line);padding:.4em .6em .4em 0;vertical-align:top}
+/* contents: a list in the text on small screens, a minimap at the side on wide ones */
+details.toc{font-size:.88em;margin:0 0 2.2em;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.6em 0}
+details.toc summary{cursor:pointer;color:var(--soft)}details.toc ol{list-style:none;padding:0;margin:.6em 0 .2em}
+details.toc li{margin:.3em 0}details.toc li.s{padding-left:1.2em;font-size:.95em}details.toc a{color:var(--ink)}
+#minimap{display:none}
+@media(min-width:1180px){
+#minimap{display:block;position:fixed;top:50%;transform:translateY(-50%);right:max(10px,calc(50% - 30rem - 232px));z-index:5;
+  max-height:86vh;overflow:hidden;padding:8px 6px 8px 10px;border-radius:6px}
+#minimap a{display:flex;align-items:center;justify-content:flex-end;gap:9px;height:17px;color:var(--soft);font-size:12px;line-height:1;
+  white-space:nowrap;text-decoration:none}
+#minimap a span{opacity:0;max-width:180px;overflow:hidden;text-overflow:ellipsis;transition:opacity .15s}
+#minimap a i{flex:none;display:block;width:18px;height:2px;border-radius:1px;background:var(--line);transition:background .15s,width .15s}
+#minimap a.s{height:12px}#minimap a.s i{width:9px}#minimap a.s span{font-size:11px}
+#minimap a.on i{background:#e2382b;width:26px}#minimap a.s.on i{width:15px}#minimap a.on span{color:var(--ink)}
+#minimap a.read i{background:var(--soft)}#minimap a.on i{background:#e2382b}
+#minimap:hover{background:var(--bg);box-shadow:0 0 0 1px var(--line)}#minimap:hover a span{opacity:1}#minimap a:hover{color:var(--ink)}
+}
+@media(min-width:1180px){details.toc{display:none}}
+.todo{background:var(--mark);padding:.5em .8em;border-radius:4px;font-size:.85em}
+.meta{font-size:.85em;color:var(--soft)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px;margin:1em 0 2.5em}
+.card{display:block;color:inherit}.card:hover{text-decoration:none}.card:hover b{color:var(--accent)}
+.card img,.card video{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:4px;background:#000;display:block}
+.card .ph{width:100%;aspect-ratio:4/3;border-radius:4px;background:var(--code);display:grid;place-items:center;color:var(--soft);font-size:.8em}
+.card b{display:block;margin-top:.5em;font-size:.95em}.card span{display:block;font-size:.78em;color:var(--soft);line-height:1.4}
+.pager{display:flex;justify-content:space-between;gap:20px;margin-top:4em;font-size:.9em;border-top:1px solid var(--line);padding-top:1em}
+.buildmd{margin:3em 0 0;border-top:1px solid var(--line)}
+dl.facts{display:grid;grid-template-columns:max-content 1fr;gap:.3em 1.2em;font-size:.9em;margin:0 0 2em}dl.facts dt{color:var(--soft)}dl.facts dd{margin:0}
+</style></head><body><nav><a class="site" href="/">Dr. Ing. Daniel Hauschildt</a><div id="theme" role="group" aria-label="Theme"><button type="button" data-t="system" title="Follow the system" aria-label="Follow the system"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="8" rx="1.2"/><path d="M6 13.5h4M8 11v2.5"/></svg></button><button type="button" data-t="light" title="Light" aria-label="Light"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg></button><button type="button" data-t="dark" title="Dark" aria-label="Dark"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 9.6A5.6 5.6 0 0 1 6.4 2.8a5.6 5.6 0 1 0 6.8 6.8z"/></svg></button></div></nav><main><div class="parts"><span class="of"><a href="../index.html">Can it <s>run</s> generate DOOM?</a></span><a class="tab" href="../index.html">Article</a><a class="tab on" href="../recipe/index.html">Recipe<small>16</small></a><a class="tab" href="../builds/index.html">Builds<small>30</small></a><a class="cta" href="../index.html#build-it-yourself"><svg class="spark" viewBox="0 0 16 16"><path d="M8 0l1.2 5.1L13.7 2.3 10.9 6.8 16 8l-5.1 1.2 2.8 4.5-4.5-2.8L8 16l-1.2-5.1-4.5 2.8 2.8-4.5L0 8l5.1-1.2L2.3 2.3l4.5 2.8z"/></svg>Build your own</a></div><p class="meta"><a href="index.html">The recipe</a> · spec chapter 07 · commit <code>c8753c2</code></p><h1>07 — Weapons, items, damage and death</h1>
+<p>How a player's weapons are raised, fired and changed, what items give, and what happens when something is hurt or
+killed. Terms, draws, <em>roll</em> and <em>spread</em> are in chapter 00.</p>
+<p>Weapons and their states are in <code>../data/weapons.json</code>, states in <code>../data/states.json</code>. A state can name an <em>action</em>. §10 lists every
+weapon action and the rule that it stands for.</p>
+<h2>0. Basics</h2>
+<h3>0.1 Weapons</h3>
+<table>
+<thead>
+<tr>
+<th>Number</th>
+<th>Weapon</th>
+<th>Ammo</th>
+<th>Used per shot</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>fist</td>
+<td>none</td>
+<td>–</td>
+</tr>
+<tr>
+<td>1</td>
+<td>pistol</td>
+<td>bullets</td>
+<td>1</td>
+</tr>
+<tr>
+<td>2</td>
+<td>shotgun</td>
+<td>shells</td>
+<td>1</td>
+</tr>
+<tr>
+<td>3</td>
+<td>chaingun</td>
+<td>bullets</td>
+<td>1</td>
+</tr>
+<tr>
+<td>4</td>
+<td>rocket launcher</td>
+<td>rockets</td>
+<td>1</td>
+</tr>
+<tr>
+<td>5</td>
+<td>plasma rifle</td>
+<td>cells</td>
+<td>1</td>
+</tr>
+<tr>
+<td>6</td>
+<td>BFG</td>
+<td>cells</td>
+<td>40</td>
+</tr>
+<tr>
+<td>7</td>
+<td>chainsaw</td>
+<td>none</td>
+<td>–</td>
+</tr>
+<tr>
+<td>8</td>
+<td>super shotgun</td>
+<td>shells</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<p>Next weapon 10 means "none". Each weapon has a raise, lower, ready, fire and flash state. The fist and chainsaw have no flash.</p>
+<h3>0.2 Ammo</h3>
+<table>
+<thead>
+<tr>
+<th>Number</th>
+<th>Ammo</th>
+<th>Maximum</th>
+<th>With backpack</th>
+<th>One load</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>bullets</td>
+<td>200</td>
+<td>400</td>
+<td>10</td>
+</tr>
+<tr>
+<td>1</td>
+<td>shells</td>
+<td>50</td>
+<td>100</td>
+<td>4</td>
+</tr>
+<tr>
+<td>2</td>
+<td>cells</td>
+<td>300</td>
+<td>600</td>
+<td>20</td>
+</tr>
+<tr>
+<td>3</td>
+<td>rockets</td>
+<td>50</td>
+<td>100</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>Every player has maximums of their own. They start with the third column.</p>
+<h3>0.3 Words used here</h3>
+<ul>
+<li><strong>Body</strong>: the object of a player. Health is kept twice, for the player and for the body. Each rule says which one it uses.</li>
+<li><strong>Pickup flash</strong> and <strong>red flash</strong>: the two counters that color the picture (chapter 10). They run down by 1 per tic (chapter 04).</li>
+<li><strong>Cause</strong> and <strong>attacker</strong> (§6): the cause is the object that did the hitting, such as a missile. The attacker is who gets the blame.
+  Either can be missing.</li>
+<li><strong>Dropped</strong>: an item left behind by a monster. It has the flag dropped.</li>
+<li><strong>Weapon noise</strong>: unless stated otherwise, weapon sounds come from the player's body.</li>
+</ul>
+<h2>1. The two pictures</h2>
+<p>A player has a weapon picture and a flash picture. Each has a state or is empty, a remaining duration, and a position x, y in
+fixed-point screen pixels. A larger y is lower on the screen. Chapter 09 draws them, but their y and durations also decide when
+the player can shoot, so they must match exactly.</p>
+<h3>1.1 Entering a state</h3>
+<ol>
+<li>If the state is 0 ("none"), the picture becomes empty. Its remaining duration and position keep their values. Done.</li>
+<li>The picture takes the state and its duration.</li>
+<li>If the state's x offset is not 0, the picture's x and y become the state's x and y offsets, in whole pixels. No state in the
+   tables has an offset, but a patch can add one (chapter 15).</li>
+<li>The state's action runs, if it has one. If the picture is empty afterwards, done.</li>
+<li>If the picture's remaining duration is now 0, it enters the state that follows <strong>the state it has now</strong>, from step 1.</li>
+</ol>
+<p>An action can make the same picture enter another state, with all the effects of that state. Steps 4 and 5 look at the
+picture as the action left it. In this they differ from objects (chapter 04).</p>
+<h3>1.2 Each tic</h3>
+<p>Once in every tic of the player, also when dead (chapter 04 says at which point), this happens for the weapon picture and after that for the flash picture: If it is not empty
+and its remaining duration is not −1, lower the duration by 1. If it is now 0, enter the state that follows.</p>
+<p>After both, the flash picture takes over x and y of the weapon picture.</p>
+<p>So a flash that starts while the weapon picture has its turn already loses its first tic in the same tic.</p>
+<h3>1.3 When a player enters a level</h3>
+<p>Both pictures become empty; their remaining durations and positions keep their values. The next weapon becomes the carried weapon, and the weapon is raised (§2.1).</p>
+<h2>2. Handling a weapon</h2>
+<p>Choosing a weapon with the keys only sets the next weapon (chapter 04). The change itself happens by these rules.</p>
+<h3>2.1 Raising</h3>
+<p><strong>Bringing up a weapon:</strong></p>
+<ol>
+<li>If the next weapon is none, it becomes the carried weapon.</li>
+<li>If the next weapon is the chainsaw, play <code>sawup</code>.</li>
+<li>The next weapon becomes none. The picture's y becomes 128; its x stays.</li>
+<li>The weapon picture enters the raise state of the weapon that was next.</li>
+</ol>
+<p><strong>In each raise state</strong> y goes down by 6. If it is still above 32, that is all. Otherwise it becomes exactly 32 and the picture enters the
+ready state of the <strong>carried</strong> weapon, which has its effect at once (§2.3).</p>
+<p>Raising takes 16 steps. The first is part of bringing up the weapon.</p>
+<h3>2.2 Lowering</h3>
+<p>In each lower state y goes up by 6. If it is now less than 128, that is all. Otherwise:</p>
+<ol>
+<li>If the player's life is "dead", y becomes 128 and stays there. Done.</li>
+<li>If the player's health is 0, the picture becomes empty. Done.</li>
+<li>The next weapon becomes the carried weapon, and it is brought up (§2.1), in the same tic.</li>
+</ol>
+<p>Lowering starts from the current y, which includes the bob (§2.3), and takes its first step on entering the lower state.
+How long a change takes therefore depends on how fast the player was moving.</p>
+<h3>2.3 Ready</h3>
+<p>On entering a ready state:</p>
+<ol>
+<li>If the body is in state <code>player attack 1</code> or <code>player attack 2</code>, it enters state <code>player</code>.</li>
+<li>If the carried weapon is the chainsaw and the picture is in state <code>chainsaw ready</code> (not <code>chainsaw ready 2</code>), play <code>sawidl</code>.</li>
+<li>If there is a next weapon, or the player's health is 0: enter the lower state of the carried weapon. Done.</li>
+<li>If the fire button is pressed in this tic's command, and either it was not marked as held or the carried weapon is neither the
+   rocket launcher nor the BFG: mark it as held and fire (§2.4). Done, even if there was not enough ammo.</li>
+<li>If the fire button is not pressed, mark it as not held.</li>
+<li>Bob the weapon. Let <em>a</em> be the remainder of 128 × level clock by 8192. Then x = 1 + bob × cosine of table index <em>a</em>, and y = 32 + bob × sine
+   of table index <em>a</em>, where 4096 is first subtracted from <em>a</em> if it is 4096 or more. The 1 and 32 are whole pixels, the multiplications are
+   fixed-point, and the bob is the one calculated earlier in this tic (chapter 04). So y is never less than 32.</li>
+</ol>
+<p>While the weapon attacks, x and y keep their last values.</p>
+<p>Most ready states last 1 tic. The two of the chainsaw last 4 tics each, so it reacts to the buttons only every 4 tics and hums every 8.</p>
+<h3>2.4 Firing</h3>
+<ol>
+<li>Check the ammo (§2.5). If there is not enough, done.</li>
+<li>The body enters <code>player attack 1</code>.</li>
+<li>The weapon picture enters the fire state of the carried weapon. If that state has an action, the shot happens now.</li>
+<li>The shot is heard by monsters (chapter 06 §1), with the player's body as the shooter. This is the same for the fist and the chainsaw.</li>
+</ol>
+<h3>2.5 Checking the ammo</h3>
+<p>There is enough if the weapon needs no ammo, or if the player has at least the number used per shot (§0.1). Otherwise a new next
+weapon is chosen, the first in this list that qualifies:</p>
+<table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Weapon</th>
+<th>Condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>plasma rifle</td>
+<td>owned, more than 0 cells, not the shareware game</td>
+</tr>
+<tr>
+<td>2</td>
+<td>super shotgun</td>
+<td>owned, more than <strong>2</strong> shells, Doom II only</td>
+</tr>
+<tr>
+<td>3</td>
+<td>chaingun</td>
+<td>owned, more than 0 bullets</td>
+</tr>
+<tr>
+<td>4</td>
+<td>shotgun</td>
+<td>owned, more than 0 shells</td>
+</tr>
+<tr>
+<td>5</td>
+<td>pistol</td>
+<td>more than 0 bullets; <strong>it need not be owned</strong></td>
+</tr>
+<tr>
+<td>6</td>
+<td>chainsaw</td>
+<td>owned</td>
+</tr>
+<tr>
+<td>7</td>
+<td>rocket launcher</td>
+<td>owned, more than 0 rockets</td>
+</tr>
+<tr>
+<td>8</td>
+<td>BFG</td>
+<td>owned, more than <strong>40</strong> cells, not the shareware game</td>
+</tr>
+<tr>
+<td>9</td>
+<td>fist</td>
+<td>always</td>
+</tr>
+</tbody>
+</table>
+<p>Then the weapon picture enters the lower state of the carried weapon. The limits for the super shotgun and BFG are one higher than
+needed, an original mistake that must be kept. This choice replaces a next weapon that was already set.</p>
+<h3>2.6 Keeping on firing</h3>
+<p>When an attack is over, the weapon checks for another shot:</p>
+<ul>
+<li>If the fire button is pressed in this tic's command, there is no next weapon, and the player's health is not 0: the count of shots fired without a
+  pause goes up by 1, and the weapon fires (§2.4).</li>
+<li>Otherwise that count becomes 0, and the ammo is checked (§2.5). If there is not enough, the weapon is lowered.</li>
+</ul>
+<p>This is also how the rocket launcher and BFG go on firing while the button is held.</p>
+<h3>2.7 Muzzle flash</h3>
+<p>The flash states set the player's extra light to 1 or 2, and the last one, <code>flash end</code>, sets it to 0. It only makes the picture brighter
+(chapter 09).</p>
+<p><strong>Showing the flash</strong> on its own, as the rocket launcher and BFG do before the shot: the body enters <code>player attack 2</code>, then the flash picture
+enters the flash state of the carried weapon.</p>
+<h2>3. Attacks</h2>
+<h3>3.1 Aiming bullets</h3>
+<p>Aim (chapter 05) from the player's body over 1024 units along its own angle. If that finds nothing, aim again
+at its angle + <code>0x04000000</code> (5.625°), and if that finds nothing either, at its angle − <code>0x04000000</code>. The vertical slope of the last aim made is used, and it is 0 if
+nothing was found. Only the slope is used: the bullets still fly along the body's own angle. Aiming makes no draws.</p>
+<h3>3.2 One bullet</h3>
+<p>Its damage is roll 3 × 5. An inaccurate bullet then adds spread 18 to the body's angle. It is fired over 2048 units with
+the slope from §3.1 (chapter 05). So the damage is drawn <strong>before</strong> the spread, unlike for monsters.</p>
+<h3>3.3 Pistol, shotguns and chaingun</h3>
+<p>In this order:</p>
+<ol>
+<li>Play the sound.</li>
+<li>Chaingun only: if there are no bullets left, stop here.</li>
+<li>The body enters <code>player attack 2</code>.</li>
+<li>The ammo goes down by the number used per shot.</li>
+<li>The flash picture enters the flash state.</li>
+<li>Aim once (§3.1), then fire the bullets one after the other. Each has all its effects before the next one makes its draws.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Weapon</th>
+<th>Sound</th>
+<th>Flash</th>
+<th>Bullets</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pistol</td>
+<td><code>pistol</code></td>
+<td>the weapon's flash state</td>
+<td>1; accurate if the count of shots without a pause is 0</td>
+</tr>
+<tr>
+<td>Shotgun</td>
+<td><code>shotgn</code></td>
+<td>the weapon's flash state</td>
+<td>7, all inaccurate</td>
+</tr>
+<tr>
+<td>Super shotgun</td>
+<td><code>dshtgn</code></td>
+<td>the weapon's flash state</td>
+<td>20, see below</td>
+</tr>
+<tr>
+<td>Chaingun</td>
+<td><code>pistol</code></td>
+<td><code>chaingun flash 1</code> from <code>chaingun fire 1</code>, <code>chaingun flash 2</code> from <code>chaingun fire 2</code></td>
+<td>1; accurate if the count of shots without a pause is 0</td>
+</tr>
+</tbody>
+</table>
+<p>The chaingun fires twice for each check of the trigger, and the count changes only with that check. So both first bullets are accurate.
+With a single bullet left, the second shot is only heard.</p>
+<p><strong>Super shotgun bullet:</strong> damage roll 3 × 5; then the body's angle plus spread 19; then the slope plus spread 5 (raw). That makes 5 draws
+before the bullet is fired over 2048 units.</p>
+<p><strong>Super shotgun reload.</strong> In this order the states check the ammo (§2.5), play <code>dbopn</code>, play <code>dbload</code>, and play <code>dbcls</code>. Right after
+<code>dbcls</code>, the weapon already checks for another shot (§2.6). With the button held it therefore fires again at once. Only otherwise does it
+go on to its last state, where it checks once more.
+With too few shells the weapon goes down in the middle of reloading.</p>
+<h3>3.4 Fist</h3>
+<ol>
+<li>Damage is roll 10 × 2. With berserk (power not 0) it is multiplied by 10.</li>
+<li>Add spread 18 to the body's angle.</li>
+<li>Aim along this angle over 64 units, then strike along it with the slope found, over the same range and with this damage, by the rule for bullets (chapter 05).</li>
+<li>If the aim found an object: play <code>punch</code>, then turn the body to face exactly the angle to that object.</li>
+</ol>
+<p>Step 4 depends on the aim only, not on what the blow hit.</p>
+<h3>3.5 Chainsaw</h3>
+<ol>
+<li>Damage is roll 10 × 2. Berserk doesn't change it.</li>
+<li>Add spread 18 to the body's angle.</li>
+<li>Aim and strike as with the fist, but over 64 units <strong>plus raw 1</strong>. Because of this the puffs on a wall have sparks (chapter 04, puffs).</li>
+<li>If the aim found nothing: play <code>sawful</code>. Done.</li>
+<li>Play <code>sawhit</code>.</li>
+<li>
+<p>Turn the body. Let <em>D</em> be the angle to the object minus the body's angle, unsigned:</p>
+<table>
+<thead>
+<tr>
+<th><em>D</em></th>
+<th>New angle of the body</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>above 180° and below <code>0xFCCCCCCD</code></td>
+<td>angle to the object + <code>0x030C30C3</code></td>
+</tr>
+<tr>
+<td><code>0xFCCCCCCD</code> or more</td>
+<td>own angle − <code>0x03333333</code></td>
+</tr>
+<tr>
+<td>180° or less, and above <code>0x03333333</code></td>
+<td>angle to the object − <code>0x030C30C3</code></td>
+</tr>
+<tr>
+<td><code>0x03333333</code> or less, also 0</td>
+<td>own angle + <code>0x03333333</code></td>
+</tr>
+</tbody>
+</table>
+<p>The steps are about 4.5° and 4.29°, so the saw swings from side to side around its victim.
+7. The body gets the flag just attacked. At the start of the player's next turn it drags them forward (chapter 04).</p>
+</li>
+</ol>
+<h3>3.6 Rocket launcher, plasma rifle and BFG</h3>
+<p>Launching a missile for a player includes its own aiming; chapter 04 describes it, with its draws.</p>
+<ul>
+<li><strong>Rocket launcher:</strong> first it shows the flash (§2.7). In its next state it uses 1 rocket, then launches a rocket.</li>
+<li><strong>Plasma rifle:</strong> uses 1 cell. One draw decides the flash: even is <code>plasma rifle flash 1</code>, odd is the state after it in the table. Then it launches a plasma shot.</li>
+<li><strong>BFG:</strong> first it plays <code>bfg</code>, then in its next state it shows the flash (§2.7). In the state after that it uses 40 cells, then launches a BFG shot.</li>
+</ul>
+<h3>3.7 BFG rays</h3>
+<p>In its third burst state, the BFG shot sends out 40 rays, <em>i</em> = 0 to 39. For each ray:</p>
+<ol>
+<li>Aim over 1024 units <strong>from the shooter</strong>, wherever the shooter is now, along the shot's angle − 45° + <em>i</em> × <code>0x01999999</code>.</li>
+<li>If nothing is found, go to the next ray.</li>
+<li>Create a BFG hit at the x and y of the object found, at its z plus a quarter of its height, rounded down.</li>
+<li>Make 15 draws. The damage is the sum of (draw, remainder by 8) + 1 over all of them.</li>
+<li>Deal the damage (§6) with the shooter as both cause and attacker.</li>
+</ol>
+<p>Several rays can hit the same object. A dead shooter still counts, and the rays then start at the corpse. If the shot has no shooter, which can happen after
+loading a saved game, the rays start as if from an object at x 0, y 0, z 0 with height 0, and the damage has no cause and no attacker.</p>
+<h3>3.8 Rate of fire</h3>
+<p>These follow from the states. <em>First shot</em> is the number of tics after the attack begins, <em>repeat</em> the number of tics between two
+attacks with the button held.</p>
+<table>
+<thead>
+<tr>
+<th>Weapon</th>
+<th>First shot</th>
+<th>Repeat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fist</td>
+<td>4</td>
+<td>17</td>
+</tr>
+<tr>
+<td>Pistol</td>
+<td>4</td>
+<td>14</td>
+</tr>
+<tr>
+<td>Shotgun</td>
+<td>3</td>
+<td>37</td>
+</tr>
+<tr>
+<td>Super shotgun</td>
+<td>3</td>
+<td>51</td>
+</tr>
+<tr>
+<td>Chaingun</td>
+<td>0, then 4</td>
+<td>8, for 2 shots</td>
+</tr>
+<tr>
+<td>Rocket launcher</td>
+<td>8</td>
+<td>20</td>
+</tr>
+<tr>
+<td>Plasma rifle</td>
+<td>0</td>
+<td>3</td>
+</tr>
+<tr>
+<td>BFG</td>
+<td>30</td>
+<td>40</td>
+</tr>
+<tr>
+<td>Chainsaw</td>
+<td>0, then 4</td>
+<td>8, for 2 attacks</td>
+</tr>
+</tbody>
+</table>
+<p>If the plasma rifle's button isn't held, it needs another 20 tics before it is ready.</p>
+<h2>4. Getting things</h2>
+<p>Each rule here either succeeds or is refused. What that means for the item is in §5.</p>
+<h3>4.1 Ammo</h3>
+<p>Ammo is given in loads (§0.2). <em>Half a load</em> is half that number, rounded down: 5 bullets, and 0 rockets.</p>
+<ol>
+<li>Refused if the weapon concerned uses no ammo, or if the player has exactly the maximum.</li>
+<li>On the easiest skill and on nightmare, the amount is doubled.</li>
+<li>The player gets the amount, up to the maximum. This counts as a success even if most of it is lost.</li>
+<li>If the player had <strong>none</strong> of this ammo before, the next weapon can change:</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Ammo</th>
+<th>Carried weapon</th>
+<th>Next weapon</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>bullets</td>
+<td>fist</td>
+<td>chaingun if owned, otherwise pistol</td>
+</tr>
+<tr>
+<td>shells</td>
+<td>fist or pistol</td>
+<td>shotgun if owned</td>
+</tr>
+<tr>
+<td>cells</td>
+<td>fist or pistol</td>
+<td>plasma rifle if owned</td>
+</tr>
+<tr>
+<td>rockets</td>
+<td>fist</td>
+<td>rocket launcher if owned</td>
+</tr>
+</tbody>
+</table>
+<p>In all other cases the next weapon stays as it is. Shells never lead to the super shotgun.</p>
+<h3>4.2 Weapons</h3>
+<p><strong>Placed weapon in a network game, unless it is deathmatch 2.</strong> The weapon stays for the others, so this is always refused in
+the end. If the player already owns it, nothing happens. Otherwise, in this order: the pickup flash goes up by 6, the player owns the weapon, gets 5 loads of its ammo in
+deathmatch or 2 in cooperative play (§4.1), and it becomes the next weapon. If it is the local player, <code>wpnup</code> is heard at full volume.
+There is no message.</p>
+<p><strong>In every other case</strong>, also for dropped weapons:</p>
+<ol>
+<li>If the weapon uses ammo, give 1 load if it was dropped, otherwise 2 loads (§4.1).</li>
+<li>If the player doesn't own the weapon, they now do, and it becomes the next weapon, even if step 1 chose another one.</li>
+<li>It is a success if the weapon was new or step 1 succeeded.</li>
+</ol>
+<h3>4.3 Health, armor, keys and powers</h3>
+<ul>
+<li><strong>Health:</strong> refused if the player's health is 100 or more. Otherwise it goes up by the amount, to at most 100, and the body's health is set to the same value.</li>
+<li><strong>Armor of class 1 or 2:</strong> refused if the player has at least 100 × class armor points. Otherwise the player gets this class and exactly 100 × class points.</li>
+<li><strong>Key:</strong> if the player doesn't have it yet, the pickup flash is <strong>set</strong> to 6 and the player has the key.</li>
+<li><strong>Powers:</strong> each has a counter; it is active while that is not 0. Chapter 04 runs the counters each tic.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Power</th>
+<th>Effect of getting it</th>
+<th>Refused</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>invulnerability</td>
+<td>counter becomes 1050</td>
+<td>never</td>
+</tr>
+<tr>
+<td>partial invisibility</td>
+<td>counter becomes 2100, and the body becomes shadowed</td>
+<td>never</td>
+</tr>
+<tr>
+<td>light visor</td>
+<td>counter becomes 4200</td>
+<td>never</td>
+</tr>
+<tr>
+<td>radiation suit</td>
+<td>counter becomes 2100</td>
+<td>never</td>
+</tr>
+<tr>
+<td>berserk</td>
+<td>gives 100 health by the rule above (it doesn't matter if that is refused), then the counter becomes 1</td>
+<td>never</td>
+</tr>
+<tr>
+<td>computer map</td>
+<td>counter becomes 1</td>
+<td>if it is not 0</td>
+</tr>
+</tbody>
+</table>
+<p>Getting a power again starts its full time anew. It is not added.</p>
+<h2>5. Items</h2>
+<h3>5.1 Touching an item</h3>
+<p>Chapter 05 says when an object that picks up items touches one. Then:</p>
+<ol>
+<li>If the item's z minus the toucher's z is more than the toucher's height, or less than −8 units, nothing happens.</li>
+<li>If the toucher's own health is 0 or less, nothing happens. This is for a corpse that slides over items.</li>
+<li>The item has its effect (§5.2). If it is refused, done: the item stays, without message, flash or sound.</li>
+<li>The player gets the message.</li>
+<li>If the item has the flag counts as item, the player's items go up by 1.</li>
+<li>The item is removed. Chapter 04 says which ones come back.</li>
+<li>The pickup flash goes up by 6.</li>
+<li>If it is the local player, the sound is heard at full volume.</li>
+</ol>
+<h3>5.2 What each item does</h3>
+<p>The item's current <strong>sprite</strong> decides, not its type. The table names the type that has this sprite in the unpatched data files; each
+type here has a sprite of its own. A pickup with any other sprite is a fatal error. The text names are the ones that a patch uses
+(chapter 15).</p>
+<table>
+<thead>
+<tr>
+<th>Item (thing number)</th>
+<th>Effect</th>
+<th>Text</th>
+<th>Sound</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>green armor (2018)</td>
+<td>armor of class 1</td>
+<td>GOTARMOR</td>
+<td><code>itemup</code></td>
+</tr>
+<tr>
+<td>blue armor (2019)</td>
+<td>armor of class 2</td>
+<td>GOTMEGA</td>
+<td><code>itemup</code></td>
+</tr>
+<tr>
+<td>health bonus (2014)</td>
+<td>health + 1, at most 200; the body's health becomes the same. Never refused</td>
+<td>GOTHTHBONUS</td>
+<td><code>itemup</code></td>
+</tr>
+<tr>
+<td>armor bonus (2015)</td>
+<td>armor points + 1, at most 200; armor class 0 becomes 1. Never refused</td>
+<td>GOTARMBONUS</td>
+<td><code>itemup</code></td>
+</tr>
+<tr>
+<td>soulsphere (2013)</td>
+<td>health + 100, at most 200; the body's health becomes the same. Never refused</td>
+<td>GOTSUPER</td>
+<td><code>getpow</code></td>
+</tr>
+<tr>
+<td>megasphere (83)</td>
+<td>refused outside Doom II. Health and the body's health become 200, then armor of class 2 (it doesn't matter if that is refused)</td>
+<td>GOTMSPHERE</td>
+<td><code>getpow</code></td>
+</tr>
+<tr>
+<td>blue keycard (5)</td>
+<td>blue card, see below</td>
+<td>GOTBLUECARD</td>
+<td><code>itemup</code></td>
+</tr>
+<tr>
+<td>yellow keycard (6)</td>
+<td>yellow card</td>
+<td>GOTYELWCARD</td>
+<td><code>itemup</code></td>
+</tr>
+<tr>
+<td>red keycard (13)</td>
+<td>red card</td>
+<td>GOTREDCARD</td>
+<td><code>itemup</code></td>
+</tr>
+<tr>
+<td>blue skull key (40)</td>
+<td>blue skull</td>
+<td>GOTBLUESKUL</td>
+<td><code>itemup</code></td>
+</tr>
+<tr>
+<td>yellow skull key (39)</td>
+<td>yellow skull</td>
+<td>GOTYELWSKUL</td>
+<td><code>itemup</code></td>
+</tr>
+<tr>
+<td>red skull key (38)</td>
+<td>red skull</td>
+<td>GOTREDSKULL</td>
+<td><code>itemup</code></td>
+</tr>
+<tr>
+<td>stimpack (2011)</td>
+<td>10 health</td>
+<td>GOTSTIM</td>
+<td><code>itemup</code></td>
+</tr>
+<tr>
+<td>medikit (2012)</td>
+<td>25 health</td>
+<td>GOTMEDINEED if the player's health is below 25 <strong>after</strong> healing, otherwise GOTMEDIKIT</td>
+<td><code>itemup</code></td>
+</tr>
+<tr>
+<td>invulnerability (2022)</td>
+<td>the power</td>
+<td>GOTINVUL</td>
+<td><code>getpow</code></td>
+</tr>
+<tr>
+<td>berserk pack (2023)</td>
+<td>the power; then, unless the carried weapon is the fist, the fist becomes the next weapon</td>
+<td>GOTBERSERK</td>
+<td><code>getpow</code></td>
+</tr>
+<tr>
+<td>partial invisibility (2024)</td>
+<td>the power</td>
+<td>GOTINVIS</td>
+<td><code>getpow</code></td>
+</tr>
+<tr>
+<td>radiation suit (2025)</td>
+<td>the power</td>
+<td>GOTSUIT</td>
+<td><code>getpow</code></td>
+</tr>
+<tr>
+<td>computer map (2026)</td>
+<td>the power</td>
+<td>GOTMAP</td>
+<td><code>getpow</code></td>
+</tr>
+<tr>
+<td>light visor (2045)</td>
+<td>the power</td>
+<td>GOTVISOR</td>
+<td><code>getpow</code></td>
+</tr>
+<tr>
+<td>clip (2007)</td>
+<td>1 load of bullets; half a load if dropped</td>
+<td>GOTCLIP</td>
+<td><code>itemup</code></td>
+</tr>
+<tr>
+<td>box of bullets (2048)</td>
+<td>5 loads of bullets</td>
+<td>GOTCLIPBOX</td>
+<td><code>itemup</code></td>
+</tr>
+<tr>
+<td>rocket pickup (2010)</td>
+<td>1 load of rockets</td>
+<td>GOTROCKET</td>
+<td><code>itemup</code></td>
+</tr>
+<tr>
+<td>box of rockets (2046)</td>
+<td>5 loads of rockets</td>
+<td>GOTROCKBOX</td>
+<td><code>itemup</code></td>
+</tr>
+<tr>
+<td>energy cell (2047)</td>
+<td>1 load of cells</td>
+<td>GOTCELL</td>
+<td><code>itemup</code></td>
+</tr>
+<tr>
+<td>cell pack (17)</td>
+<td>5 loads of cells</td>
+<td>GOTCELLBOX</td>
+<td><code>itemup</code></td>
+</tr>
+<tr>
+<td>shells (2008)</td>
+<td>1 load of shells</td>
+<td>GOTSHELLS</td>
+<td><code>itemup</code></td>
+</tr>
+<tr>
+<td>box of shells (2049)</td>
+<td>5 loads of shells</td>
+<td>GOTSHELLBOX</td>
+<td><code>itemup</code></td>
+</tr>
+<tr>
+<td>backpack (8)</td>
+<td>if the player has no backpack: all four maximums double and the player has one. Then always 1 load of bullets, shells, cells and rockets, in this order. Never refused</td>
+<td>GOTBACKPACK</td>
+<td><code>itemup</code></td>
+</tr>
+<tr>
+<td>BFG pickup (2006)</td>
+<td>the weapon, always as placed</td>
+<td>GOTBFG9000</td>
+<td><code>wpnup</code></td>
+</tr>
+<tr>
+<td>chaingun pickup (2002)</td>
+<td>the weapon, as placed or dropped</td>
+<td>GOTCHAINGUN</td>
+<td><code>wpnup</code></td>
+</tr>
+<tr>
+<td>chainsaw pickup (2005)</td>
+<td>the weapon, always as placed</td>
+<td>GOTCHAINSAW</td>
+<td><code>wpnup</code></td>
+</tr>
+<tr>
+<td>rocket launcher pickup (2003)</td>
+<td>the weapon, always as placed</td>
+<td>GOTLAUNCHER</td>
+<td><code>wpnup</code></td>
+</tr>
+<tr>
+<td>plasma rifle pickup (2004)</td>
+<td>the weapon, always as placed</td>
+<td>GOTPLASMA</td>
+<td><code>wpnup</code></td>
+</tr>
+<tr>
+<td>shotgun pickup (2001)</td>
+<td>the weapon, as placed or dropped</td>
+<td>GOTSHOTGUN</td>
+<td><code>wpnup</code></td>
+</tr>
+<tr>
+<td>super shotgun pickup (82)</td>
+<td>the weapon, as placed or dropped</td>
+<td>GOTSHOTGUN2</td>
+<td><code>wpnup</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Keys.</strong> The message comes only if the player doesn't have the key yet. Then the player gets the key (§4.3). In a network game that is
+all: the key stays, and there is no sound and no further flash. Otherwise steps 5 to 8 of §5.1 follow, also for a key that the player already has.</p>
+<p>The GOTMEDINEED text can never appear, because healing by 25 leaves at least 25. This is an original mistake that must be kept.</p>
+<p>In version 1.2 the items with <code>getpow</code> play <code>itemup</code> instead (chapter 16).</p>
+<h3>5.3 Texts</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>English text</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GOTARMOR</td>
+<td>"Picked up the armor."</td>
+</tr>
+<tr>
+<td>GOTMEGA</td>
+<td>"Picked up the MegaArmor!"</td>
+</tr>
+<tr>
+<td>GOTHTHBONUS</td>
+<td>"Picked up a health bonus."</td>
+</tr>
+<tr>
+<td>GOTARMBONUS</td>
+<td>"Picked up an armor bonus."</td>
+</tr>
+<tr>
+<td>GOTSTIM</td>
+<td>"Picked up a stimpack."</td>
+</tr>
+<tr>
+<td>GOTMEDINEED</td>
+<td>"Picked up a medikit that you REALLY need!"</td>
+</tr>
+<tr>
+<td>GOTMEDIKIT</td>
+<td>"Picked up a medikit."</td>
+</tr>
+<tr>
+<td>GOTSUPER</td>
+<td>"Supercharge!"</td>
+</tr>
+<tr>
+<td>GOTBLUECARD</td>
+<td>"Picked up a blue keycard."</td>
+</tr>
+<tr>
+<td>GOTYELWCARD</td>
+<td>"Picked up a yellow keycard."</td>
+</tr>
+<tr>
+<td>GOTREDCARD</td>
+<td>"Picked up a red keycard."</td>
+</tr>
+<tr>
+<td>GOTBLUESKUL</td>
+<td>"Picked up a blue skull key."</td>
+</tr>
+<tr>
+<td>GOTYELWSKUL</td>
+<td>"Picked up a yellow skull key."</td>
+</tr>
+<tr>
+<td>GOTREDSKULL</td>
+<td>"Picked up a red skull key."</td>
+</tr>
+<tr>
+<td>GOTINVUL</td>
+<td>"Invulnerability!"</td>
+</tr>
+<tr>
+<td>GOTBERSERK</td>
+<td>"Berserk!"</td>
+</tr>
+<tr>
+<td>GOTINVIS</td>
+<td>"Partial Invisibility"</td>
+</tr>
+<tr>
+<td>GOTSUIT</td>
+<td>"Radiation Shielding Suit"</td>
+</tr>
+<tr>
+<td>GOTMAP</td>
+<td>"Computer Area Map"</td>
+</tr>
+<tr>
+<td>GOTVISOR</td>
+<td>"Light Amplification Visor"</td>
+</tr>
+<tr>
+<td>GOTMSPHERE</td>
+<td>"MegaSphere!"</td>
+</tr>
+<tr>
+<td>GOTCLIP</td>
+<td>"Picked up a clip."</td>
+</tr>
+<tr>
+<td>GOTCLIPBOX</td>
+<td>"Picked up a box of bullets."</td>
+</tr>
+<tr>
+<td>GOTROCKET</td>
+<td>"Picked up a rocket."</td>
+</tr>
+<tr>
+<td>GOTROCKBOX</td>
+<td>"Picked up a box of rockets."</td>
+</tr>
+<tr>
+<td>GOTCELL</td>
+<td>"Picked up an energy cell."</td>
+</tr>
+<tr>
+<td>GOTCELLBOX</td>
+<td>"Picked up an energy cell pack."</td>
+</tr>
+<tr>
+<td>GOTSHELLS</td>
+<td>"Picked up 4 shotgun shells."</td>
+</tr>
+<tr>
+<td>GOTSHELLBOX</td>
+<td>"Picked up a box of shotgun shells."</td>
+</tr>
+<tr>
+<td>GOTBACKPACK</td>
+<td>"Picked up a backpack full of ammo!"</td>
+</tr>
+<tr>
+<td>GOTBFG9000</td>
+<td>"You got the BFG9000!  Oh, yes." (two spaces)</td>
+</tr>
+<tr>
+<td>GOTCHAINGUN</td>
+<td>"You got the chaingun!"</td>
+</tr>
+<tr>
+<td>GOTCHAINSAW</td>
+<td>"A chainsaw!  Find some meat!" (two spaces)</td>
+</tr>
+<tr>
+<td>GOTLAUNCHER</td>
+<td>"You got the rocket launcher!"</td>
+</tr>
+<tr>
+<td>GOTPLASMA</td>
+<td>"You got the plasma gun!"</td>
+</tr>
+<tr>
+<td>GOTSHOTGUN</td>
+<td>"You got the shotgun!"</td>
+</tr>
+<tr>
+<td>GOTSHOTGUN2</td>
+<td>"You got the super shotgun!"</td>
+</tr>
+</tbody>
+</table>
+<h2>6. Dealing damage</h2>
+<p>Every kind of damage follows this rule. It has a victim, an amount, and perhaps a cause and an attacker (§0.3). For a claw they are the same monster. For slime and
+crushers both are missing. The victim is an object. If it belongs to a player, "the player" below means that player.</p>
+<ol>
+<li>If the victim doesn't have the flag shootable, or its own health is 0 or less, nothing happens.</li>
+<li>If it is charging, its momentum x, y and z become 0. It is still marked as charging.</li>
+<li>If it belongs to a player and the skill is the easiest, the amount is halved.</li>
+<li>It is pushed (§6.1).</li>
+<li>If it belongs to a player, the player's part follows (§6.2). It can end the rule.</li>
+<li>The victim's own health goes down by the amount. It can go far below 0. If it is now 0 or less, the victim dies (§7). Done.</li>
+<li><strong>Pain.</strong> Always make one draw. If it is less than the pain chance of the victim's type and the victim is not charging, it gets the flag just hurt and enters its
+   pain state.</li>
+<li>Its reaction time becomes 0. So a player who has just teleported can move again after being hurt.</li>
+<li><strong>Revenge.</strong> If its loyalty is 0 or it is an arch-vile, and there is an attacker that is neither the victim itself nor an arch-vile: the attacker becomes the victim's target, and its
+   loyalty becomes 100. If the victim is now exactly in the first state of its type and its type has a see-state, it enters that state.</li>
+</ol>
+<p>Steps 7 to 9 hold for every kind of object, also for players and barrels. An idle player who feels no pain thus enters <code>player chase 1</code>.
+A monster in its <em>second</em> idle state gets the target but doesn't enter its see-state here. A killing blow never changes the target, so a
+barrel blames its explosion only on someone who hurt it before without destroying it.</p>
+<p>Before version 1.5 the attacker in step 9 may be the victim itself (chapter 16).</p>
+<h3>6.1 Push</h3>
+<p>There is a push only if there is a cause, the victim doesn't have the flag no clipping, and the attacker is not a player whose carried weapon is
+the chainsaw at this moment. That holds for anything the attacker does: if a player changes to the chainsaw while their rocket is flying, the rocket doesn't push.</p>
+<ul>
+<li><strong>Strength</strong> = amount × 8192 × 100 ÷ the mass of the victim's type. The product has 32 bits and wraps around; the division
+  cuts off toward zero. For amounts of 2622 and more the product overflows, and a push can go the wrong way. An amount of 10000 gives
+  −397934592 before the division. An original mistake that must be kept.</li>
+<li><strong>Direction</strong> is the angle from the cause to the victim.</li>
+<li><strong>Falling forward.</strong> If the amount is less than 40, <strong>and</strong> more than the victim's own health, <strong>and</strong> the victim's z is more than 64 units above
+  the cause's z, make one draw. If it is odd, turn the direction by 180° and multiply the strength by 4. If one of the three conditions fails, there is no draw.</li>
+</ul>
+<p>The strength along the direction is added to the victim's momentum x and y.</p>
+<h3>6.2 The player's part</h3>
+<ol>
+<li>If the victim stands in a sector with sector special 11 and the amount is at least the victim's own health, the amount becomes that health − 1.</li>
+<li>If the amount is less than 1000 and the player has the cheat "cannot be hurt" or invulnerability, the whole rule ends here. The push has already happened.</li>
+<li><strong>Armor.</strong> If the armor class is not 0, the armor absorbs a third of the amount for class 1, and half of it for any other class, rounded down. If the armor points are no more
+   than that, it absorbs only as much as there are points, and the class becomes 0. The absorbed part is taken from the points and from the amount.</li>
+<li>The player's health goes down by the rest, but not below 0.</li>
+<li>The player remembers the attacker, also if there is none.</li>
+<li>The red flash goes up by the rest, to at most 100.</li>
+</ol>
+<p>The rest is the amount for step 6 of §6.</p>
+<h2>7. Death</h2>
+<p>In this order:</p>
+<ol>
+<li>The victim loses the flags shootable, floats and charging. Unless it is a lost soul, it also loses no gravity. It gets the flags corpse and
+   crosses ledges. Its height is divided by 4, rounded down.</li>
+<li><strong>Credit.</strong><ul>
+<li>If the attacker belongs to a player: that player's kills go up by 1 if the victim has the flag counts as kill. If the victim belongs to a player, the
+   attacking player's <em>frags</em> against the victim's player number go up by 1, also for suicide.</li>
+<li>Otherwise, in a single-player game, player 0's kills go up by 1 if the victim counts as a kill, whoever or whatever killed it. In a
+   network game nobody gets it.</li>
+</ul>
+</li>
+<li><strong>If the victim belongs to a player:</strong><ul>
+<li>If there is no attacker at all, the player's frags against themselves go up by 1.</li>
+<li>The victim is no longer solid, and the player's life becomes "dead".</li>
+<li>The weapon picture enters the lower state of the carried weapon, which takes its first step at once.</li>
+<li>If it is the local player and the automap is open, it closes.</li>
+</ul>
+</li>
+<li>If the victim's own health is less than minus the health of its type, and the type has a gib state, it enters that. Otherwise it enters its death
+   state. The state's action runs now.</li>
+<li>One draw, remainder by 4, is subtracted from the remaining duration. If the result is less than 1 it becomes 1, also if the duration was endless (−1).</li>
+<li><strong>Drops.</strong> A zombieman and an SS soldier leave a clip, a shotgun guy a shotgun pickup, and a chaingunner a chaingun pickup. It is created at the
+   victim's x and y on the floor, and gets the flag dropped. Nothing drops in Chex Quest (chapter 16).</li>
+</ol>
+<p><em>Frags</em> are four counts per player, one for each player number (chapter 10 shows them).</p>
+<p>Some first death states have an action that comes before the draw in step 5. Most important is the Icon of Sin, whose death explosions make many draws (chapter 06 §8).</p>
+<h2>8. Easy to get wrong</h2>
+<ol>
+<li>The weapon's y decides when a change is finished, and the bob is part of it.</li>
+<li>Actions can change the state of the same picture; continue from the new state (§1.1).</li>
+<li>The chaingun makes its sound even without ammo.</li>
+<li>The player's bullets draw damage first, then spread. Monsters do it the other way round.</li>
+<li>BFG rays start at the shooter but use the angle of the shot.</li>
+<li>Invulnerability doesn't stop the push. Damage of 1000 or more kills even an invulnerable player.</li>
+<li>The pain draw is made for every survivor, even if it can't feel pain.</li>
+<li>Refused ammo depends on "exactly the maximum", so one missing bullet makes a whole box disappear.</li>
+<li>The player's health stops at 0, the body's doesn't. The gib rule uses the body's.</li>
+</ol>
+<h2>10. Which action name means which rule</h2>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>weapon ready</code></td>
+<td>§2.3</td>
+</tr>
+<tr>
+<td><code>raise weapon</code></td>
+<td>§2.1, in each raise state</td>
+</tr>
+<tr>
+<td><code>lower weapon</code></td>
+<td>§2.2</td>
+</tr>
+<tr>
+<td><code>refire</code></td>
+<td>§2.6</td>
+</tr>
+<tr>
+<td><code>check reload</code></td>
+<td>§2.5</td>
+</tr>
+<tr>
+<td><code>gun flash</code></td>
+<td>§2.7 showing the flash</td>
+</tr>
+<tr>
+<td><code>light off</code>, <code>light 1</code>, <code>light 2</code></td>
+<td>§2.7, extra light 0, 1, 2</td>
+</tr>
+<tr>
+<td><code>punch</code></td>
+<td>§3.4</td>
+</tr>
+<tr>
+<td><code>saw</code></td>
+<td>§3.5</td>
+</tr>
+<tr>
+<td><code>fire pistol</code>, <code>fire shotgun</code>, <code>fire super shotgun</code>, <code>fire chaingun</code></td>
+<td>§3.3</td>
+</tr>
+<tr>
+<td><code>open super shotgun</code>, <code>load super shotgun</code></td>
+<td>§3.3 reload: play <code>dbopn</code>, <code>dbload</code></td>
+</tr>
+<tr>
+<td><code>close super shotgun</code></td>
+<td>§3.3 reload: play <code>dbcls</code>, then §2.6</td>
+</tr>
+<tr>
+<td><code>fire rocket</code>, <code>fire plasma</code></td>
+<td>§3.6: use ammo and launch</td>
+</tr>
+<tr>
+<td><code>BFG charge sound</code></td>
+<td>§3.6: play <code>bfg</code></td>
+</tr>
+<tr>
+<td><code>fire BFG</code></td>
+<td>§3.6: use 40 cells and launch</td>
+</tr>
+<tr>
+<td><code>BFG rays</code></td>
+<td>§3.7. This one belongs to an object, the BFG shot, not to a weapon picture</td>
+</tr>
+</tbody>
+</table>
+<p>All other actions in <a href="../recipe/data/states.html"><code>states.json</code></a> are in chapter 06 §12.</p><div class="pager"><a href="06.html">← 06 — Monsters</a><a href="08.html">08 — Sectors and specials →</a></div></main><footer class="legal"><a href="/imprint/">Imprint</a> · <a href="/privacy/">Privacy</a></footer><script>(()=>{const bs=[...document.querySelectorAll('#theme button')];let t='system';try{t=localStorage.getItem('theme')||'system'}catch(e){}const show=()=>{bs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));if(t==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t};bs.forEach(b=>b.onclick=()=>{t=b.dataset.t;try{t==='system'?localStorage.removeItem('theme'):localStorage.setItem('theme',t)}catch(e){}show()});show()})()</script></body></html>

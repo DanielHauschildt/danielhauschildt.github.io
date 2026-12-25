@@ -1,0 +1,819 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>12 — Recordings and saved games</title><script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script><style>
+@font-face{font-family:Geist;src:url(../fonts/Geist.woff2?v=19f9c92546) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Geist Mono';src:url(../fonts/GeistMono.woff2?v=684ad5b531) format('woff2');font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--bg:#f8f8f6;--ink:#1b1b1b;--soft:#6b6b6b;--line:#e2e2dd;--accent:#1468c8;--mark:#fff3c4;--code:#efefeb}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1a1a1a;--ink:#d8d8d4;--soft:#8d8d88;--line:#333;--accent:#5aa9ff;--mark:#3a3418;--code:#262626}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1a1a1a;--ink:#d8d8d4;--soft:#8d8d88;--line:#333;--accent:#5aa9ff;--mark:#3a3418;--code:#262626}
+:root[data-theme=light]{color-scheme:light}
+#theme{margin-left:auto;display:inline-flex;gap:2px;padding:2px;border-radius:999px;background:color-mix(in srgb,currentColor 10%,transparent);color:var(--soft)}
+#theme button{display:grid;place-items:center;width:28px;height:24px;border:0;border-radius:999px;background:none;color:inherit;cursor:pointer;padding:0;opacity:.75}
+#theme button:hover{opacity:1}#theme button[aria-pressed=true]{background:var(--bg);color:var(--ink);opacity:1;box-shadow:0 0 0 1px var(--line)}
+nav{align-items:center}nav .site{font-weight:700;color:var(--ink)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 19px/1.65 Geist,system-ui,sans-serif;
+  font-feature-settings:"liga","kern";-webkit-font-smoothing:antialiased}
+nav{max-width:46rem;margin:0 auto;padding:22px 24px 0;font-size:15px;display:flex;gap:22px;flex-wrap:wrap}
+nav a{color:var(--soft);text-decoration:none}nav a.on{color:var(--ink);font-weight:700}
+main{max-width:46rem;margin:0 auto;padding:6vh 24px 16vh}
+.wide,nav.wide{max-width:60rem}
+h1{font-size:2em;line-height:1.2;margin:0 0 .4em;letter-spacing:-.01em}
+.sub{font-size:1.15em;color:var(--soft);margin:0 0 .4em}
+.by{font-size:.85em;color:var(--soft);margin:0 0 3em}
+/* backdrop: a picture behind the headline, across the whole window ("backdrop:" in the front matter); the top bar lies on it */
+body{overflow-x:clip}
+#head.hero{margin:-6vh calc(50% - 50vw) 0;padding:0 max(24px,calc(50vw - 23rem + 24px)) 2.2em;color:#fff;min-height:min(74vh,680px);
+  display:flex;flex-direction:column;justify-content:flex-end;
+  background:linear-gradient(to bottom,rgba(8,8,8,.62) 0,rgba(8,8,8,.12) 16%,rgba(8,8,8,.08) 34%,rgba(8,8,8,.72) 62%,rgba(8,8,8,.93) 82%,#0b0b0b 100%),var(--backdrop) center top/cover #0b0b0b}
+#head.hero>*{flex:none}#head.hero .badge{align-self:flex-start}
+#head.hero h1{font-size:2.3em;letter-spacing:-.02em;text-shadow:0 2px 22px rgba(0,0,0,.75)}
+#head.hero .sub{color:#ececE8;text-shadow:0 1px 12px rgba(0,0,0,.7)}#head.hero .by{color:#bdbdb8;margin-bottom:0}
+body:has(#head.hero) nav{position:absolute;left:0;right:0;z-index:3}
+body:has(#head.hero) nav .site{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+body:has(#head.hero) #theme{color:#fff;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+body:has(#head.hero) #theme button{opacity:.9}
+body:has(#head.hero) #theme button[aria-pressed=true]{background:rgba(255,255,255,.92);color:#111;box-shadow:none}
+body:has(#head.hero) main{padding-top:6vh}
+@media(max-width:600px){#head.hero{min-height:78vh;background:linear-gradient(to bottom,rgba(8,8,8,.6) 0,rgba(8,8,8,.15) 12%,rgba(8,8,8,.2) 22%,rgba(8,8,8,.8) 40%,rgba(8,8,8,.93) 70%,#0b0b0b 100%),var(--backdrop) center top/auto 46% no-repeat #0b0b0b}#head.hero h1{font-size:2em}}
+/* the prompt builder: ```prompt in the Markdown */
+.promptbox{margin:1.6em 0;border-radius:12px;background:#141414;color:#e6e6e1;font-size:14px}
+.promptbox select,.promptbox input{font:inherit;color:#fff;background:#2b2b2b;border:1px solid #3a3a3a;border-radius:7px;padding:.28em .6em;max-width:100%}
+.promptbox .pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:11px 14px;background:#1d1d1d;color:#aaa;border-radius:12px 12px 0 0}
+.promptbox .pick input{display:none;flex:1;min-width:12em;border-color:#c96442}.promptbox .pick input.show{display:block}
+.promptbox .st{margin-left:auto;font-size:12.5px;display:flex;gap:.5em;align-items:center;white-space:nowrap}
+.promptbox .st i{width:8px;height:8px;border-radius:50%;background:#d6a400}.promptbox .st.built i{background:#3fbf62}.promptbox .st a{color:#9cc8ff}
+.promptbox pre{margin:0;padding:13px 14px;background:none;color:inherit;font:13px/1.55 'Geist Mono',ui-monospace,monospace;white-space:pre-wrap;border-radius:0}
+.promptbox pre em{font-style:normal;color:#ffb38a}
+.promptbox .act{display:flex;gap:8px;padding:10px 14px;border-top:1px solid #2a2a2a;align-items:center;flex-wrap:wrap;font-size:13px}
+.promptbox .act button,.promptbox .act a{font:inherit;cursor:pointer;background:none;border:1px solid #3a3a3a;color:#ddd;border-radius:7px;padding:.3em .8em;text-decoration:none}
+.promptbox .open{display:inline-flex;border-radius:7px;overflow:hidden;background:#c96442}
+.promptbox .open a{border:0;border-radius:0;background:none;color:#fff;font-weight:600}.promptbox .open a:hover{background:#d97452}
+.promptbox .open label{position:relative;display:grid;place-items:center;width:2em;color:#fff;border-left:1px solid rgba(255,255,255,.35);cursor:pointer}
+.promptbox .open label:hover{background:#d97452}
+.promptbox .open select{position:absolute;inset:0;opacity:0;cursor:pointer;padding:0;border:0}
+.promptbox .act .say{margin-left:auto;font-size:12px;color:#8a8a85}
+.spark{display:inline-block;width:.95em;height:.95em;vertical-align:-.1em;margin-right:.45em;fill:currentColor}
+.parts a.cta{margin-left:auto;background:#c96442;color:#fff;border-radius:999px;padding:.25em 1em;font-weight:600;text-decoration:none}
+.parts a.cta:hover{background:#d97452}
+footer.legal{max-width:46rem;margin:0 auto;padding:0 24px 6vh;font-size:.8em;color:var(--soft)}footer.legal a{color:var(--soft)}
+/* the parts of this article: the text, the recipe, the builds */
+.parts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:15px;margin:0 0 3em;padding:0 0 .9em;border-bottom:1px solid var(--line)}
+.parts .of{color:var(--soft);margin-right:.6em}.parts .of a{color:var(--ink);font-weight:700}
+.parts a.tab{color:var(--soft);padding:.25em .8em;border-radius:999px;text-decoration:none}
+.parts a.tab:hover{color:var(--ink);background:var(--code)}
+.parts a.tab.on{color:var(--bg);background:var(--ink)}
+.parts a.tab small{font-size:.85em;opacity:.7;margin-left:.35em}
+#head.hero+.parts{margin:0 calc(50% - 50vw) 3.4em;padding:0 max(24px,calc(50vw - 23rem + 24px)) 1.3em;background:#0b0b0b;border:0}
+#head.hero+.parts a.tab{color:#c9c9c4}#head.hero+.parts a.tab:hover{color:#fff;background:rgba(255,255,255,.12)}
+#head.hero+.parts a.tab.on{color:#111;background:#fff}
+.badge{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:#e2382b;color:#fff;
+  padding:2px 8px;border-radius:3px;margin-bottom:18px}
+h2{font-size:1.6em;margin:2.8em 0 .6em;line-height:1.25;letter-spacing:-.01em}h3{font-size:1.15em;margin:2.2em 0 .5em;line-height:1.3}
+h2,h3{scroll-margin-top:1.2em}html{scroll-behavior:smooth}
+h4,h5,h6{font-size:1em;margin:1.4em 0 .3em}
+p,ul,ol,table,pre,blockquote,figure{margin:0 0 1.1em}
+ul,ol{padding-left:1.3em}li{margin:.25em 0}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+strong{font-weight:700}
+code{font:.86em 'Geist Mono',ui-monospace,monospace;background:var(--code);padding:.08em .3em;border-radius:3px}
+pre{background:var(--code);padding:14px 16px;border-radius:5px;overflow-x:auto;font-size:.9em;line-height:1.45}pre code{background:none;padding:0}
+blockquote{margin:1.6em 0;padding-left:1.1em;border-left:3px solid #e2382b;font-style:italic;font-size:1.08em}
+blockquote.note{font-style:normal;font-size:.85em;background:var(--mark);border-left-color:#d6a400;padding:.8em 1em}
+blockquote.note p{margin:0 0 .3em}blockquote.note ol{margin:0}
+figure{margin:2em 0}figure img,figure video{display:block;width:100%;height:auto;border-radius:4px;background:#000}
+figure .gamebar{position:relative;height:1.9em;margin-top:6px;border-radius:4px;background:var(--code);overflow:hidden;font-size:.72em;line-height:1.9em;color:var(--ink)}
+figure .gamebar[hidden]{display:none}
+figure .gamebar i{position:absolute;inset:0 auto 0 0;width:0;background:#c96442;opacity:.55;transition:width .2s}
+figure .gamebar span{position:relative;padding:0 .8em}
+figure iframe{display:block;width:100%;aspect-ratio:4/3;border:0;border-radius:4px;background:#000}
+figcaption{font-size:.8em;color:var(--soft);margin-top:.6em;line-height:1.45}
+.big{margin-left:calc(50% - min(30rem,48vw));margin-right:calc(50% - min(30rem,48vw))}
+table{border-collapse:collapse;width:100%;font-size:.9em;line-height:1.45;display:block;overflow-x:auto}
+th{text-align:left;border-bottom:1.5px solid var(--ink);padding:.4em .6em .4em 0;vertical-align:bottom}
+td{border-bottom:1px solid var(--line);padding:.4em .6em .4em 0;vertical-align:top}
+/* contents: a list in the text on small screens, a minimap at the side on wide ones */
+details.toc{font-size:.88em;margin:0 0 2.2em;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.6em 0}
+details.toc summary{cursor:pointer;color:var(--soft)}details.toc ol{list-style:none;padding:0;margin:.6em 0 .2em}
+details.toc li{margin:.3em 0}details.toc li.s{padding-left:1.2em;font-size:.95em}details.toc a{color:var(--ink)}
+#minimap{display:none}
+@media(min-width:1180px){
+#minimap{display:block;position:fixed;top:50%;transform:translateY(-50%);right:max(10px,calc(50% - 30rem - 232px));z-index:5;
+  max-height:86vh;overflow:hidden;padding:8px 6px 8px 10px;border-radius:6px}
+#minimap a{display:flex;align-items:center;justify-content:flex-end;gap:9px;height:17px;color:var(--soft);font-size:12px;line-height:1;
+  white-space:nowrap;text-decoration:none}
+#minimap a span{opacity:0;max-width:180px;overflow:hidden;text-overflow:ellipsis;transition:opacity .15s}
+#minimap a i{flex:none;display:block;width:18px;height:2px;border-radius:1px;background:var(--line);transition:background .15s,width .15s}
+#minimap a.s{height:12px}#minimap a.s i{width:9px}#minimap a.s span{font-size:11px}
+#minimap a.on i{background:#e2382b;width:26px}#minimap a.s.on i{width:15px}#minimap a.on span{color:var(--ink)}
+#minimap a.read i{background:var(--soft)}#minimap a.on i{background:#e2382b}
+#minimap:hover{background:var(--bg);box-shadow:0 0 0 1px var(--line)}#minimap:hover a span{opacity:1}#minimap a:hover{color:var(--ink)}
+}
+@media(min-width:1180px){details.toc{display:none}}
+.todo{background:var(--mark);padding:.5em .8em;border-radius:4px;font-size:.85em}
+.meta{font-size:.85em;color:var(--soft)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px;margin:1em 0 2.5em}
+.card{display:block;color:inherit}.card:hover{text-decoration:none}.card:hover b{color:var(--accent)}
+.card img,.card video{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:4px;background:#000;display:block}
+.card .ph{width:100%;aspect-ratio:4/3;border-radius:4px;background:var(--code);display:grid;place-items:center;color:var(--soft);font-size:.8em}
+.card b{display:block;margin-top:.5em;font-size:.95em}.card span{display:block;font-size:.78em;color:var(--soft);line-height:1.4}
+.pager{display:flex;justify-content:space-between;gap:20px;margin-top:4em;font-size:.9em;border-top:1px solid var(--line);padding-top:1em}
+.buildmd{margin:3em 0 0;border-top:1px solid var(--line)}
+dl.facts{display:grid;grid-template-columns:max-content 1fr;gap:.3em 1.2em;font-size:.9em;margin:0 0 2em}dl.facts dt{color:var(--soft)}dl.facts dd{margin:0}
+</style></head><body><nav><a class="site" href="/">Dr. Ing. Daniel Hauschildt</a><div id="theme" role="group" aria-label="Theme"><button type="button" data-t="system" title="Follow the system" aria-label="Follow the system"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="8" rx="1.2"/><path d="M6 13.5h4M8 11v2.5"/></svg></button><button type="button" data-t="light" title="Light" aria-label="Light"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg></button><button type="button" data-t="dark" title="Dark" aria-label="Dark"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 9.6A5.6 5.6 0 0 1 6.4 2.8a5.6 5.6 0 1 0 6.8 6.8z"/></svg></button></div></nav><main><div class="parts"><span class="of"><a href="../index.html">Can it <s>run</s> generate DOOM?</a></span><a class="tab" href="../index.html">Article</a><a class="tab on" href="../recipe/index.html">Recipe<small>16</small></a><a class="tab" href="../builds/index.html">Builds<small>30</small></a><a class="cta" href="../index.html#build-it-yourself"><svg class="spark" viewBox="0 0 16 16"><path d="M8 0l1.2 5.1L13.7 2.3 10.9 6.8 16 8l-5.1 1.2 2.8 4.5-4.5-2.8L8 16l-1.2-5.1-4.5 2.8 2.8-4.5L0 8l5.1-1.2L2.3 2.3l4.5 2.8z"/></svg>Build your own</a></div><p class="meta"><a href="index.html">The recipe</a> · spec chapter 12 · commit <code>c8753c2</code></p><h1>12 — Recordings and saved games</h1>
+<p>A <strong>recording</strong> (demo) holds the commands of all players, tic by tic. Played back from the same start, they lead to the same game. A <strong>saved game</strong>
+holds the state of a level at one moment.</p>
+<p>Both formats store numbers with the lowest byte first, unless a table says otherwise.</p>
+<h2>1. Format of a recording</h2>
+<h3>1.1 Header, 13 bytes</h3>
+<table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>version, 109</td>
+</tr>
+<tr>
+<td>1</td>
+<td>skill, 0 to 4</td>
+</tr>
+<tr>
+<td>2</td>
+<td>episode, 1 to 4; 1 in Doom II</td>
+</tr>
+<tr>
+<td>3</td>
+<td>map</td>
+</tr>
+<tr>
+<td>4</td>
+<td>deathmatch: 0 no, 1 yes, 2 the second deathmatch mode (chapter 01)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>monsters come back to life: 0 no, anything else yes</td>
+</tr>
+<tr>
+<td>6</td>
+<td>fast monsters: 0 no, anything else yes</td>
+</tr>
+<tr>
+<td>7</td>
+<td>no monsters: 0 no, anything else yes</td>
+</tr>
+<tr>
+<td>8</td>
+<td>number of the local player, 0 to 3</td>
+</tr>
+<tr>
+<td>9 to 12</td>
+<td>for each player 0 to 3: whether the player is in the game</td>
+</tr>
+</tbody>
+</table>
+<p>The <strong>local player</strong> is the one who is controlled on the computer that records or plays (chapter 00).</p>
+<h3>1.2 Commands</h3>
+<p>After the header come the commands: for every tic, and within it for every player in the game in order of number, 4 bytes.</p>
+<table>
+<thead>
+<tr>
+<th>Byte</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>forward, signed</td>
+</tr>
+<tr>
+<td>1</td>
+<td>sideways, signed</td>
+</tr>
+<tr>
+<td>2</td>
+<td>turn: the upper byte of the 16-bit turn value. The lower byte counts as 0</td>
+</tr>
+<tr>
+<td>3</td>
+<td>buttons, all 8 bits, also for pausing and saving (chapter 01)</td>
+</tr>
+</tbody>
+</table>
+<p>The consistency value and the chat character of a command are not stored.</p>
+<h3>1.3 End</h3>
+<p>The byte <code>0x80</code> ends the recording. It is recognized only where the first byte of a command would be. A forward value of −128 therefore also
+ends it. If the marker is missing, the end of the file counts as the marker.</p>
+<p>A recording that ends with a complete tic is 13 + 4 × players × tics + 1 bytes long.</p>
+<h3>1.4 Version</h3>
+<p>Only the version byte 109 is accepted. Any other ends the program with a fatal error that names the version found and the one
+expected. Older game versions: chapter 16.</p>
+<h2>2. Recording</h2>
+<p><code>-record &lt;name&gt;</code> records to the file <em>name</em><code>.lmp</code>. The game starts at once, without the title pictures, on the level and skill given on the command line
+(chapter 01).</p>
+<ul>
+<li>The header is written once, before the first tic, with the values that hold at that moment. With <code>-loadgame</code> as well, the saved game is loaded only in the first tic, so the
+  header doesn't describe it: skill, episode and map in it are 0.</li>
+<li><strong>Turning is coarser while recording.</strong> In a network game this holds for all players as soon as one of them records. When a command is made
+  (chapter 01), add the rest left over from the previous command to its turn value, in 16 bits. Round that to the nearest multiple of 256, a value exactly in the middle
+  upward. The difference, exact value minus rounded one, is the rest for the next command. The rest starts at 0. The game itself uses the rounded value.</li>
+<li>In every tic, for each player in the game in order, before the player acts: the command is written, and the player then acts on what a later playback
+  would read.</li>
+</ul>
+<p><strong>Recording ends</strong>, with the marker added and the file written, in these cases. The program then always ends, with the message <code>Demo</code>, the file
+name, <code>recorded</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>What is in the file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the key q is held when a command is about to be written</td>
+<td>everything before this command</td>
+</tr>
+<tr>
+<td>the space is used up: a command would start less than 16 bytes before the end of the space</td>
+<td>everything before this command</td>
+</tr>
+<tr>
+<td>the command's forward value is −128, which is only possible with <code>-turbo</code>, for example 256</td>
+<td>everything before this command</td>
+</tr>
+<tr>
+<td>the program is quit, by menu or otherwise, or ends with a fatal error</td>
+<td>everything so far</td>
+</tr>
+<tr>
+<td>another player leaves the network game</td>
+<td>everything so far</td>
+</tr>
+</tbody>
+</table>
+<p>The file can end in the middle of a tic with several players. The space is 131072 bytes, or with <code>-maxdemo &lt;n&gt;</code> <em>n</em> × 1024 bytes.</p>
+<p><strong>What a recording doesn't hold:</strong> cheats, starting a new game, changing the level by cheat and loading a saved game while recording. The game
+changes, but the recording goes on with the same header, so the playback differs from then on. The same happens if the menu is open while a single-player game is recorded: the level stands still, but commands are still written (chapter 01 §3.1). Pausing and saving are buttons and are repeated in the
+playback: it pauses, and it <strong>really writes a saved game</strong>.</p>
+<h2>3. Playback</h2>
+<h3>3.1 Start</h3>
+<table>
+<thead>
+<tr>
+<th>Started by</th>
+<th>Afterward</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the title cycle (chapter 01), with the lumps <code>DEMO1</code> to <code>DEMO4</code></td>
+<td>the cycle goes on</td>
+</tr>
+<tr>
+<td><code>-playdemo &lt;name&gt;</code></td>
+<td>the program ends</td>
+</tr>
+<tr>
+<td><code>-timedemo &lt;name&gt;</code></td>
+<td>the program ends with a time measurement</td>
+</tr>
+</tbody>
+</table>
+<p>For the options, the file <em>name</em>, with <code>.lmp</code> added if it doesn't end in that (in upper or lower case), is loaded as an additional lump. If there is no such file, <em>name</em> is the name of a lump in the
+game files. A missing lump is a fatal error.</p>
+<p>A requested playback begins at the start of the next tic, where the game handles requests such as a new game (chapter 01):</p>
+<ol>
+<li>Check the version (§1.4).</li>
+<li>Take deathmatch, the three monster options, the local player and the players in the game from the header.</li>
+<li>If <strong>player 1</strong> is in the game, it is a network game. Players 2 or 3 alone don't make it one; then the
+   rules for a single player apply. An original mistake that must be kept. The options <code>-solo-net</code> and <code>-netdemo</code> also make it a network game.</li>
+<li>Start a new game with skill, episode and map from the header (chapter 01). This resets both random sequences, applies the rules for fast
+   monsters (chapter 06 §5.1) and loads the level.</li>
+<li>The playback now runs, and saving is not possible from the menu.</li>
+</ol>
+<p>The <strong>first command is used in the same tic</strong> in which the level was loaded.</p>
+<h3>3.2 Each tic</h3>
+<p>For each player in the game in order of number, the next 4 bytes replace forward, sideways, turn and buttons of the command. Consistency value and chat character stay as the local
+input made them. They don't influence the game. The consistency of computers in a network (chapter 01) is not checked.</p>
+<p>Playback runs at normal speed, 35 tics per second. With <code>-timedemo</code> it runs as fast as possible, with one picture per tic, and <code>-nodraw</code> omits
+the pictures.</p>
+<p>All tics use up commands, also intermission, story text and the cast of characters. These react to the recorded buttons. While the game is paused by a recorded
+button, commands are used up too.</p>
+<p>The menu doesn't stop the game during playback. In a playback from the title cycle any key or mouse button opens the menu. With <code>-playdemo</code> or
+<code>-timedemo</code>:</p>
+<ul>
+<li>With <code>-playdemo</code> keys work as in a game: menu, chat, cheats and automap react to them.</li>
+<li>With <code>-timedemo</code> any key opens the menu, as in the title cycle.</li>
+</ul>
+<p>Changing the viewed player (chapter 01) is possible in every playback of a game that isn't a deathmatch, and with <code>-playdemo</code> also in a deathmatch.</p>
+<h3>3.3 End</h3>
+<p>When the marker is read for a player, the playback ends <strong>at that point of the tic</strong>:</p>
+<ul>
+<li>With <code>-timedemo</code> the program ends with the message <code>timed</code>, the game clock, <code>gametics in</code>, the 35ths of a second that passed since the recording's level was loaded, <code>realtics</code>.</li>
+<li>Otherwise it is no longer a network game or deathmatch. Players 1 to 3 leave the game, the monster options are off, and the local player is player 0. With
+  <code>-playdemo</code> the program then ends. In the title cycle the next item follows at the start of the next tic.</li>
+</ul>
+<p>In the title cycle the rest of this tic still runs. Player 0 stays in the game and acts on the local input if the marker came in place of player 0's command.
+This tic doesn't belong to the recording.</p>
+<p>The changes that fast monsters made to durations and missile speeds are <strong>not</strong> undone at the end. So every recording with fast monsters in the same
+run of the program halves the durations again (chapter 06 §5.1), also when the title cycle repeats it.</p>
+<h2>4. Saving</h2>
+<h3>4.1 Files</h3>
+<p>A saved game has a slot number, 0 to 5 in the menu. The file is <code>doomsav</code><em>slot</em><code>.dsg</code> in the folder for saved games. In the original that is the current
+folder, or <code>c:\doomdata</code> with <code>-cdrom</code>. <code>-savedir &lt;folder&gt;</code> chooses another one.</p>
+<h3>4.2 Sequence</h3>
+<ol>
+<li>The menu (chapter 10) asks for a slot and a description, and allows saving only while a level is played and not during a playback. It is allowed while recording.</li>
+<li>The next command that is made carries the save button with the slot instead of its other buttons (chapter 01). So in this tic the player doesn't fire, use or change weapons.</li>
+<li>When a tic uses that command, saving is requested. It happens at the <strong>start of the next tic</strong>, before commands are read. If something else is
+   requested in the meantime, such as the end of the level in that same tic, nothing is saved.</li>
+<li>In a network game every computer writes its own file. Where no description was entered, it is <code>NET GAME</code>. The same holds for a playback.</li>
+<li>After writing, the description is forgotten and the local player gets the message "game saved." (chapter 10).</li>
+</ol>
+<p>The file is at most 180224 bytes (<code>0x2C000</code>). A longer one is a fatal error, "Savegame buffer overrun", and the previous file of this slot stays.</p>
+<h2>5. Format of a saved game</h2>
+<h3>5.1 Overview</h3>
+<table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Size</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>24</td>
+<td>description, filled up with zeros</td>
+</tr>
+<tr>
+<td>24</td>
+<td>16</td>
+<td>the text <code>version 109</code>, filled up with zeros</td>
+</tr>
+<tr>
+<td>40</td>
+<td>1</td>
+<td>skill</td>
+</tr>
+<tr>
+<td>41</td>
+<td>1</td>
+<td>episode</td>
+</tr>
+<tr>
+<td>42</td>
+<td>1</td>
+<td>map</td>
+</tr>
+<tr>
+<td>43</td>
+<td>4</td>
+<td>for each player 0 to 3 whether in the game</td>
+</tr>
+<tr>
+<td>47</td>
+<td>3</td>
+<td>level clock, 24 bits, <strong>highest byte first</strong></td>
+</tr>
+<tr>
+<td>50</td>
+<td></td>
+<td>players (§5.2)</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>map (§5.3)</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>objects (§5.4)</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>movers (§5.5)</td>
+</tr>
+<tr>
+<td>last</td>
+<td>1</td>
+<td><code>0x1D</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Alignment.</strong> Before each player, each object and each mover, zero bytes are added until the offset in the file is a multiple of 4. For objects and movers
+this happens <strong>after</strong> the byte that gives their kind. Nothing is added before that byte and before the map part.</p>
+<p>In the tables below every value without a size has 4 bytes. <strong>Unused</strong> means: write 0 and ignore it when loading. Yes is 1 and no is 0. Sound positions, links and other
+internal values aren't stored. States, types, textures, flats and sectors are stored as their numbers: a state by its number in <a href="../recipe/data/states.html"><code>states.json</code></a>, −1 for an empty weapon or flash picture; types by <a href="../recipe/data/things.html"><code>things.json</code></a>; textures, flats and sectors by chapter 03, with texture 0 for none.</p>
+<h3>5.2 Players</h3>
+<p>For each player in the game, in order of number, 280 bytes:</p>
+<table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>unused</td>
+</tr>
+<tr>
+<td>4</td>
+<td>life: 0 alive, 1 dead, 2 waiting to be reborn</td>
+</tr>
+<tr>
+<td>8</td>
+<td>last command, 8 bytes: forward (1), sideways (1), turn (2), consistency value (2), chat character (1), buttons (1)</td>
+</tr>
+<tr>
+<td>16</td>
+<td>eye height in the level</td>
+</tr>
+<tr>
+<td>20</td>
+<td>eye height above the feet</td>
+</tr>
+<tr>
+<td>24</td>
+<td>change of eye height</td>
+</tr>
+<tr>
+<td>28</td>
+<td>bob</td>
+</tr>
+<tr>
+<td>32</td>
+<td>player's health</td>
+</tr>
+<tr>
+<td>36</td>
+<td>armor points</td>
+</tr>
+<tr>
+<td>40</td>
+<td>armor class</td>
+</tr>
+<tr>
+<td>44</td>
+<td>6 powers: invulnerability, berserk, partial invisibility, radiation suit, computer map, light visor</td>
+</tr>
+<tr>
+<td>68</td>
+<td>6 keys: blue, yellow, red card; blue, yellow, red skull</td>
+</tr>
+<tr>
+<td>92</td>
+<td>backpack</td>
+</tr>
+<tr>
+<td>96</td>
+<td>kills of each of the 4 players by this one (frags)</td>
+</tr>
+<tr>
+<td>112</td>
+<td>carried weapon</td>
+</tr>
+<tr>
+<td>116</td>
+<td>next weapon, 10 for none</td>
+</tr>
+<tr>
+<td>120</td>
+<td>9 weapons, whether owned</td>
+</tr>
+<tr>
+<td>156</td>
+<td>4 amounts of ammo: bullets, shells, cells, rockets</td>
+</tr>
+<tr>
+<td>172</td>
+<td>4 maximums, same order</td>
+</tr>
+<tr>
+<td>188</td>
+<td>fire button held</td>
+</tr>
+<tr>
+<td>192</td>
+<td>use button held</td>
+</tr>
+<tr>
+<td>196</td>
+<td>cheats</td>
+</tr>
+<tr>
+<td>200</td>
+<td>shots fired without a pause</td>
+</tr>
+<tr>
+<td>204</td>
+<td>kills</td>
+</tr>
+<tr>
+<td>208</td>
+<td>items</td>
+</tr>
+<tr>
+<td>212</td>
+<td>secrets</td>
+</tr>
+<tr>
+<td>216</td>
+<td>unused</td>
+</tr>
+<tr>
+<td>220</td>
+<td>red flash counter</td>
+</tr>
+<tr>
+<td>224</td>
+<td>pickup flash counter</td>
+</tr>
+<tr>
+<td>228</td>
+<td>unused</td>
+</tr>
+<tr>
+<td>232</td>
+<td>extra light</td>
+</tr>
+<tr>
+<td>236</td>
+<td>fixed light table</td>
+</tr>
+<tr>
+<td>240</td>
+<td>color of the player, 0 to 3</td>
+</tr>
+<tr>
+<td>244</td>
+<td>weapon picture: state, remaining duration, x, y. State 0 means none</td>
+</tr>
+<tr>
+<td>260</td>
+<td>flash picture: the same</td>
+</tr>
+<tr>
+<td>276</td>
+<td>whether the player has been to a secret level</td>
+</tr>
+</tbody>
+</table>
+<h3>5.3 Map</h3>
+<p>All values have 2 bytes and are signed. There is no alignment within this part.</p>
+<ol>
+<li>For each sector in map order: floor height, ceiling height, floor flat, ceiling flat, light, sector special, tag.</li>
+<li>For each line in map order: flags, line special, tag. Then for its front side and its back side, as far as they exist: x offset,
+   y offset, upper texture, lower texture, middle texture.</li>
+</ol>
+<p>Heights and offsets are whole units, rounded down. A floor that is saved in motion goes on from the rounded height. A side that belongs to several lines is
+stored with each of them.</p>
+<h3>5.4 Objects</h3>
+<p>For each object in order of creation: a byte 1, alignment, then 154 bytes. After the last object a byte 0.</p>
+<table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>12 bytes unused</td>
+</tr>
+<tr>
+<td>12</td>
+<td>x</td>
+</tr>
+<tr>
+<td>16</td>
+<td>y</td>
+</tr>
+<tr>
+<td>20</td>
+<td>z</td>
+</tr>
+<tr>
+<td>24</td>
+<td>8 bytes unused</td>
+</tr>
+<tr>
+<td>32</td>
+<td>angle</td>
+</tr>
+<tr>
+<td>36</td>
+<td>sprite number</td>
+</tr>
+<tr>
+<td>40</td>
+<td>picture, with full brightness as 32768 added</td>
+</tr>
+<tr>
+<td>44</td>
+<td>20 bytes unused</td>
+</tr>
+<tr>
+<td>64</td>
+<td>radius</td>
+</tr>
+<tr>
+<td>68</td>
+<td>height</td>
+</tr>
+<tr>
+<td>72</td>
+<td>momentum x</td>
+</tr>
+<tr>
+<td>76</td>
+<td>momentum y</td>
+</tr>
+<tr>
+<td>80</td>
+<td>momentum z</td>
+</tr>
+<tr>
+<td>84</td>
+<td>unused</td>
+</tr>
+<tr>
+<td>88</td>
+<td>type</td>
+</tr>
+<tr>
+<td>92</td>
+<td>unused</td>
+</tr>
+<tr>
+<td>96</td>
+<td>remaining duration</td>
+</tr>
+<tr>
+<td>100</td>
+<td>state</td>
+</tr>
+<tr>
+<td>104</td>
+<td>flags</td>
+</tr>
+<tr>
+<td>108</td>
+<td>health</td>
+</tr>
+<tr>
+<td>112</td>
+<td>walking direction</td>
+</tr>
+<tr>
+<td>116</td>
+<td>step count</td>
+</tr>
+<tr>
+<td>120</td>
+<td>unused</td>
+</tr>
+<tr>
+<td>124</td>
+<td>reaction time</td>
+</tr>
+<tr>
+<td>128</td>
+<td>loyalty</td>
+</tr>
+<tr>
+<td>132</td>
+<td>0 if it isn't a player's body, otherwise player number + 1</td>
+</tr>
+<tr>
+<td>136</td>
+<td>next player</td>
+</tr>
+<tr>
+<td>140</td>
+<td>the entry of the map from which it was created, 5 × 2 bytes: x, y, angle, thing number, options (chapter 03)</td>
+</tr>
+<tr>
+<td>150</td>
+<td>unused</td>
+</tr>
+</tbody>
+</table>
+<p>The last value follows directly on the 10 bytes before it, without alignment.</p>
+<h3>5.5 Movers</h3>
+<p>For each mover in order of creation that is in the table below: a byte for its kind, alignment, then its values. After the last one a byte 7. Every
+mover starts with 8 unused bytes, then at offset 8 a value that is 0 if the mover is <strong>paused</strong> and not 0 if it is running. When loading, it matters
+only for ceilings and lifts; the others always run.</p>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Mover</th>
+<th>Size</th>
+<th>Values from offset 12 on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>ceiling</td>
+<td>48</td>
+<td>type, sector, bottom height, top height, speed, crushing, direction, tag, direction before the pause</td>
+</tr>
+<tr>
+<td>1</td>
+<td>door</td>
+<td>40</td>
+<td>type, sector, top height, speed, direction, wait, remaining wait</td>
+</tr>
+<tr>
+<td>2</td>
+<td>floor</td>
+<td>42</td>
+<td>type, crushing, sector, direction, new special, new flat (only 2 bytes, at offset 32), goal height (at offset 34), speed</td>
+</tr>
+<tr>
+<td>3</td>
+<td>lift</td>
+<td>56</td>
+<td>sector, speed, low, high, wait, count, phase, phase before the pause, crushing, tag, type</td>
+</tr>
+<tr>
+<td>4</td>
+<td>broken light</td>
+<td>36</td>
+<td>sector, count, bright, dark, longest bright time, longest dark time</td>
+</tr>
+<tr>
+<td>5</td>
+<td>strobe</td>
+<td>36</td>
+<td>sector, count, dark, bright, dark time, bright time</td>
+</tr>
+<tr>
+<td>6</td>
+<td>glow</td>
+<td>28</td>
+<td>sector, dark, bright, direction</td>
+</tr>
+</tbody>
+</table>
+<p>Heights and speeds are raw. The numbers for types, directions and phases are in chapter 08.</p>
+<p>Paused ceilings are stored. <strong>Paused lifts and fire flickers are not stored.</strong> An original mistake that must be kept.</p>
+<h2>6. Loading</h2>
+<h3>6.1 Sequence</h3>
+<p>Loading is requested by the menu, which refuses it in a network game, or by <code>-loadgame &lt;slot&gt;</code>. It happens at the start of the next tic, where the game handles
+requests (chapter 01). That same tic then goes on normally, with the loaded level.</p>
+<ol>
+<li>A missing file is a fatal error.</li>
+<li>If the version text isn't exactly <code>version 109</code>, loading ends without a message. Nothing changes and the current game goes on.</li>
+<li>Skill, episode, map and the players in the game are taken from the file. Deathmatch, multiplayer, the local player and the three monster options aren't in the file and stay
+   as they are.</li>
+<li><strong>A new game is started</strong> with that skill, episode and map (chapter 01): both random sequences go to their start, and the level is loaded and filled
+   with its objects, including all their draws.</li>
+<li>The level clock is set from the file.</li>
+<li><strong>Players</strong>: all values of §5.2 replace the current ones. The player has no body for now, no attacker and no message.</li>
+<li><strong>Map</strong>: all values of §5.3 replace the current ones. No sector has a mover attached or remembers a sound target.</li>
+<li><strong>Objects</strong>: all objects and movers of the fresh level are removed (§6.2). Then the objects of the file are created in the order of the file, without draws. For each one:<ul>
+<li>It has no target and no second target.</li>
+<li>It is linked into the map at its place, unless its flags exclude that (chapter 05). Within a block or a sector the object that comes last in the file is therefore the first in the list.</li>
+<li>Its floor below and ceiling above are the heights of the sector in which its center lies, even if its edge reaches over a higher floor.</li>
+<li>If it is a player's body, the player gets it as body.</li>
+</ul>
+</li>
+<li><strong>Movers</strong> are created in the order of the file, after all objects. Ceilings, doors, floors and lifts are attached to their sector. Ceilings and lifts can be paused and continued
+   again by their tag (chapter 08). A paused ceiling stays paused.</li>
+<li>If the last byte isn't <code>0x1D</code>, or an object or mover has an unknown kind, it is a fatal error.</li>
+</ol>
+<h3>6.2 What is different after loading</h3>
+<ul>
+<li><strong>Random numbers.</strong> Their positions aren't stored. They are where starting this level anew leaves them: the draws of step 4 count, and the rest of loading makes none.</li>
+<li><strong>Order.</strong> All objects come before all movers, so movers take their turn after the objects.</li>
+<li><strong>Memory of monsters and missiles.</strong> Nobody has a target. Monsters in the middle of an attack have none (chapter 06), and missiles don't
+  know who fired them. Sectors have forgotten the noise they heard, and their noise value is 0.</li>
+<li><strong>Lights</strong> that flickered like fire stay at the light they had. <strong>Paused lifts</strong> are gone, and their sector is free for a new mover.</li>
+<li><strong>Switches</strong> that were pressed and would have returned keep their pressed picture. The countdown is lost.</li>
+<li><strong>The Icon of Sin</strong> doesn't know its spots, because the list isn't stored (chapter 06 §8).</li>
+<li><strong>Items that come back</strong> in the second deathmatch mode: the waiting list isn't stored. But removing the fresh level's objects in step 8 is an ordinary removal. Every
+  object with the flag pickup joins the list with the loaded level clock as its time, in order of creation, except dropped ones, invulnerability and partial invisibility (chapter 04).
+  So items can later appear twice. An original mistake that must be kept.</li>
+<li><strong>Fast monsters.</strong> The skill of the file is already in force when the new game starts in step 4. The rule of chapter 06 §5.1 therefore sees no change of skill.
+  Loading a nightmare game from another skill doesn't make durations and missiles faster, and loading another skill from nightmare doesn't make
+  them slower. With fast monsters on, each loading halves the durations again. An original mistake that must be kept.</li>
+<li><strong>Doom II sky.</strong> It is chosen for the loaded map, which can differ from the sky before saving (chapter 01).</li>
+<li><strong>Everything else</strong> is as after a fresh start of the level: totals for the intermission, scrolling walls, level time limit, the automap closed, the game not paused, all sounds
+  stopped and the music of the level from §5 of chapter 11.</li>
+<li>The level clock has only 24 bits in the file. Higher ones are lost.</li>
+</ul>
+<p>Afterward saving is possible, also if the game was loaded during a recording or playback. A running playback ends by loading.</p><div class="pager"><a href="11.html">← 11 — Sound and music</a><a href="13.html">13 — Target and decisions →</a></div></main><footer class="legal"><a href="/imprint/">Imprint</a> · <a href="/privacy/">Privacy</a></footer><script>(()=>{const bs=[...document.querySelectorAll('#theme button')];let t='system';try{t=localStorage.getItem('theme')||'system'}catch(e){}const show=()=>{bs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));if(t==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t};bs.forEach(b=>b.onclick=()=>{t=b.dataset.t;try{t==='system'?localStorage.removeItem('theme'):localStorage.setItem('theme',t)}catch(e){}show()});show()})()</script></body></html>

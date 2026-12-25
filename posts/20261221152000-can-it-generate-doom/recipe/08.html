@@ -1,0 +1,1712 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>08 — Sectors and specials</title><script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script><style>
+@font-face{font-family:Geist;src:url(../fonts/Geist.woff2?v=19f9c92546) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Geist Mono';src:url(../fonts/GeistMono.woff2?v=684ad5b531) format('woff2');font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--bg:#f8f8f6;--ink:#1b1b1b;--soft:#6b6b6b;--line:#e2e2dd;--accent:#1468c8;--mark:#fff3c4;--code:#efefeb}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1a1a1a;--ink:#d8d8d4;--soft:#8d8d88;--line:#333;--accent:#5aa9ff;--mark:#3a3418;--code:#262626}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1a1a1a;--ink:#d8d8d4;--soft:#8d8d88;--line:#333;--accent:#5aa9ff;--mark:#3a3418;--code:#262626}
+:root[data-theme=light]{color-scheme:light}
+#theme{margin-left:auto;display:inline-flex;gap:2px;padding:2px;border-radius:999px;background:color-mix(in srgb,currentColor 10%,transparent);color:var(--soft)}
+#theme button{display:grid;place-items:center;width:28px;height:24px;border:0;border-radius:999px;background:none;color:inherit;cursor:pointer;padding:0;opacity:.75}
+#theme button:hover{opacity:1}#theme button[aria-pressed=true]{background:var(--bg);color:var(--ink);opacity:1;box-shadow:0 0 0 1px var(--line)}
+nav{align-items:center}nav .site{font-weight:700;color:var(--ink)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 19px/1.65 Geist,system-ui,sans-serif;
+  font-feature-settings:"liga","kern";-webkit-font-smoothing:antialiased}
+nav{max-width:46rem;margin:0 auto;padding:22px 24px 0;font-size:15px;display:flex;gap:22px;flex-wrap:wrap}
+nav a{color:var(--soft);text-decoration:none}nav a.on{color:var(--ink);font-weight:700}
+main{max-width:46rem;margin:0 auto;padding:6vh 24px 16vh}
+.wide,nav.wide{max-width:60rem}
+h1{font-size:2em;line-height:1.2;margin:0 0 .4em;letter-spacing:-.01em}
+.sub{font-size:1.15em;color:var(--soft);margin:0 0 .4em}
+.by{font-size:.85em;color:var(--soft);margin:0 0 3em}
+/* backdrop: a picture behind the headline, across the whole window ("backdrop:" in the front matter); the top bar lies on it */
+body{overflow-x:clip}
+#head.hero{margin:-6vh calc(50% - 50vw) 0;padding:0 max(24px,calc(50vw - 23rem + 24px)) 2.2em;color:#fff;min-height:min(74vh,680px);
+  display:flex;flex-direction:column;justify-content:flex-end;
+  background:linear-gradient(to bottom,rgba(8,8,8,.62) 0,rgba(8,8,8,.12) 16%,rgba(8,8,8,.08) 34%,rgba(8,8,8,.72) 62%,rgba(8,8,8,.93) 82%,#0b0b0b 100%),var(--backdrop) center top/cover #0b0b0b}
+#head.hero>*{flex:none}#head.hero .badge{align-self:flex-start}
+#head.hero h1{font-size:2.3em;letter-spacing:-.02em;text-shadow:0 2px 22px rgba(0,0,0,.75)}
+#head.hero .sub{color:#ececE8;text-shadow:0 1px 12px rgba(0,0,0,.7)}#head.hero .by{color:#bdbdb8;margin-bottom:0}
+body:has(#head.hero) nav{position:absolute;left:0;right:0;z-index:3}
+body:has(#head.hero) nav .site{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+body:has(#head.hero) #theme{color:#fff;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+body:has(#head.hero) #theme button{opacity:.9}
+body:has(#head.hero) #theme button[aria-pressed=true]{background:rgba(255,255,255,.92);color:#111;box-shadow:none}
+body:has(#head.hero) main{padding-top:6vh}
+@media(max-width:600px){#head.hero{min-height:78vh;background:linear-gradient(to bottom,rgba(8,8,8,.6) 0,rgba(8,8,8,.15) 12%,rgba(8,8,8,.2) 22%,rgba(8,8,8,.8) 40%,rgba(8,8,8,.93) 70%,#0b0b0b 100%),var(--backdrop) center top/auto 46% no-repeat #0b0b0b}#head.hero h1{font-size:2em}}
+/* the prompt builder: ```prompt in the Markdown */
+.promptbox{margin:1.6em 0;border-radius:12px;background:#141414;color:#e6e6e1;font-size:14px}
+.promptbox select,.promptbox input{font:inherit;color:#fff;background:#2b2b2b;border:1px solid #3a3a3a;border-radius:7px;padding:.28em .6em;max-width:100%}
+.promptbox .pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:11px 14px;background:#1d1d1d;color:#aaa;border-radius:12px 12px 0 0}
+.promptbox .pick input{display:none;flex:1;min-width:12em;border-color:#c96442}.promptbox .pick input.show{display:block}
+.promptbox .st{margin-left:auto;font-size:12.5px;display:flex;gap:.5em;align-items:center;white-space:nowrap}
+.promptbox .st i{width:8px;height:8px;border-radius:50%;background:#d6a400}.promptbox .st.built i{background:#3fbf62}.promptbox .st a{color:#9cc8ff}
+.promptbox pre{margin:0;padding:13px 14px;background:none;color:inherit;font:13px/1.55 'Geist Mono',ui-monospace,monospace;white-space:pre-wrap;border-radius:0}
+.promptbox pre em{font-style:normal;color:#ffb38a}
+.promptbox .act{display:flex;gap:8px;padding:10px 14px;border-top:1px solid #2a2a2a;align-items:center;flex-wrap:wrap;font-size:13px}
+.promptbox .act button,.promptbox .act a{font:inherit;cursor:pointer;background:none;border:1px solid #3a3a3a;color:#ddd;border-radius:7px;padding:.3em .8em;text-decoration:none}
+.promptbox .open{display:inline-flex;border-radius:7px;overflow:hidden;background:#c96442}
+.promptbox .open a{border:0;border-radius:0;background:none;color:#fff;font-weight:600}.promptbox .open a:hover{background:#d97452}
+.promptbox .open label{position:relative;display:grid;place-items:center;width:2em;color:#fff;border-left:1px solid rgba(255,255,255,.35);cursor:pointer}
+.promptbox .open label:hover{background:#d97452}
+.promptbox .open select{position:absolute;inset:0;opacity:0;cursor:pointer;padding:0;border:0}
+.promptbox .act .say{margin-left:auto;font-size:12px;color:#8a8a85}
+.spark{display:inline-block;width:.95em;height:.95em;vertical-align:-.1em;margin-right:.45em;fill:currentColor}
+.parts a.cta{margin-left:auto;background:#c96442;color:#fff;border-radius:999px;padding:.25em 1em;font-weight:600;text-decoration:none}
+.parts a.cta:hover{background:#d97452}
+footer.legal{max-width:46rem;margin:0 auto;padding:0 24px 6vh;font-size:.8em;color:var(--soft)}footer.legal a{color:var(--soft)}
+/* the parts of this article: the text, the recipe, the builds */
+.parts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:15px;margin:0 0 3em;padding:0 0 .9em;border-bottom:1px solid var(--line)}
+.parts .of{color:var(--soft);margin-right:.6em}.parts .of a{color:var(--ink);font-weight:700}
+.parts a.tab{color:var(--soft);padding:.25em .8em;border-radius:999px;text-decoration:none}
+.parts a.tab:hover{color:var(--ink);background:var(--code)}
+.parts a.tab.on{color:var(--bg);background:var(--ink)}
+.parts a.tab small{font-size:.85em;opacity:.7;margin-left:.35em}
+#head.hero+.parts{margin:0 calc(50% - 50vw) 3.4em;padding:0 max(24px,calc(50vw - 23rem + 24px)) 1.3em;background:#0b0b0b;border:0}
+#head.hero+.parts a.tab{color:#c9c9c4}#head.hero+.parts a.tab:hover{color:#fff;background:rgba(255,255,255,.12)}
+#head.hero+.parts a.tab.on{color:#111;background:#fff}
+.badge{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:#e2382b;color:#fff;
+  padding:2px 8px;border-radius:3px;margin-bottom:18px}
+h2{font-size:1.6em;margin:2.8em 0 .6em;line-height:1.25;letter-spacing:-.01em}h3{font-size:1.15em;margin:2.2em 0 .5em;line-height:1.3}
+h2,h3{scroll-margin-top:1.2em}html{scroll-behavior:smooth}
+h4,h5,h6{font-size:1em;margin:1.4em 0 .3em}
+p,ul,ol,table,pre,blockquote,figure{margin:0 0 1.1em}
+ul,ol{padding-left:1.3em}li{margin:.25em 0}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+strong{font-weight:700}
+code{font:.86em 'Geist Mono',ui-monospace,monospace;background:var(--code);padding:.08em .3em;border-radius:3px}
+pre{background:var(--code);padding:14px 16px;border-radius:5px;overflow-x:auto;font-size:.9em;line-height:1.45}pre code{background:none;padding:0}
+blockquote{margin:1.6em 0;padding-left:1.1em;border-left:3px solid #e2382b;font-style:italic;font-size:1.08em}
+blockquote.note{font-style:normal;font-size:.85em;background:var(--mark);border-left-color:#d6a400;padding:.8em 1em}
+blockquote.note p{margin:0 0 .3em}blockquote.note ol{margin:0}
+figure{margin:2em 0}figure img,figure video{display:block;width:100%;height:auto;border-radius:4px;background:#000}
+figure .gamebar{position:relative;height:1.9em;margin-top:6px;border-radius:4px;background:var(--code);overflow:hidden;font-size:.72em;line-height:1.9em;color:var(--ink)}
+figure .gamebar[hidden]{display:none}
+figure .gamebar i{position:absolute;inset:0 auto 0 0;width:0;background:#c96442;opacity:.55;transition:width .2s}
+figure .gamebar span{position:relative;padding:0 .8em}
+figure iframe{display:block;width:100%;aspect-ratio:4/3;border:0;border-radius:4px;background:#000}
+figcaption{font-size:.8em;color:var(--soft);margin-top:.6em;line-height:1.45}
+.big{margin-left:calc(50% - min(30rem,48vw));margin-right:calc(50% - min(30rem,48vw))}
+table{border-collapse:collapse;width:100%;font-size:.9em;line-height:1.45;display:block;overflow-x:auto}
+th{text-align:left;border-bottom:1.5px solid var(--ink);padding:.4em .6em .4em 0;vertical-align:bottom}
+td{border-bottom:1px solid var(--line);padding:.4em .6em .4em 0;vertical-align:top}
+/* contents: a list in the text on small screens, a minimap at the side on wide ones */
+details.toc{font-size:.88em;margin:0 0 2.2em;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.6em 0}
+details.toc summary{cursor:pointer;color:var(--soft)}details.toc ol{list-style:none;padding:0;margin:.6em 0 .2em}
+details.toc li{margin:.3em 0}details.toc li.s{padding-left:1.2em;font-size:.95em}details.toc a{color:var(--ink)}
+#minimap{display:none}
+@media(min-width:1180px){
+#minimap{display:block;position:fixed;top:50%;transform:translateY(-50%);right:max(10px,calc(50% - 30rem - 232px));z-index:5;
+  max-height:86vh;overflow:hidden;padding:8px 6px 8px 10px;border-radius:6px}
+#minimap a{display:flex;align-items:center;justify-content:flex-end;gap:9px;height:17px;color:var(--soft);font-size:12px;line-height:1;
+  white-space:nowrap;text-decoration:none}
+#minimap a span{opacity:0;max-width:180px;overflow:hidden;text-overflow:ellipsis;transition:opacity .15s}
+#minimap a i{flex:none;display:block;width:18px;height:2px;border-radius:1px;background:var(--line);transition:background .15s,width .15s}
+#minimap a.s{height:12px}#minimap a.s i{width:9px}#minimap a.s span{font-size:11px}
+#minimap a.on i{background:#e2382b;width:26px}#minimap a.s.on i{width:15px}#minimap a.on span{color:var(--ink)}
+#minimap a.read i{background:var(--soft)}#minimap a.on i{background:#e2382b}
+#minimap:hover{background:var(--bg);box-shadow:0 0 0 1px var(--line)}#minimap:hover a span{opacity:1}#minimap a:hover{color:var(--ink)}
+}
+@media(min-width:1180px){details.toc{display:none}}
+.todo{background:var(--mark);padding:.5em .8em;border-radius:4px;font-size:.85em}
+.meta{font-size:.85em;color:var(--soft)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px;margin:1em 0 2.5em}
+.card{display:block;color:inherit}.card:hover{text-decoration:none}.card:hover b{color:var(--accent)}
+.card img,.card video{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:4px;background:#000;display:block}
+.card .ph{width:100%;aspect-ratio:4/3;border-radius:4px;background:var(--code);display:grid;place-items:center;color:var(--soft);font-size:.8em}
+.card b{display:block;margin-top:.5em;font-size:.95em}.card span{display:block;font-size:.78em;color:var(--soft);line-height:1.4}
+.pager{display:flex;justify-content:space-between;gap:20px;margin-top:4em;font-size:.9em;border-top:1px solid var(--line);padding-top:1em}
+.buildmd{margin:3em 0 0;border-top:1px solid var(--line)}
+dl.facts{display:grid;grid-template-columns:max-content 1fr;gap:.3em 1.2em;font-size:.9em;margin:0 0 2em}dl.facts dt{color:var(--soft)}dl.facts dd{margin:0}
+</style></head><body><nav><a class="site" href="/">Dr. Ing. Daniel Hauschildt</a><div id="theme" role="group" aria-label="Theme"><button type="button" data-t="system" title="Follow the system" aria-label="Follow the system"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="8" rx="1.2"/><path d="M6 13.5h4M8 11v2.5"/></svg></button><button type="button" data-t="light" title="Light" aria-label="Light"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg></button><button type="button" data-t="dark" title="Dark" aria-label="Dark"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 9.6A5.6 5.6 0 0 1 6.4 2.8a5.6 5.6 0 1 0 6.8 6.8z"/></svg></button></div></nav><main><div class="parts"><span class="of"><a href="../index.html">Can it <s>run</s> generate DOOM?</a></span><a class="tab" href="../index.html">Article</a><a class="tab on" href="../recipe/index.html">Recipe<small>16</small></a><a class="tab" href="../builds/index.html">Builds<small>30</small></a><a class="cta" href="../index.html#build-it-yourself"><svg class="spark" viewBox="0 0 16 16"><path d="M8 0l1.2 5.1L13.7 2.3 10.9 6.8 16 8l-5.1 1.2 2.8 4.5-4.5-2.8L8 16l-1.2-5.1-4.5 2.8 2.8-4.5L0 8l5.1-1.2L2.3 2.3l4.5 2.8z"/></svg>Build your own</a></div><p class="meta"><a href="index.html">The recipe</a> · spec chapter 08 · commit <code>c8753c2</code></p><h1>08 — Sectors and specials</h1>
+<p>Doors, floors, stairs, ceilings, lifts, changing lights, switches, teleports, animated and scrolling walls, and the
+numbers in a map that start them.</p>
+<h2>0. Basics</h2>
+<h3>0.1 Terms</h3>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>two-sided line</td>
+<td>a line with the flag two-sided (4). The flag alone decides</td>
+</tr>
+<tr>
+<td>neighbor</td>
+<td>the sector on the other side of a two-sided line of a sector. A neighbor that shares three lines counts three times. If both sides of a line belong to the same sector, it is its own neighbor. A flagged line without a back side gives no neighbor</td>
+</tr>
+<tr>
+<td>tagged sectors</td>
+<td>all sectors whose tag equals the tag of the line, in map order. This also holds for tag 0: such a line affects every sector with tag 0</td>
+</tr>
+<tr>
+<td>player's body</td>
+<td>here: an object that belongs to a player. Everything else, also a missile or a sliding corpse, is "another object"</td>
+</tr>
+<tr>
+<td>goal</td>
+<td>the height at which a mover arrives</td>
+</tr>
+</tbody>
+</table>
+<p>The lines of a sector are always taken in their stored order: rising line number (chapter 03).</p>
+<p>Speeds are in units per tic. Sounds come from the middle of the sector (chapter 03) unless the text says
+otherwise. "Every 8th tic" means: the level clock is divisible by 8. In this whole chapter the level clock has
+the value before it is raised at the end of the tic.</p>
+<h3>0.2 Heights taken from the neighbors</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Value</th>
+<th>Without a neighbor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>lowest floor</td>
+<td>the lowest floor of the sector itself and its neighbors</td>
+<td>own floor</td>
+</tr>
+<tr>
+<td>highest floor</td>
+<td>the highest floor of the neighbors, but at least −500 units. The sector's own floor doesn't count</td>
+<td>−500 units</td>
+</tr>
+<tr>
+<td>next floor</td>
+<td>the lowest neighbor floor that is above the sector's own floor. If there is none, its own floor</td>
+<td>own floor</td>
+</tr>
+<tr>
+<td>lowest ceiling</td>
+<td>the lowest ceiling of the neighbors. The sector's own ceiling doesn't count</td>
+<td>raw 2147483647</td>
+</tr>
+<tr>
+<td>highest ceiling</td>
+<td>the highest ceiling of the neighbors, but at least 0. The sector's own ceiling doesn't count</td>
+<td>0</td>
+</tr>
+<tr>
+<td>darkest light</td>
+<td>the lowest light of the sector itself and its neighbors</td>
+<td>own light</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Next floor with many neighbors.</strong> An original mistake that must be kept. Go through the lines and collect every
+neighbor floor above a limit, which starts as the sector's own floor. One sector is collected once for each line. The
+22nd floor collected is kept and also becomes the new limit, so that only a floor above it is collected after that. A
+23rd is a fatal error. The result is the lowest of all collected floors.</p>
+<p>Goals are added up with wraparound. Without a neighbor, the lowest ceiling minus 4 units is therefore a valid goal, far
+above the level.</p>
+<h3>0.3 Attached mover</h3>
+<p>A door, floor, ceiling or lift is <strong>attached</strong> to its sector from the moment it starts. While one is attached,
+rules that start movers on tagged sectors skip that sector. Lights are never attached.</p>
+<ul>
+<li>The attachment ends when the mover ends. Pausing it (§7.3, §8.3) doesn't end the attachment.</li>
+<li>Two rules don't look at the attachment first: some direct doors (§5.4) and the donut's ring (§6.4). The new mover then
+  takes the place of the old one as the attached mover. Both go on working, each in its turn.</li>
+<li>When <strong>any</strong> door, floor, ceiling or lift of a sector ends, the sector has no attached mover anymore, even if
+  another one is still working there.</li>
+</ul>
+<p>A mover that ends is gone at once. Every mover takes its turn in order of creation (chapter 00), so one that a player
+starts already moves in the same tic.</p>
+<h3>0.4 Stored values</h3>
+<p>A value that this chapter doesn't mention for a mover is <strong>0</strong> from its creation on, and
+a value changes only when a rule says so. "Crushing" is 0 for no and 1 for yes; stairs have 10 (§6.3). These are easy to miss:</p>
+<table>
+<thead>
+<tr>
+<th>Mover</th>
+<th>Value</th>
+<th>At creation</th>
+<th>Later</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>door</td>
+<td>remaining wait</td>
+<td>0, except for the doors of §5.5</td>
+<td>counts only while the door waits. It is 0 when a normal wait is over</td>
+</tr>
+<tr>
+<td>floor</td>
+<td>new special, new flat</td>
+<td>0. Types 6 and 11 store them (§6.2, §6.4). Stair steps and the donut's hole have 0 too</td>
+<td>stay, apart from the mistake in §5.4</td>
+</tr>
+<tr>
+<td>ceiling</td>
+<td>direction before the pause</td>
+<td>0</td>
+<td>set by each pause (§7.3), and stays after the ceiling goes on</td>
+</tr>
+<tr>
+<td>lift</td>
+<td>count</td>
+<td>0</td>
+<td>§8.2</td>
+</tr>
+<tr>
+<td>lift</td>
+<td>phase before the pause</td>
+<td>0</td>
+<td>set by each pause (§8.3), and stays after the lift goes on</td>
+</tr>
+</tbody>
+</table>
+<p>Only floors of types 6 and 11 ever give their new special and new flat to the sector (§6.1). In all others the two are only stored numbers.</p>
+<h2>1. When specials work</h2>
+<p>In each tic:</p>
+<ol>
+<li>During each living player's turn, after the movement and the eye height (chapter 04): the special of the sector that
+   the player stands in (§3.2). In the same turn the player may use a line or fire at one.</li>
+<li>Objects and movers take their turns. Objects that move may cross lines.</li>
+<li>At the end of the tic, in this order: the level timer, animated textures and flats, scrolling walls, switches
+   that return (§10, §11). Then items come back (chapter 04) and the level clock is raised.</li>
+</ol>
+<h3>1.1 Crossing a line</h3>
+<p>After an object has moved successfully, the lines it touched that have a special are checked from the last to the first (chapter 05).
+A line is crossed if the object's center was on one side before the move and is on the other side now. The side it came
+<strong>from</strong> matters for teleports. Objects with the flag teleporting or no clipping cross nothing.</p>
+<p>A player's body can trigger every crossing special except 125 and 126. For any other object:</p>
+<ol>
+<li>Rocket, plasma shot, BFG shot, imp shot, cacodemon shot and baron shot trigger nothing.</li>
+<li>All others trigger only <strong>4, 10, 88, 39, 97, 125 and 126</strong>. This includes the remaining missiles, corpses, blood and
+   anything else that slides across. (Missiles still can't teleport, §9.)</li>
+</ol>
+<p>A special that works <strong>once</strong> is set to 0 after its effect, whether or not the effect did anything: the line is used up even
+if every tagged sector was busy or a teleport failed. A line crossed by an object that can't trigger it stays.</p>
+<h3>1.2 Using a line</h3>
+<p>How a player finds the line is in chapter 05, how a monster does it in chapter 06 §4.1. A monster always uses the line as if from
+its front. Check in this order:</p>
+<ol>
+<li>From the back side nothing happens, and the use fails. The only exception is special 124, where nothing happens either but
+   the use counts as a success.</li>
+<li>Another object than a player's body fails if the line has the flag secret (32), or if its special isn't 1, 32, 33 or 34.</li>
+<li>Otherwise the effect follows, if the special has one for using. The use counts as a <strong>success in any case</strong>,
+   even if nothing happened.</li>
+</ol>
+<p>Whether a use succeeds matters only to monsters (chapter 06).</p>
+<p><strong>Switches</strong> are all use specials of §2 except direct doors. Their effect <strong>starts</strong> if at least one tagged sector had no
+attached mover (more exactly in §5 to §8). Only then does the switch change its texture (§10), and a special that
+works once is set to 0. Otherwise nothing changes and the switch can be used again. Exceptions: 11, 51, 138 and 139
+always change the texture.</p>
+<h3>1.3 Shooting a line</h3>
+<p>Every line with a special that a shot reaches reacts before it is decided whether it stops the shot (chapter 05). So a shot can
+trigger a line that it passes through. Only 24, 46 and 47 react to shots. A player can trigger all three, another object only 46. The effect comes first, then
+the texture changes in any case (§10). 24 and 47 work once and are always set to 0; 46 can be repeated.</p>
+<h2>2. All line specials</h2>
+<p>"Once" and "again" say whether the line keeps its special. An asterisk marks crossing specials that objects other than players can trigger too.
+Special numbers that aren't listed do nothing when crossed, used or shot.</p>
+<h3>2.1 Doors (§5)</h3>
+<table>
+<thead>
+<tr>
+<th>Movement</th>
+<th>Cross once</th>
+<th>Cross again</th>
+<th>Use once</th>
+<th>Use again</th>
+<th>Shoot</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>open, wait, close</td>
+<td>4*</td>
+<td>90</td>
+<td>29</td>
+<td>63</td>
+<td></td>
+</tr>
+<tr>
+<td>close, wait, open</td>
+<td>16</td>
+<td>76</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>close and stay</td>
+<td>3</td>
+<td>75</td>
+<td>50</td>
+<td>42</td>
+<td></td>
+</tr>
+<tr>
+<td>open and stay</td>
+<td>2</td>
+<td>86</td>
+<td>103</td>
+<td>61</td>
+<td>46 again</td>
+</tr>
+<tr>
+<td>fast, open, wait, close</td>
+<td>108</td>
+<td>105</td>
+<td>111</td>
+<td>114</td>
+<td></td>
+</tr>
+<tr>
+<td>fast, open and stay</td>
+<td>109</td>
+<td>106</td>
+<td>112</td>
+<td>115</td>
+<td></td>
+</tr>
+<tr>
+<td>– with blue key</td>
+<td></td>
+<td></td>
+<td>133</td>
+<td>99</td>
+<td></td>
+</tr>
+<tr>
+<td>– with red key</td>
+<td></td>
+<td></td>
+<td>135</td>
+<td>134</td>
+<td></td>
+</tr>
+<tr>
+<td>– with yellow key</td>
+<td></td>
+<td></td>
+<td>137</td>
+<td>136</td>
+<td></td>
+</tr>
+<tr>
+<td>fast, close and stay</td>
+<td>110</td>
+<td>107</td>
+<td>113</td>
+<td>116</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Direct doors</strong> have no tag. They move the sector on the back of the line, and the player uses the door itself:</p>
+<table>
+<thead>
+<tr>
+<th>Movement</th>
+<th>Again, no key</th>
+<th>Again, blue</th>
+<th>Again, yellow</th>
+<th>Again, red</th>
+<th>Once, no key</th>
+<th>Once, blue</th>
+<th>Once, yellow</th>
+<th>Once, red</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>open, wait, close</td>
+<td>1</td>
+<td>26</td>
+<td>27</td>
+<td>28</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>open and stay</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>31</td>
+<td>32</td>
+<td>34</td>
+<td>33</td>
+</tr>
+<tr>
+<td>fast, open, wait, close</td>
+<td>117</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>fast, open and stay</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>118</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3>2.2 Floors (§6)</h3>
+<table>
+<thead>
+<tr>
+<th>Movement</th>
+<th>Cross once</th>
+<th>Cross again</th>
+<th>Use once</th>
+<th>Use again</th>
+<th>Shoot</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>lower to highest</td>
+<td>19</td>
+<td>83</td>
+<td>102</td>
+<td>45</td>
+<td></td>
+</tr>
+<tr>
+<td>lower to lowest</td>
+<td>38</td>
+<td>82</td>
+<td>23</td>
+<td>60</td>
+<td></td>
+</tr>
+<tr>
+<td>fast, lower to highest</td>
+<td>36</td>
+<td>98</td>
+<td>71</td>
+<td>70</td>
+<td></td>
+</tr>
+<tr>
+<td>raise to ceiling</td>
+<td>5</td>
+<td>91</td>
+<td>101</td>
+<td>64</td>
+<td>24 once</td>
+</tr>
+<tr>
+<td>raise to ceiling, crushing</td>
+<td>56</td>
+<td>94</td>
+<td>55</td>
+<td>65</td>
+<td></td>
+</tr>
+<tr>
+<td>raise to next floor</td>
+<td>119</td>
+<td>128</td>
+<td>18</td>
+<td>69</td>
+<td></td>
+</tr>
+<tr>
+<td>fast, raise to next floor</td>
+<td>130</td>
+<td>129</td>
+<td>131</td>
+<td>132</td>
+<td></td>
+</tr>
+<tr>
+<td>raise by 24</td>
+<td>58</td>
+<td>92</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>raise by 24 and change</td>
+<td>59</td>
+<td>93</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>raise by 512</td>
+<td></td>
+<td></td>
+<td>140</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>raise by shortest texture</td>
+<td>30</td>
+<td>96</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>lower to lowest and change</td>
+<td>37</td>
+<td>84</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>slow stairs</td>
+<td>8</td>
+<td></td>
+<td>7</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>fast stairs</td>
+<td>100</td>
+<td></td>
+<td>127</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>donut</td>
+<td></td>
+<td></td>
+<td>9</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3>2.3 Ceilings (§7)</h3>
+<table>
+<thead>
+<tr>
+<th>Movement</th>
+<th>Cross once</th>
+<th>Cross again</th>
+<th>Use once</th>
+<th>Use again</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>lower to floor</td>
+<td></td>
+<td></td>
+<td>41</td>
+<td>43</td>
+</tr>
+<tr>
+<td>raise to highest</td>
+<td>40</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>lower to above floor</td>
+<td>44</td>
+<td>72</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>crusher</td>
+<td>25</td>
+<td>73</td>
+<td>49</td>
+<td></td>
+</tr>
+<tr>
+<td>fast crusher</td>
+<td>6</td>
+<td>77</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>silent crusher</td>
+<td>141</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>pause ceilings</td>
+<td>57</td>
+<td>74</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Special 40 is also meant to lower the floor to the lowest one, after the ceiling. That never happens, because by then every tagged sector has
+an attached mover. An original mistake that must be kept.</p>
+<h3>2.4 Lifts (§8)</h3>
+<table>
+<thead>
+<tr>
+<th>Movement</th>
+<th>Cross once</th>
+<th>Cross again</th>
+<th>Use once</th>
+<th>Use again</th>
+<th>Shoot</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>down, wait, up</td>
+<td>10*</td>
+<td>88*</td>
+<td>21</td>
+<td>62</td>
+<td></td>
+</tr>
+<tr>
+<td>fast, down, wait, up</td>
+<td>121</td>
+<td>120</td>
+<td>122</td>
+<td>123</td>
+<td></td>
+</tr>
+<tr>
+<td>up and down forever</td>
+<td>53</td>
+<td>87</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>raise to next floor and change</td>
+<td>22</td>
+<td>95</td>
+<td>20</td>
+<td>68</td>
+<td>47 once</td>
+</tr>
+<tr>
+<td>raise by 24 and change</td>
+<td></td>
+<td></td>
+<td>15</td>
+<td>66</td>
+<td></td>
+</tr>
+<tr>
+<td>raise by 32 and change</td>
+<td></td>
+<td></td>
+<td>14</td>
+<td>67</td>
+<td></td>
+</tr>
+<tr>
+<td>pause lifts</td>
+<td>54</td>
+<td>89</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3>2.5 Everything else</h3>
+<table>
+<thead>
+<tr>
+<th>Effect</th>
+<th>Cross once</th>
+<th>Cross again</th>
+<th>Use once</th>
+<th>Use again</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>light like the brightest neighbor (§4.5)</td>
+<td>12</td>
+<td>80</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>light 255</td>
+<td>13</td>
+<td>81</td>
+<td></td>
+<td>138</td>
+</tr>
+<tr>
+<td>light 35</td>
+<td>35</td>
+<td>79</td>
+<td></td>
+<td>139</td>
+</tr>
+<tr>
+<td>light like the darkest neighbor (§4.5)</td>
+<td>104</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>start slow strobe (§4.5)</td>
+<td>17</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>teleport (§9)</td>
+<td>39*</td>
+<td>97*</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>teleport, not for players</td>
+<td>125*</td>
+<td>126*</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>end the level</td>
+<td></td>
+<td>52</td>
+<td>11</td>
+<td></td>
+</tr>
+<tr>
+<td>end the level by the secret exit</td>
+<td></td>
+<td>124</td>
+<td>51</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>A player's body that crosses 125 doesn't use it up. 48 scrolls the wall all the time (§11.2) and doesn't react to anything.</p>
+<p><strong>Exits.</strong> 11 and 51 first change the switch texture. Every exit only notes that the level is over and whether the secret
+exit was taken. The rest of the tic still runs, and the level ends at the start of the next tic (chapter 01).</p>
+<h2>3. Sector specials</h2>
+<h3>3.1 Table</h3>
+<p>At the start of a level (§12), and while a player stands on the floor:</p>
+<table>
+<thead>
+<tr>
+<th>Special</th>
+<th>At the start of the level</th>
+<th>Special afterwards</th>
+<th>Player on the floor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>broken light</td>
+<td>0</td>
+<td></td>
+</tr>
+<tr>
+<td>2</td>
+<td>strobe, dark for 15 tics</td>
+<td>0</td>
+<td></td>
+</tr>
+<tr>
+<td>3</td>
+<td>strobe, dark for 35 tics</td>
+<td>0</td>
+<td></td>
+</tr>
+<tr>
+<td>4</td>
+<td>strobe, dark for 15 tics</td>
+<td><strong>4</strong></td>
+<td>20 damage, see below</td>
+</tr>
+<tr>
+<td>5</td>
+<td></td>
+<td>5</td>
+<td>10 damage</td>
+</tr>
+<tr>
+<td>7</td>
+<td></td>
+<td>7</td>
+<td>5 damage</td>
+</tr>
+<tr>
+<td>8</td>
+<td>glow</td>
+<td>0</td>
+<td></td>
+</tr>
+<tr>
+<td>9</td>
+<td>adds 1 to the number of secrets in the level</td>
+<td>9</td>
+<td>secret found</td>
+</tr>
+<tr>
+<td>10</td>
+<td>door that closes after 30 seconds (§5.5)</td>
+<td>0</td>
+<td></td>
+</tr>
+<tr>
+<td>11</td>
+<td></td>
+<td>11</td>
+<td>20 damage and the end of the level</td>
+</tr>
+<tr>
+<td>12</td>
+<td>strobe in step, dark for 35 tics</td>
+<td>0</td>
+<td></td>
+</tr>
+<tr>
+<td>13</td>
+<td>strobe in step, dark for 15 tics</td>
+<td>0</td>
+<td></td>
+</tr>
+<tr>
+<td>14</td>
+<td>door that opens after 5 minutes (§5.5)</td>
+<td>0</td>
+<td></td>
+</tr>
+<tr>
+<td>16</td>
+<td></td>
+<td>16</td>
+<td>20 damage, like 4</td>
+</tr>
+<tr>
+<td>17</td>
+<td>fire flicker</td>
+<td>0</td>
+<td></td>
+</tr>
+<tr>
+<td>any other</td>
+<td></td>
+<td>unchanged</td>
+<td>fatal error</td>
+</tr>
+</tbody>
+</table>
+<h3>3.2 Standing in a special sector</h3>
+<p>This applies in each tic to every living player whose sector, the one at the body's center, has a special other than 0, and only if the height of the body
+equals the sector's floor <strong>exactly</strong>. Above or below it nothing happens, and an unknown special does no harm.</p>
+<p>Damage comes only when the level clock is divisible by 32. It is dealt to the player's body, with nobody to blame (chapter 07).</p>
+<ul>
+<li><strong>5 and 7:</strong> 10 and 5 damage. The radiation suit protects completely.</li>
+<li><strong>4 and 16:</strong> 20 damage. With a radiation suit, one draw is made in <strong>every</strong> tic, and the suit fails in this tic if
+  it is below 5. Without a suit there is no draw.</li>
+<li><strong>9:</strong> the player's count of secrets rises by 1 and the special becomes 0.</li>
+<li><strong>11:</strong> first the cheat "cannot be hurt" is switched off. Then 20 damage as above; the suit doesn't help. Then, also in tics
+  without damage, the level ends if the player's health is 10 or less.</li>
+<li>Every other special is a fatal error, also one that a floor rule has copied from another sector (§6.2). The specials that the start
+  of the level sets to 0 are gone from all sectors by then, so they can't be copied.</li>
+</ul>
+<p>A 9 that is copied like this can be found as a secret, but isn't part of the number of secrets in the level.</p>
+<h2>4. Lights</h2>
+<p>The light of a sector is a whole number, stored in 16 bits with a sign. A changing light works as a mover without being attached, and
+several can work on the same sector. <strong>Bright</strong> is the sector's light when the mover is created, <strong>dark</strong> comes from the darkest light (§0.2).</p>
+<p>In its turn, each kind except the glow lowers its count by 1 and does something only if the count is now exactly 0. All
+comparisons use the sector's light at this moment, which another rule may have changed.</p>
+<h3>4.1 Broken light</h3>
+<p>Dark = the darkest light. Its longest bright time is stored as 64 and its longest dark time as 7. The first count is 1 if a
+draw is 0 to 63 or 128 to 191, otherwise 65.</p>
+<p>At count 0: if the light equals bright, it becomes dark, and the new count is one draw, remainder by 8, plus 1.
+Otherwise it becomes bright, and the new count is 1 or 65 by a draw as above.</p>
+<h3>4.2 Strobe</h3>
+<p>Dark = the darkest light, but 0 if that equals bright. The bright time is 5 tics; the dark time is 15 or 35. The first count is
+one draw, remainder by 8, plus 1. "In step" means the first count is 1, without a draw.</p>
+<p>At count 0: if the light equals dark, it becomes bright and the count becomes the bright time. Otherwise it becomes
+dark and the count becomes the dark time.</p>
+<h3>4.3 Fire flicker</h3>
+<p>Dark = the darkest light + 16. The first count is 4, without a draw.</p>
+<p>At count 0: the drop is one draw, remainder by 4, × 16. If the <strong>current</strong> light minus the drop is less than dark, the light becomes dark.
+Otherwise it becomes bright minus the drop. The count becomes 4.</p>
+<h3>4.4 Glow</h3>
+<p>Dark = the darkest light. The direction is −1 (darker) at first and 1 (brighter) later. Every tic the light changes by 8 in its
+direction. If it is now at or beyond dark (going down) or bright (going up), the change is taken back and the direction turns around.</p>
+<h3>4.5 Light rules of lines</h3>
+<ul>
+<li><strong>Fixed light (255 or 35):</strong> every tagged sector gets this light.</li>
+<li><strong>Like the brightest neighbor (12, 80):</strong> start with the value 0 and go through the tagged sectors. While the value is 0, replace it by the
+  highest light of the sector's neighbors if that is above 0. Then the sector gets the value. Once it isn't 0, it stays for <strong>all</strong> later
+  tagged sectors, whatever their own neighbors are. An original mistake that must be kept.</li>
+<li><strong>Like the darkest neighbor (104):</strong> each tagged sector in turn gets its darkest light. A later sector already sees the new light of the
+  earlier ones.</li>
+<li><strong>Slow strobe (17):</strong> every tagged sector without an attached mover gets a strobe with a dark time of 35 tics that isn't in step,
+  one draw each, and its sector special becomes 0.</li>
+</ul>
+<p>None of these stops a light that is already changing.</p>
+<h2>5. Movement and doors</h2>
+<h3>5.1 Moving a floor or ceiling</h3>
+<p>All movers move a floor or ceiling by this rule, once per tic. The result is <em>moved</em>, <em>blocked</em> or <em>arrived</em>. The
+<strong>squeeze check</strong> (chapter 05, sector height changes) adapts all objects nearby to the new height, says whether one doesn't fit, and hurts
+those that don't fit if crushing isn't 0 and the level clock is divisible by 4.</p>
+<p><strong>Last step.</strong> If one step at the mover's speed would go <strong>beyond</strong> the goal (not merely reach it), the height is set to the
+goal, followed by a squeeze check. If something doesn't fit, the height returns to its value before this step and a second squeeze check follows. In both
+cases the result is <em>arrived</em>.</p>
+<p><strong>Normal step.</strong> Otherwise the height changes by the speed and a squeeze check follows. If everything fits, the result is <em>moved</em>. If not:</p>
+<table>
+<thead>
+<tr>
+<th>Plane</th>
+<th>What happens</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>floor going down</td>
+<td>goes back to the old height, second squeeze check</td>
+<td>blocked</td>
+</tr>
+<tr>
+<td>floor going up, ceiling going down</td>
+<td>if crushing is exactly 1, the new height stays. Otherwise back to the old height, second squeeze check</td>
+<td>blocked</td>
+</tr>
+<tr>
+<td>ceiling going up</td>
+<td>the new height stays</td>
+<td>moved</td>
+</tr>
+</tbody>
+</table>
+<p>The consequences are original behavior that must be kept:</p>
+<ul>
+<li>A mover that lands exactly on its goal has only <em>moved</em>. It arrives one tic later, with another squeeze check.</li>
+<li>If the goal lies on the wrong side, such as a "lowering" floor whose goal is above it, the plane jumps there in a single tic.</li>
+<li>A last step that is blocked counts as arrived although the plane is still short of the goal.</li>
+<li>Both squeeze checks can hurt, so an object can be hurt twice in one tic.</li>
+</ul>
+<p>Doors never crush. Floors, ceilings and lifts pass their crushing value only where §6 to §8 say so.</p>
+<h3>5.2 Door types</h3>
+<table>
+<thead>
+<tr>
+<th>Number</th>
+<th>Type</th>
+<th>Speed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>open, wait, close</td>
+<td>2</td>
+</tr>
+<tr>
+<td>1</td>
+<td>close, wait, open</td>
+<td>2</td>
+</tr>
+<tr>
+<td>2</td>
+<td>close and stay</td>
+<td>2</td>
+</tr>
+<tr>
+<td>3</td>
+<td>open and stay</td>
+<td>2</td>
+</tr>
+<tr>
+<td>4</td>
+<td>open after 5 minutes</td>
+<td>2</td>
+</tr>
+<tr>
+<td>5</td>
+<td>fast, open, wait, close</td>
+<td>8</td>
+</tr>
+<tr>
+<td>6</td>
+<td>fast, open and stay</td>
+<td>8</td>
+</tr>
+<tr>
+<td>7</td>
+<td>fast, close and stay</td>
+<td>8</td>
+</tr>
+</tbody>
+</table>
+<p>Direction: 1 opening, −1 closing, 0 waiting, 2 waiting for the 5 minutes to pass.</p>
+<p>A tagged door starts in every tagged sector without an attached mover. Its wait is 150 tics. Its top height is the
+lowest ceiling minus 4 units, for type 1 the sector's present ceiling. It starts closing for types 1, 2 and 7, otherwise opening.</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Sound at the start</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1, 2</td>
+<td><code>dorcls</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>bdcls</code></td>
+</tr>
+<tr>
+<td>0, 3</td>
+<td><code>doropn</code>, only if the top height differs from the present ceiling</td>
+</tr>
+<tr>
+<td>5, 6</td>
+<td><code>bdopn</code>, only if the top height differs from the present ceiling</td>
+</tr>
+</tbody>
+</table>
+<p>Specials with a key (99 and 133 to 137) first check the user. Without a player nothing happens. The card or the skull of the right color is
+enough. If the player has neither, the player gets the message "You need a blue key to activate this object" (or red, yellow), <code>oof</code> is played
+without a position, and the switch doesn't work.</p>
+<h3>5.3 A door's turn</h3>
+<p><strong>Waiting (0).</strong> The remaining wait drops by 1. If it is now exactly 0:</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>closes, sound <code>dorcls</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>closes, sound <code>bdcls</code></td>
+</tr>
+<tr>
+<td>1</td>
+<td>opens, sound <code>doropn</code></td>
+</tr>
+<tr>
+<td>others</td>
+<td>nothing; the remaining wait goes on falling below 0</td>
+</tr>
+</tbody>
+</table>
+<p><strong>First wait (2).</strong> The same countdown. At 0, a type 4 door becomes type 0 and opens with <code>doropn</code>. Other types do nothing.</p>
+<p><strong>Closing (−1).</strong> The ceiling goes down toward the floor of the sector, at the height it has in this tic.</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Arrived</th>
+<th>Blocked</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>ends</td>
+<td>opens again, sound <code>doropn</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>ends, sound <code>bdcls</code></td>
+<td>opens again, sound <code>doropn</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>ends</td>
+<td>stays and tries again next tic</td>
+</tr>
+<tr>
+<td>7</td>
+<td>ends, sound <code>bdcls</code></td>
+<td>stays and tries again next tic</td>
+</tr>
+<tr>
+<td>1</td>
+<td>waits (0) with a remaining wait of 1050</td>
+<td>opens again, sound <code>doropn</code></td>
+</tr>
+<tr>
+<td>3, 4, 6</td>
+<td>nothing: it stays closing and arrives again every tic</td>
+<td>opens again, sound <code>doropn</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Opening (1).</strong> The ceiling goes up toward the top height.</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Arrived</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0, 5</td>
+<td>waits (0); the remaining wait is set to the wait</td>
+</tr>
+<tr>
+<td>1, 3, 6</td>
+<td>ends</td>
+</tr>
+<tr>
+<td>2, 4, 7</td>
+<td>nothing: it stays opening and arrives again every tic</td>
+</tr>
+</tbody>
+</table>
+<p>A door whose last step down is blocked therefore ends although it is still a little open. An original mistake that must be kept.</p>
+<h3>5.4 Direct doors</h3>
+<p>When a direct door is used:</p>
+<ol>
+<li>For 26, 27, 28, 32, 33 and 34: if the user isn't a player, nothing more happens. If the player has neither the card nor the skull of the
+   color, the player gets the message "You need a blue key to open this door" (or yellow, red), <code>oof</code> is played without a position, and nothing more happens.</li>
+<li>A line without a back side is a fatal error.</li>
+<li>If the sector behind the line has an attached mover and the special is <strong>1, 26, 27, 28 or 117</strong>: a door that is closing opens again. Otherwise
+   a player makes it close at once, whether it is opening or waiting, and a monster does nothing. There is no
+   sound, and nothing more happens.</li>
+<li>Otherwise a new door starts, even if 31 to 34 or 118 find an attached mover; it becomes the attached one (§0.3). First the sound plays,
+   <code>bdopn</code> for 117 and 118 and <code>doropn</code> for the others, always. The door opens with a wait of 150 and the top height of the lowest ceiling minus 4
+   units. Specials 31 to 34 and 118 are set to 0.</li>
+</ol>
+<p><strong>If the attached mover isn't a door</strong> in step 3, the use changes a value of that mover as if it were the door's direction: raw −1 becomes 1, and
+for a player any other value becomes −1; a monster changes only −1.</p>
+<table>
+<thead>
+<tr>
+<th>Attached mover</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>lift</td>
+<td>wait. With −1, its next wait never ends in practice</td>
+</tr>
+<tr>
+<td>ceiling</td>
+<td>speed. With raw −1 it creeps the wrong way by 1/65536 unit per tic</td>
+</tr>
+<tr>
+<td>floor</td>
+<td>new special. It matters only for types that change the special on arrival</td>
+</tr>
+</tbody>
+</table>
+<p>An original mistake that must be kept.</p>
+<h3>5.5 Doors that start with the level</h3>
+<ul>
+<li><strong>Sector special 10:</strong> type 0, speed 2, waiting (0) with a remaining wait of 1050. Its top height and its wait are 0. After 30 seconds it closes. If
+  it is blocked, it opens toward height 0, its top height. There its remaining wait starts at 0 and falls, so it stays for good.</li>
+<li><strong>Sector special 14:</strong> type 4, speed 2, first wait (2) with a remaining wait of 10500, a wait of 150 and the top height of the
+  lowest ceiling minus 4 units at the start of the level.</li>
+</ul>
+<p>Both become the attached mover, and the sector special becomes 0.</p>
+<h2>6. Floors</h2>
+<h3>6.1 A floor's turn</h3>
+<ol>
+<li>It moves toward its goal with its own crushing value (§5.1).</li>
+<li>Every 8th tic it plays <code>stnmov</code>.</li>
+<li>If it arrived, it ends. A floor of type 11 that goes up, or of type 6 that goes down, then gives its sector the new
+   special and the new flat. Last, <code>pstop</code> plays.</li>
+</ol>
+<p>If blocked, it just tries again in the next tic.</p>
+<h3>6.2 Floor types</h3>
+<p>A floor starts in every tagged sector without an attached mover. Direction is 1 for up and −1 for down. Crushing is 0 except for type 9.
+There is no sound at the start. "Own" values are those at the start.</p>
+<table>
+<thead>
+<tr>
+<th>Number</th>
+<th>Type</th>
+<th>Direction</th>
+<th>Speed</th>
+<th>Goal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>lower to highest</td>
+<td>−1</td>
+<td>1</td>
+<td>highest floor</td>
+</tr>
+<tr>
+<td>1</td>
+<td>lower to lowest</td>
+<td>−1</td>
+<td>1</td>
+<td>lowest floor</td>
+</tr>
+<tr>
+<td>2</td>
+<td>fast, lower to highest</td>
+<td>−1</td>
+<td>4</td>
+<td>highest floor, plus 8 units if that isn't the own floor</td>
+</tr>
+<tr>
+<td>3</td>
+<td>raise to ceiling</td>
+<td>1</td>
+<td>1</td>
+<td>lowest ceiling, but at most the own ceiling</td>
+</tr>
+<tr>
+<td>4</td>
+<td>raise to next floor</td>
+<td>1</td>
+<td>1</td>
+<td>next floor</td>
+</tr>
+<tr>
+<td>5</td>
+<td>raise by shortest texture</td>
+<td>1</td>
+<td>1</td>
+<td>own floor + shortest texture, see below</td>
+</tr>
+<tr>
+<td>6</td>
+<td>lower to lowest and change</td>
+<td>−1</td>
+<td>1</td>
+<td>lowest floor</td>
+</tr>
+<tr>
+<td>7</td>
+<td>raise by 24</td>
+<td>1</td>
+<td>1</td>
+<td>own floor + 24 units</td>
+</tr>
+<tr>
+<td>8</td>
+<td>raise by 24 and change</td>
+<td>1</td>
+<td>1</td>
+<td>own floor + 24 units</td>
+</tr>
+<tr>
+<td>9</td>
+<td>raise to ceiling, crushing</td>
+<td>1</td>
+<td>1</td>
+<td>as type 3, minus 8 units; crushing 1</td>
+</tr>
+<tr>
+<td>10</td>
+<td>fast, raise to next floor</td>
+<td>1</td>
+<td>4</td>
+<td>next floor</td>
+</tr>
+<tr>
+<td>11</td>
+<td>donut ring</td>
+<td>1</td>
+<td>1/2</td>
+<td>§6.4</td>
+</tr>
+<tr>
+<td>12</td>
+<td>raise by 512</td>
+<td>1</td>
+<td>1</td>
+<td>own floor + 512 units</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Raise by 24 and change:</strong> at the start the sector gets the floor flat and the sector special of the sector in front of the
+line. The mover doesn't store them.</p>
+<p><strong>Shortest texture:</strong> the smallest height among the lower textures on both sides of all two-sided lines of the sector. A side without a lower texture has texture 0, which counts with the height of
+the first texture in the game file. An original mistake that must be kept. If the sector has no two-sided line, the height is raw 2147483647 and the goal wraps
+around: from a floor above 0 it is far below, and the floor jumps there in one tic.</p>
+<p><strong>Lower to lowest and change:</strong> the new flat starts as the sector's own, and the new special as 0. Then look for the sector to copy from:</p>
+<ol>
+<li>Go through the two-sided lines of the moving sector. Look at the sector behind the line if the moving sector is in front of it, otherwise at
+   the sector in front of it.</li>
+<li>If that sector's floor equals the goal, store its flat and its sector special as the new ones and stop.</li>
+<li>Otherwise go on to the next line. <strong>But</strong> the number of lines to go through (counted from the first, one-sided ones included) is now that of the sector just looked at, not that of
+   the moving sector. Before the first two-sided line it is the moving sector's own number.</li>
+</ol>
+<p>So the search may end too early or go on past the sector's last line. In that case it continues with the line list of the following sector in map order, then the next, as if
+all lists were one. It stops after the last list of the map. An original mistake that must be kept.</p>
+<h3>6.3 Stairs</h3>
+<table>
+<thead>
+<tr>
+<th>Stairs</th>
+<th>Speed</th>
+<th>Step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>slow</td>
+<td>1/4</td>
+<td>8 units</td>
+</tr>
+<tr>
+<td>fast</td>
+<td>4</td>
+<td>16 units</td>
+</tr>
+</tbody>
+</table>
+<p>For each tagged sector without an attached mover:</p>
+<ol>
+<li>It becomes the first step: a floor goes up, with its own floor plus one step as the goal. Its flat is the <strong>stair flat</strong>.</li>
+<li>Go through the lines of the newest step. A line counts if it is two-sided, the newest step is <strong>in front of</strong> it, and the
+   sector behind it has the stair flat.</li>
+<li>For each line that counts, the goal height first grows by one step. If the sector behind has an attached mover, go on with the next line;
+   the growth stays. Otherwise that sector becomes the next step with this goal, and step 2 starts again with it.</li>
+<li>The staircase ends when no line gives a new step.</li>
+</ol>
+<p>Two original mistakes must be kept: a busy sector makes the following steps higher, as in step 3. And the search for the next tagged sector goes on
+from the number of the <strong>last step</strong>, not from the tagged sector. Tagged sectors between them can be skipped, and the search can return to lower numbers.</p>
+<p>Every step is a floor of type <strong>0</strong> with direction 1 and crushing <strong>10</strong>. So it hurts what it squeezes, but goes back when blocked and tries again every
+tic. Stairs start if at least one tagged sector had no attached mover.</p>
+<h3>6.4 Donut</h3>
+<p>For each tagged sector without an attached mover, which is the <strong>hole</strong>. From the first such sector on, the switch counts as started, even if no floor starts:</p>
+<ol>
+<li>The <strong>ring</strong> is the neighbor across the first line in the hole's list. If that line gives no neighbor, the whole rule ends, also for the remaining
+   tagged sectors.</li>
+<li>Go through the lines of the ring to the first one whose <strong>back</strong> sector isn't the hole; a line without a back side counts too. It doesn't matter whether the line is flagged two-sided. The sector on
+   its back is the <strong>model</strong>. It can be the ring itself. If no such line exists, nothing starts for this hole.</li>
+<li>The ring gets a floor of type 11: direction 1, speed 1/2, goal the model's floor, new flat the model's, new special 0. It starts even if the
+   ring already has an attached mover.</li>
+<li>Then the hole gets a floor of type 0: direction −1, speed 1/2, the same goal.</li>
+</ol>
+<p>If the line found in step 2 has no back side, use height 0 as the goal and flat number 22 as the new flat.</p>
+<h2>7. Ceilings</h2>
+<h3>7.1 Ceiling types</h3>
+<p>A ceiling starts in every tagged sector without an attached mover, without a sound at the start. It stores the tag of its sector.</p>
+<table>
+<thead>
+<tr>
+<th>Number</th>
+<th>Type</th>
+<th>Direction</th>
+<th>Speed</th>
+<th>Bottom height</th>
+<th>Top height</th>
+<th>Crushing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>lower to floor</td>
+<td>−1</td>
+<td>1</td>
+<td>own floor</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>raise to highest</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>highest ceiling</td>
+<td>0</td>
+</tr>
+<tr>
+<td>2</td>
+<td>lower to above floor</td>
+<td>−1</td>
+<td>1</td>
+<td>own floor + 8 units</td>
+<td>0</td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td>3</td>
+<td>crusher</td>
+<td>−1</td>
+<td>1</td>
+<td>own floor + 8 units</td>
+<td>own ceiling</td>
+<td>1</td>
+</tr>
+<tr>
+<td>4</td>
+<td>fast crusher</td>
+<td>−1</td>
+<td>2</td>
+<td>own floor + 8 units</td>
+<td>own ceiling</td>
+<td>1</td>
+</tr>
+<tr>
+<td>5</td>
+<td>silent crusher</td>
+<td>−1</td>
+<td>1</td>
+<td>own floor + 8 units</td>
+<td>own ceiling</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>Direction: 1 up, −1 down, 0 paused. Both heights stay as they were at the start.</p>
+<h3>7.2 A ceiling's turn</h3>
+<p>Paused ceilings do nothing. The others move, going up with crushing 0 and going down with their own crushing value. Then, every 8th tic, all
+types except 5 play <code>stnmov</code>. Then:</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Arrived at the top</th>
+<th>Arrived at the bottom</th>
+<th>Blocked on the way down</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>–</td>
+<td>ends</td>
+<td>nothing</td>
+</tr>
+<tr>
+<td>1</td>
+<td>ends</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>2</td>
+<td>–</td>
+<td>ends</td>
+<td>speed becomes 1/8</td>
+</tr>
+<tr>
+<td>3</td>
+<td>goes down</td>
+<td>speed becomes 1, goes up</td>
+<td>speed becomes 1/8</td>
+</tr>
+<tr>
+<td>4</td>
+<td>goes down</td>
+<td>goes up</td>
+<td>nothing</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>pstop</code>, goes down</td>
+<td><code>pstop</code>, speed becomes 1, goes up</td>
+<td>speed becomes 1/8</td>
+</tr>
+</tbody>
+</table>
+<p>A slowed crusher stays slow until it reaches the bottom, even if nothing is in its way anymore. A slowed ceiling of type 2 stays slow until it ends.</p>
+<h3>7.3 Pausing and the list of ceilings</h3>
+<ul>
+<li><strong>Pause (57, 74):</strong> every listed ceiling with the line's tag that isn't paused remembers its direction and gets direction 0. This applies to all types.</li>
+<li><strong>Resume:</strong> the rules that start types 3, 4 and 5 first give every paused listed ceiling with the line's tag its remembered direction back, whatever its type.
+  Then they start new ones. Resuming alone doesn't make a switch count as started.</li>
+</ul>
+<p>Each new ceiling is entered in a list with <strong>30</strong> places, in the first free one, and leaves it when it ends. Paused ceilings keep their place. If the list is full, the ceiling
+moves all the same but isn't listed: it can't be paused, resumed or ended. When it should end, it stays, arrives again every tic, and its sector keeps
+the attached mover. An original mistake that must be kept.</p>
+<h2>8. Lifts</h2>
+<h3>8.1 Lift types</h3>
+<p>A lift starts in every tagged sector without an attached mover. Crushing is always 0. It stores the tag of the line.</p>
+<table>
+<thead>
+<tr>
+<th>Number</th>
+<th>Type</th>
+<th>Speed</th>
+<th>Low</th>
+<th>High</th>
+<th>Wait</th>
+<th>First phase</th>
+<th>Sound</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>up and down forever</td>
+<td>1</td>
+<td>lowest floor</td>
+<td>highest floor, but at least the own floor</td>
+<td>105</td>
+<td>one draw: even up, odd down</td>
+<td><code>pstart</code></td>
+</tr>
+<tr>
+<td>1</td>
+<td>down, wait, up</td>
+<td>4</td>
+<td>lowest floor</td>
+<td>own floor</td>
+<td>105</td>
+<td>down</td>
+<td><code>pstart</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>raise by 24 or 32 and change</td>
+<td>1/2</td>
+<td>0</td>
+<td>own floor + 24 or 32 units</td>
+<td>0</td>
+<td>up</td>
+<td><code>stnmov</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>raise to next floor and change</td>
+<td>1/2</td>
+<td>0</td>
+<td>next floor</td>
+<td>0</td>
+<td>up</td>
+<td><code>stnmov</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>fast, down, wait, up</td>
+<td>8</td>
+<td>lowest floor</td>
+<td>own floor</td>
+<td>105</td>
+<td>down</td>
+<td><code>pstart</code></td>
+</tr>
+</tbody>
+</table>
+<p>Phase: 0 up, 1 down, 2 waiting, 3 paused. The count is 0 at first.</p>
+<p>Types 2 and 3 give the sector the floor flat of the sector in front of the line at the start. Type 3 also sets the sector special to 0; type 2 keeps it.</p>
+<h3>8.2 A lift's turn</h3>
+<ul>
+<li><strong>Up (0):</strong> the floor goes up to the high height. Every 8th tic, types 2 and 3 play <code>stnmov</code>. If blocked: the count becomes the wait, the phase becomes down, sound
+  <code>pstart</code>. If arrived: the count becomes the wait, the phase becomes waiting, sound <code>pstop</code>, and all types except 0 end.</li>
+<li><strong>Down (1):</strong> the floor goes down to the low height. If arrived: the count becomes the wait, the phase becomes waiting, sound <code>pstop</code>. If blocked, it tries
+  again in the next tic.</li>
+<li><strong>Waiting (2):</strong> the count drops by 1. If it is now exactly 0, the phase becomes up if the sector's floor equals the low height, otherwise down, with sound <code>pstart</code>.</li>
+<li><strong>Paused (3):</strong> nothing.</li>
+</ul>
+<p>A lift of type 2 or 3 that is blocked goes toward height 0, its low value. There its count starts at 0 and falls below, so it waits forever in practice.</p>
+<h3>8.3 Pausing and the list of lifts</h3>
+<ul>
+<li><strong>Pause (54, 89):</strong> every lift with the line's tag that isn't paused remembers its phase and gets phase 3. This applies to all types.</li>
+<li><strong>Resume:</strong> only the rule that starts type 0 (53, 87) does it. It first gives every paused lift with the line's tag its remembered phase back, whatever its
+  type, and then starts new ones.</li>
+</ul>
+<p>At most <strong>30</strong> lifts can exist at once, paused ones included. One more is a fatal error.</p>
+<h2>9. Teleport</h2>
+<p>It happens when an object crosses the line from its front to its back. From the back nothing happens. An object with the flag missile never teleports.</p>
+<ol>
+<li>Go through the tagged sectors. In each, take the first object in order of creation that is a <code>teleport destination</code> (thing number 14) and whose center lies in the sector. The first one
+   found is the only one tried. If there is none, nothing happens.</li>
+<li>The object moves to its x and y by the teleport rule, which kills what stands there or fails (chapter 05). If it fails, nothing more happens.</li>
+<li>Its z becomes its floor below. For a player's body, the player's eye height in the level becomes this z plus the eye height above the feet.</li>
+<li>A <code>teleport fog</code> is created at the old x, y and z, and plays <code>telept</code>.</li>
+<li>A second <code>teleport fog</code> is created 20 units from the destination along the destination's angle, at the object's new z, and plays <code>telept</code>.</li>
+<li>A player's body gets a reaction time of 18.</li>
+<li>The object gets the destination's angle, and its momentum becomes 0 on all axes.</li>
+</ol>
+<p>The draws come in this order: those of the killed objects, one for the first fog, one for the second.</p>
+<h2>10. Switches</h2>
+<p><code>../data/switches.json</code> lists pairs of textures. Shareware uses those with game 1, the registered game and Ultimate Doom 1 and 2, Doom II all. A missing texture is a fatal
+error when the program starts.</p>
+<p><strong>Changing the texture.</strong> Only the front side of the line counts. A special that works once is set to 0 first. Then take the pairs in the order of the file, in each pair the "off" texture before the "on"
+texture, and compare each one with the side's upper, middle and lower texture, in this order. At the first match:</p>
+<ol>
+<li><code>swtchn</code> plays (its position is below).</li>
+<li>That wall part gets the other texture of the pair.</li>
+<li>If the special can be repeated, the switch will return: see below.</li>
+</ol>
+<p>Without a match there is no sound and no change. The exit switch was meant to have a sound of its own (<code>swtchx</code>), which is never heard.</p>
+<p><strong>Returning.</strong> There are 16 places for switches that return. If the same line already has one, nothing is added, although the texture has just changed. Otherwise the first free place stores the line,
+the wall part, the texture it had, a time of 35 tics, and the sector in front of the line. If none is free, it is a fatal error.</p>
+<p>At the end of each tic, go through the places in order. Each used one lowers its time by 1. At 0 the wall part gets the stored texture back, <code>swtchn</code> plays, and
+the place is free. The tic of the use counts as the first of the 35.</p>
+<p><strong>Positions of the sounds.</strong> Both are original mistakes that must be kept.</p>
+<ul>
+<li>The sound on use comes from the middle of the sector stored in the <strong>first</strong> place, and counts as that sector's sound. If the first place is free, the sound has no position. The new switch isn't stored yet at this
+  moment.</li>
+<li>The sound on return comes from a point near the center of the map's coordinates: y is 0, and x is raw the remaining time of the next place, or 0 for the last place. It moves with that time while it plays. So it is heard only near the point (0, 0).
+  Each place is a sound source of its own (chapter 11).</li>
+</ul>
+<h2>11. Moving pictures</h2>
+<h3>11.1 Animated textures and flats</h3>
+<p><code>../data/animations.json</code> lists cycles by their first and last picture. When the program starts, a cycle is left out if its first picture doesn't exist (for a flat: if no
+lump has this name). It consists of all textures or flats numbered from the first to the last, in the order of chapter 03. Fewer than 2, or a missing last picture, is
+a fatal error.</p>
+<p>At the end of each tic, every picture in a cycle is shown as another one of the same cycle. With <em>p</em> the number of the picture, <em>f</em> the number of the first one and <em>n</em> their count, the one shown is</p>
+<p><em>f</em> + the remainder of (level clock ÷ 8 + <em>p</em>) by <em>n</em></p>
+<p>The division cuts off. <em>p</em> is the full number, not its place in the cycle. This changes only the picture, never the texture number stored in the map. The choice stays until the
+next tic of a level, also when a new level starts.</p>
+<h3>11.2 Scrolling walls</h3>
+<p>Every line with special 48 at the start of the level is remembered. At the end of each tic, the x offset of its <strong>front</strong> side grows by 1 unit, as long as the special is still 48. The wall moves to the left. More than 64
+such lines are a fatal error.</p>
+<h2>12. Start of a level</h2>
+<p>After the map and its objects have been created (chapter 03):</p>
+<ol>
+<li><strong>Level timer.</strong> In deathmatch with a time limit above 0 (chapter 01), the level ends after that many minutes, 2100 tics each. At the end of each tic the remaining time
+   drops by 1, and at exactly 0 the level ends as by a normal exit. Otherwise there is no timer.</li>
+<li><strong>Sectors</strong> in map order get their movers from §3.1. Specials 1, 2, 3 and 4 make one draw each, the others none.</li>
+<li><strong>Lines</strong> with special 48 are remembered.</li>
+<li>The lists of ceilings and lifts and the places of returning switches are emptied.</li>
+</ol>
+<h2>13. Easy to get wrong</h2>
+<ol>
+<li>A mover that lands exactly on its goal needs one more tic to arrive.</li>
+<li>Crossing uses up a line even if nothing happened; a switch is used up only if something started.</li>
+<li>"Lower to above floor" (44, 72) slows down when blocked but never hurts.</li>
+<li>Reopening or closing a direct door that already moves makes no sound. A fast door that is blocked reopens with the sound of a normal door.</li>
+<li>A fast door plays its closing sound twice: when it starts to close and when it has closed.</li>
+<li>With a radiation suit, specials 4 and 16 make a draw in every tic, not only in those with damage.</li>
+<li>Special 17 of a <strong>line</strong> also removes a damage or secret special from the sector.</li>
+<li>The donut's ring rises first in the order of creation, then the hole sinks.</li>
+</ol><div class="pager"><a href="07.html">← 07 — Weapons, items, damage and death</a><a href="09.html">09 — The 3D picture →</a></div></main><footer class="legal"><a href="/imprint/">Imprint</a> · <a href="/privacy/">Privacy</a></footer><script>(()=>{const bs=[...document.querySelectorAll('#theme button')];let t='system';try{t=localStorage.getItem('theme')||'system'}catch(e){}const show=()=>{bs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));if(t==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t};bs.forEach(b=>b.onclick=()=>{t=b.dataset.t;try{t==='system'?localStorage.removeItem('theme'):localStorage.setItem('theme',t)}catch(e){}show()});show()})()</script></body></html>
